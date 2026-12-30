@@ -30,10 +30,21 @@ class User(AbstractBaseUser):
         MEMBER = "member", "Integrante"
         VIEWER = "viewer", "Visualizador"
 
-    email = models.EmailField("e-mail", unique=True)
+    class Status(models.TextChoices):
+        """Situação da conta. É calculada; não há coluna para ela."""
+
+        INVITED = "invited", "Convite pendente"
+        ACTIVE = "active", "Ativa"
+        INACTIVE = "inactive", "Desativada"
+
+    email = models.EmailField(
+        "e-mail", unique=True, error_messages={"unique": "Já existe uma conta com este e-mail."}
+    )
     full_name = models.CharField("nome completo", max_length=150)
     role = models.CharField("perfil", max_length=20, choices=Role, default=Role.MEMBER)
     is_active = models.BooleanField("ativo", default=True)
+    # Aumenta a cada link gerado, o que invalida os anteriores (RN-40).
+    access_link_version = models.PositiveIntegerField(default=0, editable=False)
     anonymized_at = models.DateTimeField("anonimizado em", null=True, blank=True, editable=False)
     created_at = models.DateTimeField("criado em", auto_now_add=True)
 
@@ -57,3 +68,9 @@ class User(AbstractBaseUser):
 
     def __str__(self) -> str:
         return self.full_name
+
+    @property
+    def status(self) -> Status:
+        if not self.is_active:
+            return self.Status.INACTIVE
+        return self.Status.ACTIVE if self.has_usable_password() else self.Status.INVITED

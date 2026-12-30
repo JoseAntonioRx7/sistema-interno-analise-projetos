@@ -6,6 +6,7 @@ requires-python = ">=3.13,<3.14"
 dependencies = [
     "argon2-cffi>=25.1,<26",
     "django>=5.2.20,<5.3",
+    "django-axes>=9.1,<10",
     "django-environ>=0.14,<0.15",
     "djangorestframework>=3.18.3,<3.19",
     "drf-spectacular>=0.30,<0.31",
@@ -41,5 +42,6 @@ ignore = ["RUF001", "RUF002", "RUF003", "RUF012"]
 [tool.ruff.lint.per-file-ignores]
 "**/tests/**" = ["S101", "S105", "S106"]
 "config/settings/test.py" = ["S105"]
+"conftest.py" = ["S105"]
 "config/settings/*.py" = ["F403", "F405"]
 "**/migrations/*.py" = ["E501"]

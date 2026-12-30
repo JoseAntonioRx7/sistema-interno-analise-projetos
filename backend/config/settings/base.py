@@ -1,5 +1,6 @@
 """Configuração comum a todos os ambientes. Nada aqui tem valor padrão para segredos."""
 
+from datetime import timedelta
 from pathlib import Path
 
 import environ
@@ -18,7 +19,9 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "rest_framework",
     "drf_spectacular",
+    "axes",
     "apps.core",
+    "apps.activity",
     "apps.accounts",
 ]
 
@@ -48,9 +51,30 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
+PASSWORD_RESET_TIMEOUT = 60 * 60 * 24 * 3  # validade do link de acesso: 3 dias (RN-40)
+SESSION_COOKIE_AGE = 60 * 60 * 24 * 7
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_SAMESITE = "Lax"
+CSRF_FAILURE_VIEW = "apps.core.errors.csrf_failure"
+
+# Bloqueio de tentativas de login (RN-41): 5 erros por conta e origem, por 15 minutos.
+AUTHENTICATION_BACKENDS = [
+    "axes.backends.AxesStandaloneBackend",
+    "django.contrib.auth.backends.ModelBackend",
+]
+AXES_FAILURE_LIMIT = 5
+AXES_COOLOFF_TIME = timedelta(minutes=15)
+AXES_LOCKOUT_PARAMETERS = [["username", "ip_address"]]
+AXES_USERNAME_FORM_FIELD = "username"  # nome usado em authenticate(), não o campo do modelo
+AXES_RESET_ON_SUCCESS = True
+# Insistir durante o bloqueio não o prolonga; senão, um terceiro poderia mantê-lo para sempre.
+AXES_RESET_COOL_OFF_ON_FAILURE_DURING_LOCKOUT = False
+AXES_VERBOSE = False
+AXES_DISABLE_ACCESS_LOG = True  # não guarda IP e navegador de quem entrou (LGPD)
+
+# A própria rota de login responde ao bloqueio, no formato de erro da API.
+SILENCED_SYSTEM_CHECKS = ["axes.W002"]
 
 # Idioma e fuso: "hoje" é sempre o dia em São Paulo (RN-15).
 LANGUAGE_CODE = "pt-br"
@@ -75,6 +99,10 @@ SPECTACULAR_SETTINGS = {
     "DESCRIPTION": "API interna. As regras de negócio estão em docs/02-regras-de-negocio.md.",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
+    "ENUM_NAME_OVERRIDES": {
+        "UserRole": "apps.accounts.models.User.Role",
+        "UserStatus": "apps.accounts.models.User.Status",
+    },
 }
 
 
@@ -110,5 +138,8 @@ def logging_config(formatter: str) -> dict:
         },
         "root": {"handlers": ["console"], "level": "INFO"},
         # O Django instala saída própria; aqui tudo passa pela mesma.
-        "loggers": {"django": {"handlers": [], "level": "INFO", "propagate": True}},
+        "loggers": {
+            "django": {"handlers": [], "level": "INFO", "propagate": True},
+            "axes": {"level": "WARNING"},
+        },
     }

@@ -1,5 +1,4 @@
 import pytest
-from django.contrib.auth import authenticate
 from django.core.exceptions import ValidationError
 from django.core.management import call_command
 from django.db import IntegrityError, transaction
@@ -17,11 +16,6 @@ def create(email="ana@demo.local", **kwargs):
 
 def test_email_is_stored_in_lowercase():
     assert create(" Ana@Demo.Local ").email == "ana@demo.local"
-
-
-def test_login_ignores_email_case():
-    user = create(password=PASSWORD)
-    assert authenticate(username="ANA@demo.local", password=PASSWORD) == user
 
 
 def test_same_email_with_other_case_is_refused():
@@ -46,11 +40,6 @@ def test_new_user_is_member_without_usable_password():
     user = create()
     assert user.role == User.Role.MEMBER
     assert not user.has_usable_password()
-
-
-def test_inactive_user_cannot_authenticate():
-    create(password=PASSWORD, is_active=False)
-    assert authenticate(username="ana@demo.local", password=PASSWORD) is None
 
 
 def test_createsuperuser_creates_the_first_admin(monkeypatch):

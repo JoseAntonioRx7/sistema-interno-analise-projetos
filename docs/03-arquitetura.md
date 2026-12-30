@@ -55,12 +55,13 @@ Next.js foi descartado: tudo fica atrás de login, não há SEO, e ele acrescent
 | TanStack Query | 5 | Dados do servidor: cache, recarga e atualização otimista |
 | React Hook Form | 7 | Formulários |
 | Tailwind CSS e Radix UI | 4 e 1 | Tokens visuais e componentes acessíveis sem estilo pronto |
+| Lucide | 1 | Ícones |
 | dnd-kit (`@dnd-kit/core`) | 6 | Arrastar no Kanban |
 | openapi-typescript e openapi-fetch | 7 e 0.17 | Tipos do frontend gerados a partir da API |
 | Recharts | 3 | Gráficos (só na V1.1) |
 | pytest, Vitest, Playwright | — | Testes |
 
-**TypeScript fica em 5.9 de propósito.** A versão atual é a 7, mas `openapi-typescript` 7.13 exige 5.x e `typescript-eslint` 8.79 aceita só versões abaixo da 6.1. Cada biblioteca só entra no projeto na etapa que a usa. Radix UI, dnd-kit, React Hook Form, Recharts, Playwright e django-axes, por exemplo, ainda não estão instalados.
+**TypeScript fica em 5.9 de propósito.** A versão atual é a 7, mas `openapi-typescript` 7.13 exige 5.x e `typescript-eslint` 8.79 aceita só versões abaixo da 6.1. Cada biblioteca só entra no projeto na etapa que a usa. dnd-kit e Recharts, por exemplo, ainda não estão instalados.
 
 Não haverá Redux: quase todo o estado vem do servidor, e o TanStack Query já cuida disso.
 
@@ -110,12 +111,12 @@ A simulação usou SQL direto. O mesmo cenário vira teste automatizado do servi
 
 ## 4. API
 
-REST em `/api/v1/`, JSON, paginada. Ações de negócio têm rota própria em vez de um `PATCH` no status, o que mantém permissão, validação e histórico de cada ação separados.
+REST em `/api/v1/`, JSON, paginada (exceto `/users`, que cabe em uma página). Ações de negócio têm rota própria em vez de um `PATCH` no status, o que mantém permissão, validação e histórico de cada ação separados.
 
 | Recurso | Rotas principais |
 |---|---|
-| Sessão | `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`, `POST /auth/set-password` |
-| Usuários | `GET, POST /users`, `PATCH /users/{id}`, `POST /users/{id}/invite-link`, `/deactivate`, `/reactivate` |
+| Sessão | `POST /auth/login`, `/auth/logout`, `/auth/check-link`, `/auth/set-password`, `/auth/change-password`; `GET /auth/me` |
+| Usuários | `GET, POST /users`, `PUT /users/{id}`, `POST /users/{id}/access-link`, `/deactivate`, `/reactivate` |
 | Projetos | `GET, POST /projects`, `GET, PATCH, DELETE /projects/{id}` |
 | Ações do projeto | `POST /projects/{id}/` + `publish`, `withdraw`, `start`, `claim`, `assign-leader`, `release`, `hold`, `block`, `resume`, `complete`, `reopen`, `cancel`, `reactivate` |
 | Partes do projeto | `/projects/{id}/members`, `/links`, `/tasks`, `/activity` |
@@ -151,10 +152,11 @@ O MVP não usa WebSocket. O quadro recarrega ao voltar o foco para a janela e em
 | Tema | Medida |
 |---|---|
 | Sessão | Cookie `HttpOnly`, `Secure`, `SameSite=Lax`, com proteção CSRF. Sem token em `localStorage`, onde um script malicioso poderia lê-lo |
+| Duração | A sessão dura 7 dias. Trocar a senha encerra as sessões nos outros aparelhos |
 | Revogação | Perfil e situação do usuário são lidos do banco a cada requisição; desativar tem efeito imediato |
 | Senhas | Argon2, mínimo de 12 caracteres, recusa de senhas comuns |
-| Convite e redefinição | Link assinado, de uso único e com validade |
-| Força bruta | Bloqueio temporário por conta e origem; mesma mensagem para usuário inexistente e senha errada |
+| Convite e redefinição | Link assinado, de uso único e com validade (RN-40). O código vai depois do `#`, parte do endereço que o navegador não envia ao servidor, então não aparece em logs |
+| Força bruta | Bloqueio temporário por conta e origem (RN-41); mesma mensagem para usuário inexistente, conta desativada e senha errada. **Limite conhecido:** quem dispõe de muitos endereços IP tem 5 tentativas em cada um. O bloqueio só por conta resolveria isso, mas permitiria a qualquer pessoa travar a conta de outra |
 | Autorização | Verificada no serviço; um teste percorre a matriz de permissões inteira |
 | Injeção e XSS | ORM parametrizado, texto puro em comentários e descrições, links só `http` e `https`, política CSP |
 | Segredos | Apenas em variáveis de ambiente. O repositório tem só `.env.example`, e a aplicação não inicia em produção se faltar algum |
@@ -164,6 +166,7 @@ O MVP não usa WebSocket. O quadro recarrega ao voltar o foco para a janela e em
 ### LGPD
 
 - **Dados pessoais coletados:** nome, e-mail corporativo, perfil e registros de atividade. Sem CPF, telefone ou endereço.
+- **Tentativas de login com erro:** guardam e-mail, IP e navegador, sem a senha, para o bloqueio funcionar. Entradas bem-sucedidas não guardam IP.
 - **Transparência:** a equipe deve saber que suas ações ficam registradas e para que isso serve.
 - **Saída da empresa:** a conta é desativada e, quando cabível, nome e e-mail são anonimizados, preservando o histórico.
 - **Pendência da empresa:** definir o prazo de retenção e quem responde pelos dados. É uma decisão jurídica, não técnica.

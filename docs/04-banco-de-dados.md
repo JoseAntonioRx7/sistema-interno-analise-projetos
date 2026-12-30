@@ -31,6 +31,7 @@ erDiagram
         text password "hash Argon2"
         text role "admin, coordinator, member, viewer"
         boolean is_active
+        int access_link_version "cancela links anteriores"
         timestamptz last_login
         timestamptz anonymized_at
         timestamptz created_at
@@ -212,7 +213,7 @@ O serviço valida primeiro e devolve mensagens claras. O banco é a última barr
 | Ideia rejeitada tem justificativa | `CHECK` em `IDEA` |
 | Pessoa não se repete no mesmo projeto | `UNIQUE (project_id, user_id)` |
 
-Na fase de modelagem, para cada linha, tentei gravar um dado inválido em um PostgreSQL 16 temporário e o banco recusou. O teste usou SQL direto. As migrações do Django são a fonte oficial do esquema, e cada etapa traz as mesmas verificações como testes automatizados. Até agora, isso vale para a tabela de usuários.
+Na fase de modelagem, para cada linha, tentei gravar um dado inválido em um PostgreSQL 16 temporário e o banco recusou. O teste usou SQL direto. As migrações do Django são a fonte oficial do esquema, e cada etapa traz as mesmas verificações como testes automatizados. Até agora, isso vale para a tabela de usuários. `ACTIVITY_LOG` já existe com autor e usuário afetado; as referências a projeto, tarefa e ideia entram com cada módulo.
 
 Ficam só no serviço, porque envolvem mais de uma tabela: transições de status, responsável da tarefa pertencer ao projeto, líder ativo e não Visualizador, e existir ao menos um Administrador.
 

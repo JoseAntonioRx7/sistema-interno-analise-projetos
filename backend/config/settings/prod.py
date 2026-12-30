@@ -17,11 +17,12 @@ LOGGING = logging_config("json")
 
 # O Caddy termina o HTTPS e informa o protocolo original neste cabeçalho.
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+AXES_CLIENT_IP_CALLABLE = "apps.accounts.network.client_ip_behind_proxy"
 SECURE_SSL_REDIRECT = True
 SECURE_REDIRECT_EXEMPT = [r"^api/v1/health$"]  # verificação interna, sem HTTPS
 SECURE_HSTS_SECONDS = 60 * 60 * 24 * 365
 SECURE_HSTS_INCLUDE_SUBDOMAINS = False  # outros subdomínios da empresa podem não ter HTTPS
 SECURE_HSTS_PRELOAD = False
-SILENCED_SYSTEM_CHECKS = ["security.W005", "security.W021"]  # consequência das duas linhas acima
+SILENCED_SYSTEM_CHECKS += ["security.W005", "security.W021"]  # consequência das linhas acima
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True

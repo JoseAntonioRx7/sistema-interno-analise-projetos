@@ -2,7 +2,7 @@
 
 Plataforma interna para a equipe organizar ideias, assumir projetos, executar tarefas e acompanhar prazos e resultados.
 
-**Situação atual:** Etapa 0 (fundação) concluída. O sistema sobe, conecta ao banco e tem o modelo de usuário, mas ainda não tem login nem telas de trabalho. A próxima é a [Etapa 1, Acesso](docs/05-plano-e-riscos.md#1-etapas).
+**Situação atual:** Etapa 1 (acesso) concluída. Já há login, convites, perfis e gestão da equipe. Projetos, tarefas e ideias ainda não existem. O próximo passo é o [protótipo de UX](docs/05-plano-e-riscos.md#1-etapas).
 
 ## Rodar na sua máquina
 
@@ -31,15 +31,17 @@ npm ci
 npm run dev
 ```
 
-Abra <http://localhost:5173>. A página deve dizer "O sistema está no ar".
-
-Para criar o primeiro Administrador, que será usado a partir da Etapa 1, rode na pasta `backend`:
+**5. Primeiro Administrador.** Na pasta `backend`, só na primeira vez. A senha precisa de pelo menos 12 caracteres:
 
 ```bash
 uv run manage.py createsuperuser
 ```
 
+Abra <http://localhost:5173> e entre. As demais pessoas são convidadas pela tela **Equipe**.
+
 ## Verificações
+
+Antes do primeiro teste no navegador, rode `npx playwright install chromium` na pasta `frontend`.
 
 A integração contínua roda tudo isto a cada envio.
 
@@ -48,6 +50,7 @@ A integração contínua roda tudo isto a cada envio.
 | `backend` | `uv run pytest` | Testes, no PostgreSQL |
 | `backend` | `uv run ruff check .` e `uv run ruff format .` | Lint e formatação |
 | `frontend` | `npm test` | Testes |
+| `frontend` | `npm run test:e2e` | Testes no navegador, em computador e celular. Sobem servidores e banco próprios |
 | `frontend` | `npm run lint` e `npm run format` | Lint e formatação |
 | `frontend` | `npm run build` | Tipos e build de produção |
 

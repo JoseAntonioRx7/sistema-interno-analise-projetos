@@ -24,10 +24,10 @@ flowchart LR
 | Etapa | Entrega | Pronta quando |
 |---|---|---|
 | **0. Fundação** ✅ | Estrutura, PostgreSQL local, configurações, modelo de usuário próprio, integração contínua, tokens visuais | Um clone novo sobe com os comandos do README; a integração contínua passa |
-| **1. Acesso** | Login, convite, redefinição, perfis, desativação, tela Equipe | Não há cadastro público; usuário desativado perde o acesso na requisição seguinte; login bloqueia após tentativas repetidas |
+| **1. Acesso** ✅ | Login, convite, redefinição, perfis, desativação, telas Equipe e Minha conta, histórico das contas (sem tela ainda) | Não há cadastro público; usuário desativado perde o acesso na requisição seguinte; login bloqueia após tentativas repetidas |
 | **UX** | Wireframes e protótipo de dashboard, lista e página de projeto, Kanban e ideias, em desktop e celular | Telas aprovadas antes da Etapa 2 |
 | **2. Projetos** | Cadastro, página, transições, colaboradores, links, categorias, filtros, histórico | Toda transição válida e inválida testada; cada alteração aparece no histórico com autor |
-| **3. Assumir** | Aba Disponíveis, assumir, designar, devolver, trocar líder | Com 50 pedidos simultâneos, 1 vence e 49 recebem 409 |
+| **3. Assumir** | Aba Disponíveis, assumir, designar, devolver, trocar líder, redistribuir projetos ao desativar alguém (RN-34) | Com 50 pedidos simultâneos, 1 vence e 49 recebem 409 |
 | **4. Tarefas** | Kanban, lista, comentários, progresso, Minhas atividades | Quadro utilizável só por teclado; projeto sem tarefas mostra "Sem tarefas" |
 | **5. Ideias** | Cadastro, avaliação, conversão | Conversão dupla é impossível; falha no meio não deixa dados parciais |
 | **6. Dashboard e produção** | Indicadores, atenção necessária, filtros, deploy, backup, guias de uso | Números conferidos com um conjunto de dados conhecido; **backup restaurado com sucesso** |
@@ -77,4 +77,4 @@ O maior risco não é técnico. O sistema só será útil se atualizar uma taref
 
 ## 4. Próximo passo
 
-A Etapa 1 (Acesso) pode começar. O protótipo de UX também, e precisa ser aprovado antes da Etapa 2. A única decisão em aberto é a hospedagem (D7), necessária na Etapa 6.
+O protótipo de UX das telas principais, que precisa ser aprovado antes da Etapa 2 (Projetos). A única decisão em aberto é a hospedagem (D7), necessária na Etapa 6.

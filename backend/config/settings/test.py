@@ -5,7 +5,7 @@ from .base import *
 env.read_env(ROOT_DIR / ".env")
 
 SECRET_KEY = "chave-fixa-usada-somente-nos-testes"
-ALLOWED_HOSTS = ["testserver"]
+ALLOWED_HOSTS = ["testserver", "localhost", "127.0.0.1"]
 DATABASES = {"default": database_from_env()}
 LOGGING = logging_config("text")
 

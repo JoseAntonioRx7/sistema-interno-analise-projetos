@@ -121,12 +121,14 @@ stateDiagram-v2
 |---|---|
 | RN-32 | Não há cadastro público. Contas nascem por convite do Administrador. |
 | RN-33 | Usuários são desativados, nunca excluídos, para preservar a autoria. A desativação encerra o acesso imediatamente. |
-| RN-34 | Desativar alguém que lidera projetos ativos exige definir novo líder ou devolver cada projeto. Tarefas abertas ficam sem responsável. |
-| RN-35 | O sistema sempre mantém pelo menos um Administrador ativo. |
-| RN-36 | O histórico registra quem, quando, o quê, valor anterior e valor novo. Ninguém edita ou apaga registros pela aplicação. |
+| RN-34 | (A partir da Etapa 3) Desativar alguém que lidera projetos ativos exige definir novo líder ou devolver cada projeto. Tarefas abertas ficam sem responsável. |
+| RN-35 | O sistema sempre mantém pelo menos um Administrador ativo. Para garantir isso, ninguém altera o próprio perfil de acesso nem desativa a própria conta. |
+| RN-36 | O histórico registra quem, quando, o quê, valor anterior e valor novo. Ninguém edita ou apaga registros pela aplicação. Exceção: em mudanças de nome e e-mail, guarda só quais campos mudaram, para que o dado pessoal não sobreviva à anonimização. |
 | RN-37 | A alteração e seu registro no histórico são gravados na mesma transação. |
 | RN-38 | Edição sobre versão desatualizada é recusada (409), com aviso para recarregar. |
 | RN-39 | (V1.1) Ninguém é notificado pela própria ação. Avisos de prazo são enviados uma vez por item e por prazo. |
+| RN-40 | O link de acesso serve para o convite e para redefinir a senha. Vale 3 dias e uma única vez. Gerar outro cancela o anterior, e desativar a conta também. Numa redefinição, a senha atual vale até o link ser usado. |
+| RN-41 | Cinco erros de senha para a mesma conta e a mesma origem bloqueiam a entrada por 15 minutos. Insistir não prolonga o bloqueio, e definir a senha por um novo link o encerra. |
 
 ## 6. Permissões
 
@@ -153,6 +155,7 @@ O acesso combina o **perfil** da pessoa e sua **relação com o projeto**. Por i
 | Avaliar e converter ideia | ✅ | ✅ | — | — | — | — |
 | Gerenciar categorias | ✅ | ✅ | — | — | — | — |
 | Ver relatórios e carga da equipe | ✅ | ✅ | — | — | — | — |
+| Ver a equipe | ✅ | ✅ | — | — | — | — |
 | Gerenciar usuários e perfis | ✅ | — | — | — | — | — |
 
 - Colaborador pode assumir para si uma tarefa sem responsável.
