@@ -119,7 +119,9 @@ class UserListView(APIView):
 
     @extend_schema(operation_id="list_users", responses={200: s.UserOutput(many=True)})
     def get(self, request):
-        users = s.UserOutput(User.objects.all(), many=True, context={"request": request})
+        users = s.UserOutput(
+            selectors.with_leading(User.objects.all()), many=True, context={"request": request}
+        )
         return Response(users.data)
 
     @extend_schema(operation_id="invite_user", request=s.UserInput, responses={201: s.InviteOutput})
@@ -127,22 +129,25 @@ class UserListView(APIView):
         user, link = services.invite_user(
             actor=request.user, **validated(s.UserInput, request.data)
         )
+        user = selectors.with_leading(User.objects.all()).get(pk=user.pk)
         output = s.InviteOutput({"user": user, "link": link}, context={"request": request})
         return Response(output.data, status=201)
 
 
 class PeopleView(APIView):
-    """Quem pode participar de projetos. Aberta à equipe toda, por isso só traz o nome."""
+    """Quem pode participar de projetos. Aberta à equipe toda, por isso sem e-mail nem perfil."""
 
-    @extend_schema(operation_id="list_people", responses={200: s.PersonOutput(many=True)})
+    @extend_schema(operation_id="list_people", responses={200: s.ColleagueOutput(many=True)})
     def get(self, request):
-        return Response(s.PersonOutput(selectors.people_for_work(), many=True).data)
+        people = selectors.with_leading(selectors.people_for_work())
+        return Response(s.ColleagueOutput(people, many=True, context={"request": request}).data)
 
 
 class ManageUserView(APIView):
     permission_classes = [IsAuthenticated, CanManageUsers]
 
     def respond(self, user: User) -> Response:
+        user = selectors.with_leading(User.objects.all()).get(pk=user.pk)
         return Response(s.UserOutput(user, context={"request": self.request}).data)
 
     def target_id(self, user_id: int) -> int:
@@ -167,10 +172,16 @@ class AccessLinkView(ManageUserView):
 
 
 class DeactivateView(ManageUserView):
-    @extend_schema(operation_id="deactivate_user", request=None, responses={200: s.UserOutput})
+    @extend_schema(
+        operation_id="deactivate_user", request=s.DeactivateInput, responses={200: s.UserOutput}
+    )
     def post(self, request, user_id: int):
+        handovers = validated(s.DeactivateInput, request.data)["handovers"]
+        destinations = {item["project_id"]: item["leader_id"] for item in handovers}
         user_id = self.target_id(user_id)
-        return self.respond(services.deactivate_user(actor=request.user, user_id=user_id))
+        return self.respond(
+            services.deactivate_user(actor=request.user, user_id=user_id, destinations=destinations)
+        )
 
 
 class ReactivateView(ManageUserView):

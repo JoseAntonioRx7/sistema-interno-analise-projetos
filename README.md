@@ -2,7 +2,7 @@
 
 Plataforma interna para a equipe organizar ideias, assumir projetos, executar tarefas e acompanhar prazos e resultados.
 
-**Situação atual:** Etapa 2 (projetos) concluída. Já há login, convites, perfis e equipe; cadastro de projetos, mudanças de status, colaboradores, links, categorias, filtros e histórico. Assumir projetos (Etapa 3), tarefas e ideias ainda não existem.
+**Situação atual:** Etapa 3 (assumir projetos) concluída. Já há login, convites, perfis e equipe; cadastro de projetos, mudanças de status, colaboradores, links, categorias, filtros e histórico; assumir, designar, trocar líder e devolver. Tarefas (Etapa 4) e ideias ainda não existem.
 
 ## Rodar na sua máquina
 

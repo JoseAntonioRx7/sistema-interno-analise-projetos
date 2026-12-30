@@ -4,6 +4,7 @@ import { expect, type Page } from '@playwright/test'
 // Contas de backend/tests/fixtures/e2e.json, que só existem no banco de teste.
 const PASSWORD = 'senha-dos-testes-e2e'
 export const ADMIN = 'admin@demo.local'
+export const MEMBER = 'rui@demo.local'
 
 export async function login(page: Page, email: string, password = PASSWORD) {
   await page.getByLabel('E-mail').fill(email)
@@ -21,4 +22,16 @@ export async function expectAccessible(page: Page) {
     () => document.documentElement.scrollWidth - window.innerWidth,
   )
   expect(overflow).toBeLessThanOrEqual(0)
+}
+
+export async function choose(page: Page, action: string) {
+  await page.getByRole('button', { name: 'Mais ações' }).click()
+  await page.getByRole('menuitem', { name: action }).click()
+}
+
+/** Seleciona pelo começo do texto: o nome vem seguido da carga da pessoa, que varia. */
+export async function pick(page: Page, label: string, name: string) {
+  const field = page.getByLabel(label, { exact: true })
+  const option = field.getByRole('option', { name })
+  await field.selectOption((await option.getAttribute('value')) ?? '')
 }

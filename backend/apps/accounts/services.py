@@ -8,6 +8,8 @@ from django.db import transaction
 from apps.activity.models import ActivityLog
 from apps.activity.services import record
 from apps.core.errors import DomainError
+from apps.projects import selectors as project_selectors
+from apps.projects import services as project_services
 
 from . import links, policies
 from .models import User
@@ -81,6 +83,12 @@ def update_user(*, actor: User, user_id: int, full_name: str, email: str, role: 
     old_role = user.role
     if role != old_role:
         _ensure_allowed(actor, user, UserAction.CHANGE_ROLE)
+        if role == User.Role.VIEWER and project_selectors.led_projects(user.pk).exists():
+            raise DomainError(  # RN-13
+                "leads_projects",
+                "Esta pessoa lidera projetos em curso, e Visualizador não pode liderar. "
+                "Troque o líder desses projetos antes.",
+            )
 
     for name, value in new_values.items():
         setattr(user, name, value)
@@ -98,12 +106,22 @@ def update_user(*, actor: User, user_id: int, full_name: str, email: str, role: 
 
 
 @transaction.atomic
-def deactivate_user(*, actor: User, user_id: int) -> User:
-    """O acesso cai na requisição seguinte: a sessão só vale para conta ativa (RN-33)."""
+def deactivate_user(
+    *, actor: User, user_id: int, destinations: dict[int, int | None] | None = None
+) -> User:
+    """O acesso cai na requisição seguinte: a sessão só vale para conta ativa (RN-33).
+
+    `destinations` diz, para cada projeto que a pessoa lidera, quem assume ou `None`
+    para devolvê-lo. Tudo acontece junto ou nada acontece (RN-34).
+    """
+    projects = project_services.lock_led_projects(user_id)
     user = _lock_target(actor, user_id, UserAction.DEACTIVATE)
     user.is_active = False
     user.access_link_version += 1  # um link antigo não volta a valer com a reativação
     user.save(update_fields=["is_active", "access_link_version"])
+    project_services.hand_over_projects(
+        actor=actor, leader=user, projects=projects, destinations=destinations or {}
+    )
     record(Action.USER_DEACTIVATED, actor=actor, target_user=user)
     return user
 

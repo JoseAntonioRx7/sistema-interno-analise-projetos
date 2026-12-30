@@ -10,5 +10,17 @@
       "password": "md5$73vaAka89oL4ZTmHZZKuWi$0efbd094e816b9b5c869d4be6d41c9bc",
       "created_at": "2026-12-30T12:00:00Z"
     }
+  },
+  {
+    "model": "accounts.user",
+    "pk": 2,
+    "fields": {
+      "email": "rui@demo.local",
+      "full_name": "Rui Demo",
+      "role": "member",
+      "is_active": true,
+      "password": "md5$73vaAka89oL4ZTmHZZKuWi$0efbd094e816b9b5c869d4be6d41c9bc",
+      "created_at": "2026-12-30T12:00:00Z"
+    }
   }
 ]

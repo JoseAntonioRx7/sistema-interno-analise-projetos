@@ -83,32 +83,39 @@ class ProjectSummaryOutput(serializers.ModelSerializer):
     leader = PersonOutput(allow_null=True)
     category = CategoryOutput(allow_null=True)
     days_late = serializers.IntegerField()
+    allowed_actions = serializers.SerializerMethodField()
 
     class Meta:
         model = Project
         fields = [
             "id",
             "name",
+            "objective",
             "status",
             "priority",
             "category",
             "leader",
             "planned_end",
             "days_late",
+            "allowed_actions",
         ]
         read_only_fields = fields
+
+    @extend_schema_field(
+        serializers.ListField(child=serializers.ChoiceField(policies.ProjectAction.choices))
+    )
+    def get_allowed_actions(self, project: Project) -> list[str]:
+        return policies.project_actions(self.context["request"].user, project)
 
 
 class ProjectOutput(ProjectSummaryOutput):
     members = serializers.SerializerMethodField()
     links = ProjectLinkOutput(many=True)
-    allowed_actions = serializers.SerializerMethodField()
 
     class Meta:
         model = Project
         fields = [
             *ProjectSummaryOutput.Meta.fields,
-            "objective",
             "problem",
             "description",
             "notes",
@@ -121,7 +128,6 @@ class ProjectOutput(ProjectSummaryOutput):
             "members",
             "links",
             "version",
-            "allowed_actions",
         ]
         read_only_fields = fields
 
@@ -129,19 +135,38 @@ class ProjectOutput(ProjectSummaryOutput):
     def get_members(self, project: Project) -> list:
         return PersonOutput([member.user for member in project.members.all()], many=True).data
 
-    @extend_schema_field(
-        serializers.ListField(child=serializers.ChoiceField(policies.ProjectAction.choices))
-    )
-    def get_allowed_actions(self, project: Project) -> list[str]:
-        return policies.project_actions(self.context["request"].user, project)
+
+class LedProjectOutput(serializers.ModelSerializer):
+    class Meta:
+        model = Project
+        fields = ["id", "name", "status"]
+        read_only_fields = fields
+
+
+def previous_leader_id(log: ActivityLog) -> int | None:
+    return log.changes.get("leader", [None])[0]
 
 
 class ProjectActivityOutput(serializers.ModelSerializer):
     actor = PersonOutput(allow_null=True)
     target_user = PersonOutput(allow_null=True)
+    previous_leader = serializers.SerializerMethodField()
     changes = serializers.DictField(help_text="Campo → [valor anterior, valor novo].")
 
     class Meta:
         model = ActivityLog
-        fields = ["id", "action", "actor", "target_user", "changes", "created_at"]
+        fields = [
+            "id",
+            "action",
+            "actor",
+            "target_user",
+            "previous_leader",
+            "changes",
+            "created_at",
+        ]
         read_only_fields = fields
+
+    @extend_schema_field(PersonOutput(allow_null=True))
+    def get_previous_leader(self, log: ActivityLog) -> dict | None:
+        person = self.context["people"].get(previous_leader_id(log))
+        return PersonOutput(person).data if person else None

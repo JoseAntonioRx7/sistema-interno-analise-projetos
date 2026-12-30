@@ -21,6 +21,10 @@ ROUTES = [
     ("POST", "/publish", Status.PLANNING, None, 200, MANAGERS),
     ("POST", "/withdraw", Status.AVAILABLE, None, 200, MANAGERS),
     ("POST", "/start", Status.PLANNING, "leader", 200, MANAGERS),
+    ("POST", "/claim", Status.AVAILABLE, None, 200, EVERYONE - {"viewer"}),
+    ("POST", "/assign-leader", Status.AVAILABLE, "leader", 200, MANAGERS),
+    ("POST", "/assign-leader", Status.IN_PROGRESS, "leader", 200, MANAGERS),
+    ("POST", "/release", Status.IN_PROGRESS, REASON, 200, WITH_LEADER),
     ("POST", "/hold", Status.IN_PROGRESS, REASON, 200, WITH_LEADER),
     ("POST", "/block", Status.IN_PROGRESS, REASON, 200, WITH_LEADER),
     ("POST", "/resume", Status.BLOCKED, None, 200, WITH_LEADER),
@@ -85,10 +89,12 @@ def test_allowed_actions_follow_person_and_status(client_for, admin, make_user, 
         return client_for(person).api("GET", f"/projects/{project.pk}").json()["allowed_actions"]
 
     assert actions(outsider) == []
-    assert actions(leader) == ["edit", "manage_members", "hold", "block"]
+    assert actions(leader) == ["edit", "manage_members", "release", "hold", "block"]
     assert actions(admin) == [
         "edit",
         "manage_members",
+        "assign_leader",
+        "release",
         "hold",
         "block",
         "complete",
@@ -112,10 +118,23 @@ def test_closed_projects_are_read_only(client_for, admin, make_user, make_projec
 
 
 @pytest.mark.django_db
-def test_people_list_has_only_names_of_who_can_work(client_for, make_user):
+def test_people_list_has_only_who_can_work_and_hides_the_load(
+    client_for, coordinator, make_user, make_project
+):
     active = make_user()
+    make_project(Status.IN_PROGRESS, leader=active)
+    make_project(Status.COMPLETED, leader=active)
     make_user("viewer")
     make_user(is_active=False)
     make_user(password=None)
-    people = client_for(active).api("GET", "/people").json()
-    assert people == [{"id": active.pk, "full_name": active.full_name}]
+
+    def load(viewer):
+        people = client_for(viewer).api("GET", "/people").json()
+        assert all(set(person) == {"id", "full_name", "leading"} for person in people)
+        return {person["id"]: person["leading"] for person in people}
+
+    # Só conta projetos em curso. Integrante vê a própria carga; a dos outros, só a coordenação.
+    assert load(active)[active.pk] == 1
+    other = make_user()
+    assert load(other) == {active.pk: None, coordinator.pk: None, other.pk: 0}
+    assert load(coordinator)[active.pk] == 1

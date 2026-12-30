@@ -9,16 +9,16 @@ As regras marcadas com ◆ vêm de uma escolha registrada em [Decisões](06-deci
 | RN-01 | Um projeto tem no máximo **um líder** (responsável principal) e qualquer número de colaboradores. O líder não aparece também como colaborador. |
 | RN-02 | Projeto **disponível** nunca tem líder. Projeto em andamento, em espera, bloqueado ou concluído sempre tem. |
 | RN-03 | O status não é um campo editável. Ele muda por ações: publicar, assumir, pausar, concluir etc. |
-| RN-04 | Só um pedido de assumir vence. Os demais recebem conflito (409) com o nome de quem assumiu. |
+| RN-04 | Só um pedido de assumir vence. Os demais recebem conflito (409) com o nome de quem assumiu. Quem já colabora no projeto também pode assumi-lo e, nesse caso, deixa de constar como colaborador. |
 | RN-05 ◆ | Assumir tem efeito imediato, sem aprovação. O projeto passa a **Em andamento**. |
 | RN-06 | O início real é gravado na primeira entrada em andamento e não muda se o projeto for devolvido e reassumido. |
-| RN-07 | O líder pode devolver o projeto com justificativa. Ele volta a **Disponível**, mantendo tarefas, colaboradores e histórico. As tarefas abertas do antigo líder ficam sem responsável. |
+| RN-07 | O líder pode devolver o projeto com justificativa. Ele volta a **Disponível**, mantendo tarefas, colaboradores e histórico. As tarefas abertas do antigo líder ficam sem responsável. Na **troca de líder**, feita por Coordenador ou Administrador, o status não muda e quem liderava também sai do projeto. |
 | RN-08 | **Em espera** é uma pausa decidida pela equipe. **Bloqueado** é um impedimento externo. Ambos exigem motivo, assim como o cancelamento. |
 | RN-09 ◆ | Só é possível concluir sem tarefas abertas. O líder conclui sem aprovação. Projeto sem nenhuma tarefa só pode ser concluído por Coordenador ou Administrador. |
 | RN-10 | Reabrir projeto concluído ou reativar cancelado cabe a Coordenador ou Administrador, com justificativa. O reaberto precisa de líder ativo; o reativado volta a planejamento, sem líder. |
 | RN-11 | Concluídos e cancelados ficam em modo leitura e continuam em consultas e relatórios. |
 | RN-12 | Excluir é reservado ao Administrador, para cadastros feitos por engano. O registro sai das telas e dos indicadores, mas permanece no banco. Trabalho interrompido deve ser **cancelado**, não excluído. |
-| RN-13 | Líder, colaborador e responsável por tarefa precisam estar ativos e não podem ser Visualizadores. |
+| RN-13 | Líder, colaborador e responsável por tarefa precisam estar ativos e não podem ser Visualizadores. Convite pendente conta como inativo. Quem lidera projeto em curso não pode virar Visualizador antes de passar a liderança. |
 
 ### Transições de status
 
@@ -121,7 +121,7 @@ stateDiagram-v2
 |---|---|
 | RN-32 | Não há cadastro público. Contas nascem por convite do Administrador. |
 | RN-33 | Usuários são desativados, nunca excluídos, para preservar a autoria. A desativação encerra o acesso imediatamente. |
-| RN-34 | (A partir da Etapa 3) Desativar alguém que lidera projetos ativos exige definir novo líder ou devolver cada projeto. Tarefas abertas ficam sem responsável. |
+| RN-34 | Desativar alguém que lidera projetos em andamento, em espera ou bloqueados exige definir novo líder ou devolver cada projeto. Tudo é gravado junto ou nada é. Tarefas abertas ficam sem responsável. |
 | RN-35 | O sistema sempre mantém pelo menos um Administrador ativo. Para garantir isso, ninguém altera o próprio perfil de acesso nem desativa a própria conta. |
 | RN-36 | O histórico registra quem, quando, o quê, valor anterior e valor novo. Ninguém edita ou apaga registros pela aplicação. Exceção: em mudanças de nome e e-mail, guarda só quais campos mudaram, para que o dado pessoal não sobreviva à anonimização. |
 | RN-37 | A alteração e seu registro no histórico são gravados na mesma transação. |
@@ -138,7 +138,7 @@ O acesso combina o **perfil** da pessoa e sua **relação com o projeto**. Por i
 |---|:-:|:-:|:-:|:-:|:-:|:-:|
 | Ver projetos, tarefas, ideias e histórico ◆ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Criar e publicar projeto | ✅ | ✅ | — | — | — | — |
-| Assumir projeto disponível | ✅ | ✅ | — | — | ✅ | — |
+| Assumir projeto disponível | ✅ | ✅ | — | ✅ | ✅ | — |
 | Designar ou trocar líder | ✅ | ✅ | — | — | — | — |
 | Editar dados e prazos do projeto | ✅ | ✅ | ✅ | — | — | — |
 | Gerenciar colaboradores | ✅ | ✅ | ✅ | — | — | — |
@@ -158,6 +158,8 @@ O acesso combina o **perfil** da pessoa e sua **relação com o projeto**. Por i
 | Ver a equipe | ✅ | ✅ | — | — | — | — |
 | Gerenciar usuários e perfis | ✅ | — | — | — | — | — |
 
+- Projeto disponível não tem líder, por isso a coluna Líder não se aplica a assumir.
+- A própria pessoa vê quantos projetos lidera; a carga dos outros só aparece para Coordenador e Administrador.
 - Colaborador pode assumir para si uma tarefa sem responsável.
 - Comentário pode ser editado pelo autor e removido pelo autor ou pelo Administrador.
 - O backend decide. A API devolve, com cada projeto e tarefa, as ações permitidas para quem consulta, e a interface só exibe essas. A matriz fica em um lugar só.

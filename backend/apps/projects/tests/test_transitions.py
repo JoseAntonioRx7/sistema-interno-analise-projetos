@@ -16,6 +16,14 @@ VALID = {
     ("publish", "planning"): "available",
     ("withdraw", "available"): "planning",
     ("start", "planning"): "in_progress",
+    ("claim", "available"): "in_progress",
+    ("assign-leader", "available"): "in_progress",
+    ("assign-leader", "in_progress"): "in_progress",
+    ("assign-leader", "on_hold"): "on_hold",
+    ("assign-leader", "blocked"): "blocked",
+    ("release", "in_progress"): "available",
+    ("release", "on_hold"): "available",
+    ("release", "blocked"): "available",
     ("hold", "in_progress"): "on_hold",
     ("block", "in_progress"): "blocked",
     ("resume", "on_hold"): "in_progress",
@@ -33,6 +41,9 @@ LOGGED = {
     "publish": "project.published",
     "withdraw": "project.withdrawn",
     "start": "project.started",
+    "claim": "project.claimed",
+    "assign-leader": "project.assigned",
+    "release": "project.released",
     "hold": "project.held",
     "block": "project.blocked",
     "resume": "project.resumed",
@@ -54,6 +65,7 @@ def test_every_transition(
     client_for, coordinator, make_user, make_project, history, action, status
 ):
     project = make_project(status)
+    old_leader = project.leader_id
     leader = make_user()
     body = {"leader_id": leader.pk, "reason": "Porque sim."}
     response = run(client_for(coordinator), project, action, **body)
@@ -62,17 +74,21 @@ def test_every_transition(
     target = VALID.get((action, status))
     if target is None:
         assert response.status_code == 409
-        assert response.json()["code"] == "invalid_transition"
+        assert response.json()["code"] in {"invalid_transition", "project_already_claimed"}
         assert project.status == status
         assert history(project) == []
         return
 
     assert response.status_code == 200, response.json()
     assert response.json()["status"] == project.status == target
-    changes = {"status": [status, target]}
-    if action in {"hold", "block", "cancel", "reopen", "reactivate"}:
+    changes, log = {"status": [status, target]}, LOGGED[action]
+    if action in {"release", "hold", "block", "cancel", "reopen", "reactivate"}:
         changes["reason"] = "Porque sim."
-    assert history(project) == [(LOGGED[action], "Clara Demo", changes)]
+    if action == "reopen":
+        changes["leader"] = [old_leader, leader.pk]
+    if action == "assign-leader" and status == target:
+        changes, log = {"leader": [old_leader, leader.pk]}, "project.leader_changed"
+    assert history(project) == [(log, "Clara Demo", changes)]
 
 
 @pytest.mark.django_db

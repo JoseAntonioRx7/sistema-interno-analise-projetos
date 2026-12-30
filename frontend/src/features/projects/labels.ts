@@ -21,5 +21,11 @@ export const PRIORITIES: Record<Priority, string> = {
   low: 'Baixa',
 }
 
+/** Carga atual, em frase. */
+export function leads(count: number): string {
+  if (count === 0) return 'não lidera projetos'
+  return count === 1 ? 'lidera 1 projeto' : `lidera ${count} projetos`
+}
+
 export const daysLate = (days: number) =>
   days === 1 ? '1 dia de atraso' : `${days} dias de atraso`

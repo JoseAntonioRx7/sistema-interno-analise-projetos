@@ -313,7 +313,7 @@
         "/api/v1/people": {
             "get": {
                 "operationId": "list_people",
-                "description": "Quem pode participar de projetos. Aberta à equipe toda, por isso só traz o nome.",
+                "description": "Quem pode participar de projetos. Aberta à equipe toda, por isso sem e-mail nem perfil.",
                 "tags": [
                     "people"
                 ],
@@ -329,7 +329,7 @@
                                 "schema": {
                                     "type": "array",
                                     "items": {
-                                        "$ref": "#/components/schemas/PersonOutput"
+                                        "$ref": "#/components/schemas/ColleagueOutput"
                                     }
                                 }
                             }
@@ -633,6 +633,52 @@
                 }
             }
         },
+        "/api/v1/projects/{project_id}/assign-leader": {
+            "post": {
+                "operationId": "assign_leader_project",
+                "description": "Toda alteração devolve o projeto completo, com as ações que passaram a valer.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "project_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "projects"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/LeaderInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProjectOutput"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
         "/api/v1/projects/{project_id}/block": {
             "post": {
                 "operationId": "block_project",
@@ -706,6 +752,42 @@
                     },
                     "required": true
                 },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProjectOutput"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/projects/{project_id}/claim": {
+            "post": {
+                "operationId": "claim_project",
+                "description": "Toda alteração devolve o projeto completo, com as ações que passaram a valer.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "project_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "projects"
+                ],
                 "security": [
                     {
                         "cookieAuth": []
@@ -1026,6 +1108,52 @@
         "/api/v1/projects/{project_id}/reactivate": {
             "post": {
                 "operationId": "reactivate_project",
+                "description": "Toda alteração devolve o projeto completo, com as ações que passaram a valer.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "project_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "projects"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ReasonInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProjectOutput"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/projects/{project_id}/release": {
+            "post": {
+                "operationId": "release_project",
                 "description": "Toda alteração devolve o projeto completo, com as ações que passaram a valer.",
                 "parameters": [
                     {
@@ -1392,6 +1520,15 @@
                 "tags": [
                     "users"
                 ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/DeactivateInput"
+                            }
+                        }
+                    }
+                },
                 "security": [
                     {
                         "cookieAuth": []
@@ -1403,6 +1540,45 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/UserOutput"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/users/{user_id}/led-projects": {
+            "get": {
+                "operationId": "list_led_projects",
+                "description": "O que precisa de destino antes de desativar a conta. Sem paginação: todos são exigidos.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "user_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "users"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/LedProjectOutput"
+                                    }
                                 }
                             }
                         },
@@ -1481,6 +1657,10 @@
                     "project.published",
                     "project.withdrawn",
                     "project.started",
+                    "project.claimed",
+                    "project.assigned",
+                    "project.leader_changed",
+                    "project.released",
                     "project.held",
                     "project.blocked",
                     "project.resumed",
@@ -1497,7 +1677,7 @@
                     "category.updated"
                 ],
                 "type": "string",
-                "description": "* `user.invited` - Pessoa convidada\n* `user.link_created` - Link de acesso gerado\n* `user.password_set` - Senha definida por link\n* `user.password_changed` - Senha alterada\n* `user.updated` - Dados da conta alterados\n* `user.role_changed` - Perfil de acesso alterado\n* `user.deactivated` - Conta desativada\n* `user.reactivated` - Conta reativada\n* `project.created` - Projeto criado\n* `project.updated` - Projeto editado\n* `project.published` - Projeto publicado\n* `project.withdrawn` - Projeto recolhido para planejamento\n* `project.started` - Projeto iniciado\n* `project.held` - Projeto em espera\n* `project.blocked` - Projeto bloqueado\n* `project.resumed` - Projeto retomado\n* `project.completed` - Projeto concluído\n* `project.reopened` - Projeto reaberto\n* `project.cancelled` - Projeto cancelado\n* `project.reactivated` - Projeto reativado\n* `project.deleted` - Projeto excluído\n* `project.member_added` - Colaborador adicionado\n* `project.member_removed` - Colaborador removido\n* `project.link_added` - Link adicionado\n* `project.link_removed` - Link removido\n* `category.created` - Categoria criada\n* `category.updated` - Categoria alterada"
+                "description": "* `user.invited` - Pessoa convidada\n* `user.link_created` - Link de acesso gerado\n* `user.password_set` - Senha definida por link\n* `user.password_changed` - Senha alterada\n* `user.updated` - Dados da conta alterados\n* `user.role_changed` - Perfil de acesso alterado\n* `user.deactivated` - Conta desativada\n* `user.reactivated` - Conta reativada\n* `project.created` - Projeto criado\n* `project.updated` - Projeto editado\n* `project.published` - Projeto publicado\n* `project.withdrawn` - Projeto recolhido para planejamento\n* `project.started` - Projeto iniciado\n* `project.claimed` - Projeto assumido\n* `project.assigned` - Líder designado\n* `project.leader_changed` - Líder trocado\n* `project.released` - Projeto devolvido\n* `project.held` - Projeto em espera\n* `project.blocked` - Projeto bloqueado\n* `project.resumed` - Projeto retomado\n* `project.completed` - Projeto concluído\n* `project.reopened` - Projeto reaberto\n* `project.cancelled` - Projeto cancelado\n* `project.reactivated` - Projeto reativado\n* `project.deleted` - Projeto excluído\n* `project.member_added` - Colaborador adicionado\n* `project.member_removed` - Colaborador removido\n* `project.link_added` - Link adicionado\n* `project.link_removed` - Link removido\n* `category.created` - Categoria criada\n* `category.updated` - Categoria alterada"
             },
             "CategoryInput": {
                 "type": "object",
@@ -1568,6 +1748,32 @@
                     "password"
                 ]
             },
+            "ColleagueOutput": {
+                "type": "object",
+                "description": "O mínimo para identificar alguém em um projeto.",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "full_name": {
+                        "type": "string",
+                        "readOnly": true,
+                        "title": "Nome completo"
+                    },
+                    "leading": {
+                        "type": "integer",
+                        "nullable": true,
+                        "readOnly": true,
+                        "description": "Projetos em curso que a pessoa lidera. Nulo para quem não pode ver a carga."
+                    }
+                },
+                "required": [
+                    "full_name",
+                    "id",
+                    "leading"
+                ]
+            },
             "DatabaseEnum": {
                 "enum": [
                     "ok",
@@ -1575,6 +1781,34 @@
                 ],
                 "type": "string",
                 "description": "* `ok` - ok\n* `unavailable` - unavailable"
+            },
+            "DeactivateInput": {
+                "type": "object",
+                "properties": {
+                    "handovers": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/HandoverInput"
+                        }
+                    }
+                }
+            },
+            "HandoverInput": {
+                "type": "object",
+                "properties": {
+                    "project_id": {
+                        "type": "integer"
+                    },
+                    "leader_id": {
+                        "type": "integer",
+                        "nullable": true,
+                        "description": "Novo líder, ou nulo para devolver o projeto."
+                    }
+                },
+                "required": [
+                    "leader_id",
+                    "project_id"
+                ]
             },
             "Health": {
                 "type": "object",
@@ -1611,6 +1845,33 @@
                 },
                 "required": [
                     "leader_id"
+                ]
+            },
+            "LedProjectOutput": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "name": {
+                        "type": "string",
+                        "readOnly": true,
+                        "title": "Nome"
+                    },
+                    "status": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ProjectStatus"
+                            }
+                        ],
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "status"
                 ]
             },
             "LinkInput": {
@@ -1824,6 +2085,9 @@
                     "publish",
                     "withdraw",
                     "start",
+                    "claim",
+                    "assign_leader",
+                    "release",
                     "hold",
                     "block",
                     "resume",
@@ -1834,7 +2098,7 @@
                     "delete"
                 ],
                 "type": "string",
-                "description": "* `edit` - Editar dados, prazos e links\n* `manage_members` - Gerenciar colaboradores\n* `publish` - Publicar\n* `withdraw` - Voltar para planejamento\n* `start` - Iniciar com líder\n* `hold` - Colocar em espera\n* `block` - Marcar como bloqueado\n* `resume` - Retomar\n* `complete` - Concluir\n* `reopen` - Reabrir\n* `cancel` - Cancelar\n* `reactivate` - Reativar\n* `delete` - Excluir"
+                "description": "* `edit` - Editar dados, prazos e links\n* `manage_members` - Gerenciar colaboradores\n* `publish` - Publicar\n* `withdraw` - Voltar para planejamento\n* `start` - Iniciar com líder\n* `claim` - Assumir\n* `assign_leader` - Designar ou trocar líder\n* `release` - Devolver\n* `hold` - Colocar em espera\n* `block` - Marcar como bloqueado\n* `resume` - Retomar\n* `complete` - Concluir\n* `reopen` - Reabrir\n* `cancel` - Cancelar\n* `reactivate` - Reativar\n* `delete` - Excluir"
             },
             "ProjectActivityOutput": {
                 "type": "object",
@@ -1867,6 +2131,15 @@
                         ],
                         "nullable": true
                     },
+                    "previous_leader": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/PersonOutput"
+                            }
+                        ],
+                        "nullable": true,
+                        "readOnly": true
+                    },
                     "changes": {
                         "type": "object",
                         "additionalProperties": {},
@@ -1884,6 +2157,7 @@
                     "changes",
                     "created_at",
                     "id",
+                    "previous_leader",
                     "target_user"
                 ]
             },
@@ -1994,6 +2268,11 @@
                         "readOnly": true,
                         "title": "Nome"
                     },
+                    "objective": {
+                        "type": "string",
+                        "readOnly": true,
+                        "title": "Objetivo"
+                    },
                     "status": {
                         "allOf": [
                             {
@@ -2037,10 +2316,12 @@
                     "days_late": {
                         "type": "integer"
                     },
-                    "objective": {
-                        "type": "string",
-                        "readOnly": true,
-                        "title": "Objetivo"
+                    "allowed_actions": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ProjectAction"
+                        },
+                        "readOnly": true
                     },
                     "problem": {
                         "type": "string",
@@ -2110,13 +2391,6 @@
                     "version": {
                         "type": "integer",
                         "readOnly": true
-                    },
-                    "allowed_actions": {
-                        "type": "array",
-                        "items": {
-                            "$ref": "#/components/schemas/ProjectAction"
-                        },
-                        "readOnly": true
                     }
                 },
                 "required": [
@@ -2169,6 +2443,11 @@
                         "readOnly": true,
                         "title": "Nome"
                     },
+                    "objective": {
+                        "type": "string",
+                        "readOnly": true,
+                        "title": "Objetivo"
+                    },
                     "status": {
                         "allOf": [
                             {
@@ -2211,14 +2490,23 @@
                     },
                     "days_late": {
                         "type": "integer"
+                    },
+                    "allowed_actions": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ProjectAction"
+                        },
+                        "readOnly": true
                     }
                 },
                 "required": [
+                    "allowed_actions",
                     "category",
                     "days_late",
                     "id",
                     "leader",
                     "name",
+                    "objective",
                     "planned_end",
                     "priority",
                     "status"
@@ -2402,6 +2690,11 @@
                         "nullable": true,
                         "title": "Último login"
                     },
+                    "leading": {
+                        "type": "integer",
+                        "readOnly": true,
+                        "description": "Projetos em curso que a pessoa lidera."
+                    },
                     "allowed_actions": {
                         "type": "array",
                         "items": {
@@ -2416,6 +2709,7 @@
                     "full_name",
                     "id",
                     "last_login",
+                    "leading",
                     "role",
                     "status"
                 ]

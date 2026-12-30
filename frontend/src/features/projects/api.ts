@@ -14,6 +14,7 @@ export type Project = Schemas['ProjectOutput']
 export type ProjectSummary = Schemas['ProjectSummaryOutput']
 export type ProjectInput = Schemas['ProjectInput']
 export type ProjectAction = Schemas['ProjectAction']
+export type Colleague = Schemas['ColleagueOutput']
 export type Activity = Schemas['ProjectActivityOutput']
 
 export type ProjectFilters = {
@@ -62,7 +63,7 @@ export function useProjectActivity(id: number) {
   })
 }
 
-/** Quem pode liderar ou colaborar. */
+/** Quem pode liderar ou colaborar, com a carga atual para quem pode vê-la. */
 export function usePeople() {
   return useQuery({ queryKey: ['people'], queryFn: () => unwrap(api.GET('/api/v1/people')) })
 }
@@ -74,7 +75,11 @@ function useProjectMutation<Input>(mutationFn: (input: Input) => Promise<Project
     mutationFn,
     onSuccess: (project) => client.setQueryData(detailKey(project.id), project),
     // Também em caso de erro: um conflito indica que o projeto na tela ficou antigo.
-    onSettled: () => client.invalidateQueries({ queryKey: PROJECTS }),
+    // Pessoas e equipe mostram quantos projetos cada um lidera.
+    onSettled: () =>
+      Promise.all(
+        [PROJECTS, ['people'], ['users']].map((queryKey) => client.invalidateQueries({ queryKey })),
+      ),
   })
 }
 
@@ -94,6 +99,13 @@ const TRANSITIONS: Record<Transition, (id: number, body: TransitionValues) => Pr
   withdraw: (id) => unwrap(api.POST('/api/v1/projects/{project_id}/withdraw', byId(id))),
   start: (id, { leader_id }) =>
     unwrap(api.POST('/api/v1/projects/{project_id}/start', { ...byId(id), body: { leader_id } })),
+  claim: (id) => unwrap(api.POST('/api/v1/projects/{project_id}/claim', byId(id))),
+  assign_leader: (id, { leader_id }) =>
+    unwrap(
+      api.POST('/api/v1/projects/{project_id}/assign-leader', { ...byId(id), body: { leader_id } }),
+    ),
+  release: (id, { reason }) =>
+    unwrap(api.POST('/api/v1/projects/{project_id}/release', { ...byId(id), body: { reason } })),
   hold: (id, { reason }) =>
     unwrap(api.POST('/api/v1/projects/{project_id}/hold', { ...byId(id), body: { reason } })),
   block: (id, { reason }) =>

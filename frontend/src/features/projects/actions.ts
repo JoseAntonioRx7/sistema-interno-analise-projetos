@@ -1,4 +1,4 @@
-import type { Transition } from './api'
+import type { Project, Transition } from './api'
 
 type TransitionCopy = {
   label: string
@@ -9,7 +9,17 @@ type TransitionCopy = {
   danger?: boolean
 }
 
-export const TRANSITIONS: Record<Transition, TransitionCopy> = {
+const CHANGE_LEADER: TransitionCopy = {
+  label: 'Trocar líder',
+  done: 'Líder trocado.',
+  dialog: {
+    title: 'Trocar líder',
+    text: 'A troca vale agora. Quem lidera hoje sai do projeto; se for continuar ajudando, adicione a pessoa como colaboradora.',
+    leader: true,
+  },
+}
+
+const TRANSITIONS: Record<Transition, TransitionCopy> = {
   publish: { label: 'Publicar projeto', done: 'Projeto publicado.' },
   withdraw: { label: 'Voltar para planejamento', done: 'Projeto de volta ao planejamento.' },
   resume: { label: 'Retomar projeto', done: 'Projeto retomado.' },
@@ -20,6 +30,25 @@ export const TRANSITIONS: Record<Transition, TransitionCopy> = {
       title: 'Iniciar com líder',
       text: 'O projeto passa para “Em andamento” hoje, sem ficar disponível para a equipe.',
       leader: true,
+    },
+  },
+  claim: { label: 'Assumir projeto', done: 'Você assumiu o projeto.' }, // diálogo próprio
+  assign_leader: {
+    label: 'Designar líder',
+    done: 'Líder designado. O projeto está em andamento.',
+    dialog: {
+      title: 'Designar líder',
+      text: 'O projeto sai de Disponíveis e passa para “Em andamento” hoje.',
+      leader: true,
+    },
+  },
+  release: {
+    label: 'Devolver projeto',
+    done: 'Projeto devolvido. Ele voltou para Disponíveis.',
+    dialog: {
+      title: 'Devolver projeto',
+      text: 'Ele volta para Disponíveis, sem líder. Colaboradores, links e histórico permanecem.',
+      reason: 'Justificativa',
     },
   },
   hold: {
@@ -77,6 +106,11 @@ export const TRANSITIONS: Record<Transition, TransitionCopy> = {
       reason: 'Motivo',
     },
   },
+}
+
+/** Designar e trocar são a mesma ação no servidor; o que muda é a situação do projeto. */
+export function copyOf(action: Transition, project: Pick<Project, 'leader'>): TransitionCopy {
+  return action === 'assign_leader' && project.leader ? CHANGE_LEADER : TRANSITIONS[action]
 }
 
 export const isTransition = (action: string): action is Transition =>

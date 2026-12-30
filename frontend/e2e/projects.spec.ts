@@ -1,11 +1,6 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 
-import { ADMIN, expectAccessible, login } from './helpers'
-
-async function choose(page: Page, action: string) {
-  await page.getByRole('button', { name: 'Mais ações' }).click()
-  await page.getByRole('menuitem', { name: action }).click()
-}
+import { ADMIN, choose, expectAccessible, login, pick } from './helpers'
 
 test('projeto do cadastro à conclusão, com histórico', async ({ page }, info) => {
   const suffix = info.project.name
@@ -37,7 +32,7 @@ test('projeto do cadastro à conclusão, com histórico', async ({ page }, info)
   await expect(page.getByText('Projeto de volta ao planejamento.')).toBeVisible()
 
   await choose(page, 'Iniciar com líder')
-  await page.getByLabel('Líder', { exact: true }).selectOption({ label: 'Ana Demo' })
+  await pick(page, 'Líder', 'Ana Demo')
   await expectAccessible(page)
   await page.getByRole('button', { name: 'Iniciar com líder' }).click()
   await expect(page.getByText('Projeto iniciado.')).toBeVisible()

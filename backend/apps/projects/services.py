@@ -13,7 +13,7 @@ from apps.activity.models import ActivityLog
 from apps.activity.services import record
 from apps.core.errors import DomainError
 
-from . import policies
+from . import policies, selectors
 from .models import Category, Project, ProjectLink, ProjectMember
 from .policies import ProjectAction
 
@@ -44,12 +44,25 @@ def _lock_project(actor: User, project_id: int, action: ProjectAction) -> Projec
     if not policies.role_allows(actor, project, action):
         raise PermissionDenied
     if not policies.status_allows(project, action):
+        if action == ProjectAction.CLAIM and project.status in Project.RUNNING:
+            raise _already_claimed(actor, project)
         raise DomainError(
             "invalid_transition",
             f"Este projeto está com o status “{project.get_status_display()}”, "
             "que não permite esta ação. Recarregue a página.",
         )
     return project
+
+
+def _already_claimed(actor: User, project: Project) -> DomainError:
+    """Diz quem chegou antes (RN-04)."""
+    mine = project.leader_id == actor.pk
+    return DomainError(
+        "project_already_claimed",
+        "Você já lidera este projeto."
+        if mine
+        else f"Este projeto já foi assumido por {project.leader.full_name}.",
+    )
 
 
 def _participant(field: str, user_id: int) -> User:
@@ -124,9 +137,9 @@ def update_project(*, actor: User, project_id: int, version: int, **values) -> P
     return project
 
 
-def _move(project: Project, action: ProjectAction, reason: str = "") -> dict:
+def _move(project: Project, new: Project.Status, reason: str = "") -> dict:
     """Troca o status e devolve a mudança para o histórico."""
-    old, new = project.status, policies.TRANSITIONS[action][1]
+    old = project.status
     project.status = new
     project.status_reason = reason if new in Project.NEEDS_REASON else ""
     project.status_changed_at = timezone.now()
@@ -143,12 +156,51 @@ def _clean_reason(reason: str) -> str:
     return reason
 
 
-def _set_leader(project: Project, leader_id: int) -> User:
-    leader = _participant("leader_id", leader_id)
+def _set_leader(project: Project, leader: User) -> None:
     # Quem lidera deixa de constar como colaborador (RN-01).
     ProjectMember.objects.filter(project=project, user=leader).delete()
     project.leader = leader
-    return leader
+
+
+def _begin(actor: User, project: Project, leader: User, log: Action) -> Project:
+    """Entrada em andamento, seja quem for que escolheu o líder."""
+    _set_leader(project, leader)
+    changes = _move(project, Project.Status.IN_PROGRESS)
+    project.actual_start = project.actual_start or timezone.localdate()  # RN-06
+    _set_baseline(project)
+    project.save()
+    record(log, actor=actor, project=project, target_user=leader, changes=changes)
+    return project
+
+
+def _change_leader(actor: User, project: Project, leader: User) -> Project:
+    changes = {"leader": [project.leader_id, leader.pk]}
+    _set_leader(project, leader)
+    project.save()
+    record(
+        Action.PROJECT_LEADER_CHANGED,
+        actor=actor,
+        project=project,
+        target_user=leader,
+        changes=changes,
+    )
+    return project
+
+
+def _release(actor: User, project: Project, reason: str) -> Project:
+    """Volta a Disponível sem líder; colaboradores, links e histórico permanecem (RN-07)."""
+    previous = project.leader
+    changes = _move(project, Project.Status.AVAILABLE, reason)
+    project.leader = None
+    project.save()
+    record(
+        Action.PROJECT_RELEASED,
+        actor=actor,
+        project=project,
+        target_user=previous,
+        changes=changes,
+    )
+    return project
 
 
 @transaction.atomic
@@ -156,7 +208,7 @@ def _simple_transition(
     actor: User, project_id: int, action: ProjectAction, log: Action, reason: str = ""
 ) -> Project:
     project = _lock_project(actor, project_id, action)
-    changes = _move(project, action, reason)
+    changes = _move(project, policies.TRANSITIONS[action][1], reason)
     project.save()
     record(log, actor=actor, project=project, changes=changes)
     return project
@@ -198,21 +250,73 @@ def cancel_project(*, actor: User, project_id: int, reason: str) -> Project:
 def start_project(*, actor: User, project_id: int, leader_id: int) -> Project:
     """Sai do planejamento direto para a execução, com líder definido."""
     project = _lock_project(actor, project_id, ProjectAction.START)
-    leader = _set_leader(project, leader_id)
-    changes = _move(project, ProjectAction.START)
-    project.actual_start = project.actual_start or timezone.localdate()  # RN-06
-    _set_baseline(project)
-    project.save()
-    record(
-        Action.PROJECT_STARTED, actor=actor, project=project, target_user=leader, changes=changes
-    )
-    return project
+    leader = _participant("leader_id", leader_id)
+    return _begin(actor, project, leader, Action.PROJECT_STARTED)
+
+
+@transaction.atomic
+def claim_project(*, actor: User, project_id: int) -> Project:
+    """Quem chega primeiro lidera (RN-04, RN-05). A trava do projeto põe os pedidos em fila."""
+    project = _lock_project(actor, project_id, ProjectAction.CLAIM)
+    # Relê a conta com trava: ela pode ter sido desativada enquanto o pedido esperava.
+    leader = people_for_work().select_for_update(no_key=True).filter(pk=actor.pk).first()
+    if leader is None:
+        raise PermissionDenied
+    return _begin(actor, project, leader, Action.PROJECT_CLAIMED)
+
+
+@transaction.atomic
+def assign_leader(*, actor: User, project_id: int, leader_id: int) -> Project:
+    """Designa em um projeto disponível ou troca o líder de um que já está em curso."""
+    project = _lock_project(actor, project_id, ProjectAction.ASSIGN_LEADER)
+    if project.leader_id == leader_id:
+        raise ValidationError({"leader_id": "Esta pessoa já lidera o projeto."})
+    leader = _participant("leader_id", leader_id)
+    if project.status == Project.Status.AVAILABLE:
+        return _begin(actor, project, leader, Action.PROJECT_ASSIGNED)
+    return _change_leader(actor, project, leader)
+
+
+@transaction.atomic
+def release_project(*, actor: User, project_id: int, reason: str) -> Project:
+    reason = _clean_reason(reason)
+    return _release(actor, _lock_project(actor, project_id, ProjectAction.RELEASE), reason)
+
+
+def lock_led_projects(user_id: int) -> list[Project]:
+    """Vem antes de qualquer trava em contas.
+
+    Todas as alterações travam primeiro o projeto e depois a pessoa. A ordem inversa
+    faria uma troca de líder e uma desativação esperarem uma pela outra.
+    """
+    return list(selectors.led_projects(user_id).select_for_update())
+
+
+def hand_over_projects(
+    *, actor: User, leader: User, projects: list[Project], destinations: dict[int, int | None]
+) -> None:
+    """Dá destino a cada projeto de quem está saindo: outro líder ou, com `None`, a devolução.
+
+    Chamado com a conta já travada, então ninguém assume em nome dela depois desta conferência.
+    """
+    current = set(selectors.led_projects(leader.pk).values_list("pk", flat=True))
+    if not current == {project.pk for project in projects} == set(destinations):
+        raise DomainError(
+            "projects_without_destination",
+            "Defina o destino de todos os projetos que esta pessoa lidera hoje.",
+        )
+    for project in projects:
+        new_leader_id = destinations[project.pk]
+        if new_leader_id is None:
+            _release(actor, project, "A conta de quem liderava foi desativada.")
+        else:
+            _change_leader(actor, project, _participant("handovers", new_leader_id))
 
 
 @transaction.atomic
 def complete_project(*, actor: User, project_id: int) -> Project:
     project = _lock_project(actor, project_id, ProjectAction.COMPLETE)
-    changes = _move(project, ProjectAction.COMPLETE)
+    changes = _move(project, Project.Status.COMPLETED)
     project.actual_end = timezone.localdate()
     project.save()
     record(Action.PROJECT_COMPLETED, actor=actor, project=project, changes=changes)
@@ -224,8 +328,11 @@ def reopen_project(*, actor: User, project_id: int, leader_id: int, reason: str)
     """O líder é confirmado na reabertura: o anterior pode ter saído da empresa (RN-10)."""
     reason = _clean_reason(reason)
     project = _lock_project(actor, project_id, ProjectAction.REOPEN)
-    leader = _set_leader(project, leader_id)
-    changes = _move(project, ProjectAction.REOPEN, reason)
+    leader = _participant("leader_id", leader_id)
+    changes = _move(project, Project.Status.IN_PROGRESS, reason)
+    if project.leader_id != leader.pk:
+        changes["leader"] = [project.leader_id, leader.pk]
+    _set_leader(project, leader)
     project.actual_end = None
     project.save()
     record(
@@ -239,7 +346,7 @@ def reactivate_project(*, actor: User, project_id: int, reason: str) -> Project:
     """Cancelado volta a planejamento, sem líder (RN-10)."""
     reason = _clean_reason(reason)
     project = _lock_project(actor, project_id, ProjectAction.REACTIVATE)
-    changes = _move(project, ProjectAction.REACTIVATE, reason)
+    changes = _move(project, Project.Status.PLANNING, reason)
     project.leader = None
     project.save()
     record(Action.PROJECT_REACTIVATED, actor=actor, project=project, changes=changes)
@@ -258,9 +365,9 @@ def delete_project(*, actor: User, project_id: int) -> None:
 @transaction.atomic
 def add_member(*, actor: User, project_id: int, user_id: int) -> Project:
     project = _lock_project(actor, project_id, ProjectAction.MANAGE_MEMBERS)
-    user = _participant("user_id", user_id)
-    if project.leader_id == user.pk:
+    if project.leader_id == user_id:
         raise ValidationError({"user_id": "Esta pessoa já lidera o projeto."})
+    user = _participant("user_id", user_id)
     _, created = ProjectMember.objects.get_or_create(
         project=project, user=user, defaults={"added_by": actor}
     )

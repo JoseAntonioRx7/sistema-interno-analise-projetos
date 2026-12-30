@@ -12,6 +12,7 @@ const base: User = {
   email: 'jose@demo.local',
   role: 'member',
   status: 'active',
+  leading: 0,
   last_login: '2026-12-30T12:00:00Z',
   allowed_actions: ['edit', 'change_role', 'create_link', 'deactivate'],
 }
@@ -26,6 +27,8 @@ const open = (handlers = {}, me = admin, list = users) =>
   renderApp('/equipe', {
     'GET /auth/me': () => Response.json(me),
     'GET /users': () => Response.json(list),
+    'GET /users/2/led-projects': () => Response.json([]),
+    'GET /people': () => Response.json([{ id: 3, full_name: 'Bia', leading: 0 }]),
     ...handlers,
   })
 const openMenu = async (name: string) =>
@@ -92,7 +95,40 @@ describe('equipe', () => {
     })
     await openMenu('José Álvares')
     await userEvent.click(screen.getByRole('menuitem', { name: 'Desativar conta' }))
-    await userEvent.click(screen.getByRole('button', { name: 'Desativar conta' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Desativar conta' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('A situação mudou.')
+  })
+
+  it('ao desativar um líder, exige o destino de cada projeto', async () => {
+    let sent: unknown
+    open({
+      'GET /users/2/led-projects': () =>
+        Response.json([
+          { id: 10, name: 'Portal', status: 'in_progress' },
+          { id: 11, name: 'Catálogo', status: 'on_hold' },
+        ]),
+      'POST /users/2/deactivate': async (request: Request) => {
+        sent = await request.json()
+        return Response.json({ ...base, status: 'inactive', allowed_actions: ['reactivate'] })
+      },
+    })
+    await openMenu('José Álvares')
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Desativar conta' }))
+    const confirm = await screen.findByRole('button', { name: 'Desativar conta' })
+    await screen.findAllByRole('option', { name: 'Bia (não lidera projetos)' })
+    expect(screen.getByLabelText('Portal')).toHaveFocus()
+    await userEvent.selectOptions(screen.getByLabelText('Portal'), '3')
+    await userEvent.click(confirm)
+    expect(await screen.findByText('Escolha o destino deste projeto.')).toBeInTheDocument()
+    expect(sent).toBeUndefined()
+    await userEvent.selectOptions(screen.getByLabelText('Catálogo'), 'Devolver para Disponíveis')
+    await userEvent.click(confirm)
+    expect(await screen.findByText('Conta de José Álvares desativada.')).toBeInTheDocument()
+    expect(sent).toEqual({
+      handovers: [
+        { project_id: 10, leader_id: 3 },
+        { project_id: 11, leader_id: null },
+      ],
+    })
   })
 })

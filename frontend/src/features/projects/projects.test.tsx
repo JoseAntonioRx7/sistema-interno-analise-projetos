@@ -10,16 +10,17 @@ import { describe as phrase, details } from './history'
 const summary: ProjectSummary = {
   id: 7,
   name: 'Portal do cliente',
+  objective: 'Atender melhor.',
   status: 'in_progress',
   priority: 'high',
   category: { id: 3, name: 'Produto', is_active: false },
   leader: { id: 2, full_name: 'Lia Demo' },
   planned_end: '2026-12-23',
   days_late: 7,
+  allowed_actions: [],
 }
 const project: Project = {
   ...summary,
-  objective: 'Atender melhor.',
   problem: '',
   description: '',
   notes: '',
@@ -42,7 +43,12 @@ const open = (path: string, handlers = {}, me = admin) =>
   renderApp(path, {
     'GET /auth/me': () => Response.json(me),
     'GET /categories': () => Response.json([{ id: 5, name: 'Dados', is_active: true }]),
-    'GET /people': () => Response.json([{ id: 2, full_name: 'Lia Demo' }]),
+    'GET /people': () =>
+      Response.json([
+        { id: 1, full_name: 'Ana Demo', leading: 0 },
+        { id: 2, full_name: 'Lia Demo', leading: 2 },
+        { id: 4, full_name: 'Rui Demo', leading: 1 },
+      ]),
     'GET /projects': () => page([summary]),
     'GET /projects/7': () => Response.json(project),
     ...handlers,
@@ -160,6 +166,106 @@ describe('página do projeto', () => {
   })
 })
 
+describe('assumir', () => {
+  const free: ProjectSummary = {
+    ...summary,
+    status: 'available',
+    leader: null,
+    allowed_actions: ['claim'],
+  }
+  const taken = () =>
+    apiError(409, 'project_already_claimed', 'Este projeto já foi assumido por Caio Demo.')
+  const claim = async () => {
+    await userEvent.click(await screen.findByRole('button', { name: /^Assumir projeto Portal/ }))
+    await userEvent.click(
+      within(screen.getByRole('dialog')).getByRole('button', { name: 'Assumir projeto' }),
+    )
+  }
+
+  it('mostra o objetivo e leva à página do projeto depois de assumir', async () => {
+    const { router } = open('/projetos?disponiveis=1', {
+      'GET /projects': () => page([free]),
+      'POST /projects/7/claim': () => Response.json(project),
+    })
+    expect(await screen.findByText('Atender melhor.')).toBeInTheDocument()
+    expect(screen.queryByLabelText('Status')).not.toBeInTheDocument()
+    await claim()
+    expect(await screen.findByText(/Você assumiu o projeto/)).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/projetos/7')
+    expect(router.state.location.state).toBeNull() // recarregar não repete o aviso
+  })
+
+  it('diz quem chegou antes, mesmo que a lista fique vazia, e fecha com Esc', async () => {
+    let list = [free]
+    open('/projetos?disponiveis=1', {
+      'GET /projects': () => page(list),
+      'POST /projects/7/claim': () => {
+        list = []
+        return taken()
+      },
+    })
+    await claim()
+    expect(await screen.findByText('Nenhum projeto disponível no momento.')).toBeInTheDocument()
+    const dialog = screen.getByRole('dialog', { name: 'Não foi possível assumir' })
+    expect(dialog).toHaveTextContent('já foi assumido por Caio Demo')
+    expect(dialog).toHaveTextContent('Não há outros projetos disponíveis')
+    await userEvent.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('aponta os projetos que continuam disponíveis', async () => {
+    open('/projetos?disponiveis=1', {
+      'GET /projects': () => page([free, { ...free, id: 8, name: 'Catálogo' }]),
+      'POST /projects/7/claim': taken,
+    })
+    await claim()
+    const dialog = within(await screen.findByRole('dialog', { name: 'Não foi possível assumir' }))
+    expect(await dialog.findByRole('link', { name: 'Catálogo' })).toBeInTheDocument()
+    expect(dialog.queryByRole('link', { name: 'Portal do cliente' })).not.toBeInTheDocument()
+    expect(dialog.queryByRole('link', { name: /Ver todos/ })).not.toBeInTheDocument()
+  })
+
+  it('sugere cinco projetos e leva aos demais', async () => {
+    const others = [1, 2, 3, 4, 5, 6].map((n) => ({ ...free, id: 10 + n, name: `Outro ${n}` }))
+    open('/projetos?disponiveis=1', {
+      'GET /projects': () => page([free, ...others]),
+      'POST /projects/7/claim': taken,
+    })
+    await claim()
+    const dialog = within(await screen.findByRole('dialog', { name: 'Não foi possível assumir' }))
+    expect(await dialog.findAllByRole('link', { name: /^Outro/ })).toHaveLength(5)
+    expect(dialog.getByRole('link', { name: 'Ver todos os disponíveis' })).toBeInTheDocument()
+  })
+
+  it('não oferece assumir a quem o servidor não permite', async () => {
+    open('/projetos?disponiveis=1', {
+      'GET /projects': () => page([{ ...free, allowed_actions: [] }]),
+    })
+    await screen.findByText('Atender melhor.')
+    expect(screen.queryByRole('button', { name: /Assumir/ })).not.toBeInTheDocument()
+  })
+
+  it('na troca de líder, mostra a carga de cada pessoa e omite quem já lidera', async () => {
+    let sent: unknown
+    open('/projetos/7', {
+      'GET /projects/7': () => Response.json({ ...project, allowed_actions: ['assign_leader'] }),
+      'POST /projects/7/assign-leader': async (request: Request) => {
+        sent = await request.json()
+        return Response.json(project)
+      },
+    })
+    await userEvent.click(await screen.findByRole('button', { name: 'Mais ações' }))
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Trocar líder' }))
+    const dialog = within(screen.getByRole('dialog'))
+    await dialog.findByRole('option', { name: 'Rui Demo (lidera 1 projeto)' })
+    expect(dialog.queryByRole('option', { name: /Lia Demo/ })).not.toBeInTheDocument()
+    await userEvent.selectOptions(dialog.getByLabelText('Líder'), '4')
+    await userEvent.click(dialog.getByRole('button', { name: 'Trocar líder' }))
+    expect(await screen.findByText('Líder trocado.')).toBeInTheDocument()
+    expect(sent).toEqual({ leader_id: 4 })
+  })
+})
+
 describe('edição', () => {
   it('envia a versão lida e mantém a categoria desativada que já estava em uso', async () => {
     let sent: unknown
@@ -191,6 +297,7 @@ describe('histórico', () => {
     action: 'project.updated',
     actor: { id: 1, full_name: 'Ana Demo' },
     target_user: null,
+    previous_leader: null,
     changes: {},
     created_at: '2026-12-30T12:00:00Z',
     ...values,
@@ -213,6 +320,13 @@ describe('histórico', () => {
     const target_user = { id: 2, full_name: 'Lia Demo' }
     expect(phrase(entry({ action: 'project.started', target_user }))).toBe(
       'iniciou o projeto com Lia Demo na liderança',
+    )
+    const change = { action: 'project.leader_changed', target_user } as const
+    expect(phrase(entry({ ...change, previous_leader: { id: 3, full_name: 'Rui Demo' } }))).toBe(
+      'passou a liderança de Rui Demo para Lia Demo',
+    )
+    expect(phrase(entry({ action: 'project.released', target_user }))).toBe(
+      'devolveu o projeto, que estava com Lia Demo',
     )
     const changes = { status: ['in_progress', 'on_hold'], reason: 'Férias.' }
     expect(details(entry({ action: 'project.held', changes }))).toEqual(['Férias.'])

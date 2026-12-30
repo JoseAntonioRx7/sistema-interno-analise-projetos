@@ -1,13 +1,14 @@
 import type { ReactNode } from 'react'
 import { useForm } from 'react-hook-form'
 
-import { Button } from '@/components/ui/Button'
 import { Dialog } from '@/components/ui/Dialog'
+import { DialogFooter } from '@/components/ui/DialogFooter'
 import { SelectField, TextAreaField, TextField } from '@/components/ui/Field'
 import { Message } from '@/components/ui/Message'
 import { applyApiError } from '@/lib/form-errors'
 
-import { TRANSITIONS } from './actions'
+import { copyOf } from './actions'
+import { leads } from './labels'
 import {
   useAddLink,
   useAddMember,
@@ -20,42 +21,30 @@ import {
 
 type Props = { project: Project; onClose: () => void; onDone: (message: string) => void }
 
-type FooterProps = {
-  submitLabel: string
-  pending: boolean
-  danger?: boolean
-  onClose: () => void
-  onConfirm?: () => void
+type OptionsProps = {
+  /** Texto da opção vazia. */
+  placeholder?: string
+  hide?: (number | undefined)[]
+  /** Opções que vêm antes das pessoas. */
+  children?: ReactNode
 }
 
-function Footer({ submitLabel, pending, danger, onClose, onConfirm }: FooterProps) {
-  return (
-    <div className="flex flex-col-reverse gap-3 pt-1 sm:flex-row sm:justify-end">
-      <Button variant="secondary" onClick={onClose}>
-        Voltar
-      </Button>
-      <Button
-        type={onConfirm ? 'button' : 'submit'}
-        variant={danger ? 'danger' : 'primary'}
-        pending={pending}
-        onClick={onConfirm}
-      >
-        {submitLabel}
-      </Button>
-    </div>
-  )
-}
-
-function PeopleOptions({ hide = [] }: { hide?: (number | undefined)[] }): ReactNode {
+/** Mostra a carga ao lado do nome, para quem distribui o trabalho. */
+export function PeopleOptions({
+  placeholder = 'Escolha uma pessoa',
+  hide = [],
+  children,
+}: OptionsProps): ReactNode {
   const people = usePeople()
   return (
     <>
-      <option value="">{people.isPending ? 'Carregando…' : 'Escolha uma pessoa'}</option>
+      <option value="">{people.isPending ? 'Carregando…' : placeholder}</option>
+      {children}
       {people.data
         ?.filter(({ id }) => !hide.includes(id))
-        .map(({ id, full_name }) => (
+        .map(({ id, full_name, leading }) => (
           <option key={id} value={id}>
-            {full_name}
+            {leading === null ? full_name : `${full_name} (${leads(leading)})`}
           </option>
         ))}
     </>
@@ -68,7 +57,7 @@ export function TransitionDialog({
   onClose,
   onDone,
 }: Props & { action: Transition }) {
-  const { label, done, danger, dialog } = TRANSITIONS[action]
+  const { label, done, danger, dialog } = copyOf(action, project)
   const transition = useTransition(project.id)
   const { register, handleSubmit, setError, formState } = useForm({
     defaultValues: { reason: '', leader_id: '' },
@@ -95,7 +84,7 @@ export function TransitionDialog({
             error={errors.leader_id?.message}
             {...register('leader_id', { required: 'Escolha quem vai liderar.' })}
           >
-            <PeopleOptions />
+            <PeopleOptions hide={action === 'assign_leader' ? [project.leader?.id] : []} />
           </SelectField>
         )}
         {dialog.reason && (
@@ -109,7 +98,7 @@ export function TransitionDialog({
           />
         )}
         {errors.root && <Message tone="danger">{errors.root.message}</Message>}
-        <Footer
+        <DialogFooter
           submitLabel={label}
           pending={formState.isSubmitting}
           danger={danger}
@@ -130,7 +119,7 @@ export function DeleteDialog({ project, onClose, onDone }: Props) {
     >
       <div className="space-y-5">
         {remove.isError && <Message tone="danger">{remove.error.message}</Message>}
-        <Footer
+        <DialogFooter
           submitLabel="Excluir projeto"
           danger
           pending={remove.isPending}
@@ -173,7 +162,7 @@ export function AddMemberDialog({ project, onClose, onDone }: Props) {
           <PeopleOptions hide={[project.leader?.id, ...project.members.map(({ id }) => id)]} />
         </SelectField>
         {errors.root && <Message tone="danger">{errors.root.message}</Message>}
-        <Footer submitLabel="Adicionar" pending={formState.isSubmitting} onClose={onClose} />
+        <DialogFooter submitLabel="Adicionar" pending={formState.isSubmitting} onClose={onClose} />
       </form>
     </Dialog>
   )
@@ -220,7 +209,11 @@ export function AddLinkDialog({ project, onClose, onDone }: Props) {
           })}
         />
         {errors.root && <Message tone="danger">{errors.root.message}</Message>}
-        <Footer submitLabel="Adicionar link" pending={formState.isSubmitting} onClose={onClose} />
+        <DialogFooter
+          submitLabel="Adicionar link"
+          pending={formState.isSubmitting}
+          onClose={onClose}
+        />
       </form>
     </Dialog>
   )

@@ -162,7 +162,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Quem pode participar de projetos. Aberta à equipe toda, por isso só traz o nome. */
+        /** @description Quem pode participar de projetos. Aberta à equipe toda, por isso sem e-mail nem perfil. */
         get: operations["list_people"];
         put?: never;
         post?: never;
@@ -225,6 +225,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{project_id}/assign-leader": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Toda alteração devolve o projeto completo, com as ações que passaram a valer. */
+        post: operations["assign_leader_project"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{project_id}/block": {
         parameters: {
             query?: never;
@@ -253,6 +270,23 @@ export interface paths {
         put?: never;
         /** @description Toda alteração devolve o projeto completo, com as ações que passaram a valer. */
         post: operations["cancel_project"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/claim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Toda alteração devolve o projeto completo, com as ações que passaram a valer. */
+        post: operations["claim_project"];
         delete?: never;
         options?: never;
         head?: never;
@@ -395,6 +429,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{project_id}/release": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Toda alteração devolve o projeto completo, com as ações que passaram a valer. */
+        post: operations["release_project"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{project_id}/reopen": {
         parameters: {
             query?: never;
@@ -529,6 +580,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/users/{user_id}/led-projects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description O que precisa de destino antes de desativar a conta. Sem paginação: todos são exigidos. */
+        get: operations["list_led_projects"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/users/{user_id}/reactivate": {
         parameters: {
             query?: never;
@@ -569,6 +637,10 @@ export interface components {
          *     * `project.published` - Projeto publicado
          *     * `project.withdrawn` - Projeto recolhido para planejamento
          *     * `project.started` - Projeto iniciado
+         *     * `project.claimed` - Projeto assumido
+         *     * `project.assigned` - Líder designado
+         *     * `project.leader_changed` - Líder trocado
+         *     * `project.released` - Projeto devolvido
          *     * `project.held` - Projeto em espera
          *     * `project.blocked` - Projeto bloqueado
          *     * `project.resumed` - Projeto retomado
@@ -585,7 +657,7 @@ export interface components {
          *     * `category.updated` - Categoria alterada
          * @enum {string}
          */
-        ActivityAction: "user.invited" | "user.link_created" | "user.password_set" | "user.password_changed" | "user.updated" | "user.role_changed" | "user.deactivated" | "user.reactivated" | "project.created" | "project.updated" | "project.published" | "project.withdrawn" | "project.started" | "project.held" | "project.blocked" | "project.resumed" | "project.completed" | "project.reopened" | "project.cancelled" | "project.reactivated" | "project.deleted" | "project.member_added" | "project.member_removed" | "project.link_added" | "project.link_removed" | "category.created" | "category.updated";
+        ActivityAction: "user.invited" | "user.link_created" | "user.password_set" | "user.password_changed" | "user.updated" | "user.role_changed" | "user.deactivated" | "user.reactivated" | "project.created" | "project.updated" | "project.published" | "project.withdrawn" | "project.started" | "project.claimed" | "project.assigned" | "project.leader_changed" | "project.released" | "project.held" | "project.blocked" | "project.resumed" | "project.completed" | "project.reopened" | "project.cancelled" | "project.reactivated" | "project.deleted" | "project.member_added" | "project.member_removed" | "project.link_added" | "project.link_removed" | "category.created" | "category.updated";
         CategoryInput: {
             name: string;
         };
@@ -604,12 +676,28 @@ export interface components {
             current_password: string;
             password: string;
         };
+        /** @description O mínimo para identificar alguém em um projeto. */
+        ColleagueOutput: {
+            readonly id: number;
+            /** Nome completo */
+            readonly full_name: string;
+            /** @description Projetos em curso que a pessoa lidera. Nulo para quem não pode ver a carga. */
+            readonly leading: number | null;
+        };
         /**
          * @description * `ok` - ok
          *     * `unavailable` - unavailable
          * @enum {string}
          */
         DatabaseEnum: "ok" | "unavailable";
+        DeactivateInput: {
+            handovers?: components["schemas"]["HandoverInput"][];
+        };
+        HandoverInput: {
+            project_id: number;
+            /** @description Novo líder, ou nulo para devolver o projeto. */
+            leader_id: number | null;
+        };
         Health: {
             database: components["schemas"]["DatabaseEnum"];
         };
@@ -619,6 +707,12 @@ export interface components {
         };
         LeaderInput: {
             leader_id: number;
+        };
+        LedProjectOutput: {
+            readonly id: number;
+            /** Nome */
+            readonly name: string;
+            readonly status: components["schemas"]["ProjectStatus"];
         };
         LinkInput: {
             key: string;
@@ -710,6 +804,9 @@ export interface components {
          *     * `publish` - Publicar
          *     * `withdraw` - Voltar para planejamento
          *     * `start` - Iniciar com líder
+         *     * `claim` - Assumir
+         *     * `assign_leader` - Designar ou trocar líder
+         *     * `release` - Devolver
          *     * `hold` - Colocar em espera
          *     * `block` - Marcar como bloqueado
          *     * `resume` - Retomar
@@ -720,12 +817,13 @@ export interface components {
          *     * `delete` - Excluir
          * @enum {string}
          */
-        ProjectAction: "edit" | "manage_members" | "publish" | "withdraw" | "start" | "hold" | "block" | "resume" | "complete" | "reopen" | "cancel" | "reactivate" | "delete";
+        ProjectAction: "edit" | "manage_members" | "publish" | "withdraw" | "start" | "claim" | "assign_leader" | "release" | "hold" | "block" | "resume" | "complete" | "reopen" | "cancel" | "reactivate" | "delete";
         ProjectActivityOutput: {
             readonly id: number;
             readonly action: components["schemas"]["ActivityAction"];
             actor: components["schemas"]["PersonOutput"] | null;
             target_user: components["schemas"]["PersonOutput"] | null;
+            readonly previous_leader: components["schemas"]["PersonOutput"] | null;
             /** @description Campo → [valor anterior, valor novo]. */
             changes: {
                 [key: string]: unknown;
@@ -764,6 +862,8 @@ export interface components {
             readonly id: number;
             /** Nome */
             readonly name: string;
+            /** Objetivo */
+            readonly objective: string;
             readonly status: components["schemas"]["ProjectStatus"];
             /** Prioridade */
             readonly priority: components["schemas"]["Priority"];
@@ -775,8 +875,7 @@ export interface components {
              */
             readonly planned_end: string | null;
             days_late: number;
-            /** Objetivo */
-            readonly objective: string;
+            readonly allowed_actions: components["schemas"]["ProjectAction"][];
             /** Problema */
             readonly problem: string;
             /** Descrição */
@@ -809,7 +908,6 @@ export interface components {
             readonly members: components["schemas"]["PersonOutput"][];
             links: components["schemas"]["ProjectLinkOutput"][];
             readonly version: number;
-            readonly allowed_actions: components["schemas"]["ProjectAction"][];
         };
         /**
          * @description * `planning` - Em planejamento
@@ -826,6 +924,8 @@ export interface components {
             readonly id: number;
             /** Nome */
             readonly name: string;
+            /** Objetivo */
+            readonly objective: string;
             readonly status: components["schemas"]["ProjectStatus"];
             /** Prioridade */
             readonly priority: components["schemas"]["Priority"];
@@ -837,6 +937,7 @@ export interface components {
              */
             readonly planned_end: string | null;
             days_late: number;
+            readonly allowed_actions: components["schemas"]["ProjectAction"][];
         };
         ProjectUpdateInput: {
             name: string;
@@ -896,6 +997,8 @@ export interface components {
              * Format: date-time
              */
             readonly last_login: string | null;
+            /** @description Projetos em curso que a pessoa lidera. */
+            readonly leading: number;
             readonly allowed_actions: components["schemas"]["UserAction"][];
         };
         /**
@@ -1158,7 +1261,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PersonOutput"][];
+                    "application/json": components["schemas"]["ColleagueOutput"][];
                 };
             };
         };
@@ -1321,6 +1424,31 @@ export interface operations {
             };
         };
     };
+    assign_leader_project: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeaderInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectOutput"];
+                };
+            };
+        };
+    };
     block_project: {
         parameters: {
             query?: never;
@@ -1360,6 +1488,27 @@ export interface operations {
                 "application/json": components["schemas"]["ReasonInput"];
             };
         };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectOutput"];
+                };
+            };
+        };
+    };
+    claim_project: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             200: {
                 headers: {
@@ -1533,6 +1682,31 @@ export interface operations {
         };
     };
     reactivate_project: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectOutput"];
+                };
+            };
+        };
+    };
+    release_project: {
         parameters: {
             query?: never;
             header?: never;
@@ -1746,7 +1920,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DeactivateInput"];
+            };
+        };
         responses: {
             200: {
                 headers: {
@@ -1754,6 +1932,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UserOutput"];
+                };
+            };
+        };
+    };
+    list_led_projects: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedProjectOutput"][];
                 };
             };
         };

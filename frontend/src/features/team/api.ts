@@ -21,6 +21,8 @@ function useUserMutation<Input, Output>(mutationFn: (input: Input) => Promise<Ou
       Promise.all([
         client.invalidateQueries({ queryKey: USERS }),
         client.invalidateQueries({ queryKey: ['me'] }),
+        client.invalidateQueries({ queryKey: ['people'] }),
+        client.invalidateQueries({ queryKey: ['projects'] }), // mostram o nome do líder
       ]),
   })
 }
@@ -38,8 +40,19 @@ export const useUpdateUser = (id: number) =>
 export const useCreateAccessLink = () =>
   useUserMutation((id: number) => unwrap(api.POST('/api/v1/users/{user_id}/access-link', byId(id))))
 
-export const useDeactivateUser = () =>
-  useUserMutation((id: number) => unwrap(api.POST('/api/v1/users/{user_id}/deactivate', byId(id))))
+/** Projetos em curso que precisam de destino antes de desativar a conta. */
+export function useLedProjects(id: number) {
+  return useQuery({
+    queryKey: ['led-projects', id],
+    queryFn: () => unwrap(api.GET('/api/v1/users/{user_id}/led-projects', byId(id))),
+    gcTime: 0, // cada abertura do diálogo parte da lista atual
+  })
+}
+
+export const useDeactivateUser = (id: number) =>
+  useUserMutation((handovers: Schemas['HandoverInput'][]) =>
+    unwrap(api.POST('/api/v1/users/{user_id}/deactivate', { ...byId(id), body: { handovers } })),
+  )
 
 export const useReactivateUser = () =>
   useUserMutation((id: number) => unwrap(api.POST('/api/v1/users/{user_id}/reactivate', byId(id))))

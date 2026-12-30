@@ -90,12 +90,11 @@ O painel `/admin` do Django não será exposto em produção, porque gravaria di
 
 ```python
 @transaction.atomic
-def claim_project(*, project_id: int, actor: User) -> Project:
-    project = Project.objects.select_for_update().get(pk=project_id)
-    policies.ensure_can_claim(actor)
-    if project.status != Project.Status.AVAILABLE:
-        raise ProjectAlreadyClaimed(project)  # vira 409 na API
+def claim_project(*, actor: User, project_id: int) -> Project:
+    # Trava o projeto e só então confere permissão e status. Fora de Disponível, vira 409.
+    project = _lock_project(actor, project_id, ProjectAction.CLAIM)
     ...
+    return _begin(actor, project, leader, Action.PROJECT_CLAIMED)
 ```
 
 A trava faz os pedidos simultâneos entrarem em fila. O segundo só lê o registro depois que o primeiro gravou e então encontra o projeto ocupado.
@@ -107,7 +106,11 @@ Esse comportamento foi simulado em PostgreSQL 16, com 50 conexões disputando o 
 | Com `SELECT ... FOR UPDATE` | Sempre 1 |
 | Ler o status e depois gravar, sem trava | De 10 a 50 |
 
-A simulação usou SQL direto. O mesmo cenário vira teste automatizado do serviço na Etapa 3.
+A simulação usou SQL direto. Hoje o cenário é um teste automatizado da API, com 50 pessoas e 50 conexões. Retirando a trava de propósito, 10 pessoas assumiram o mesmo projeto e o teste falhou, como deveria.
+
+### Ordem das travas
+
+Algumas ações travam o projeto e a conta de quem vai liderar. A ordem é sempre **projeto, depois conta**. Se uma desativação travasse a conta primeiro e uma troca de líder travasse o projeto primeiro, cada uma esperaria pela outra, e o banco cancelaria uma delas com erro. Um teste repete essa disputa e falha se a ordem for invertida.
 
 ## 4. API
 
@@ -116,11 +119,11 @@ REST em `/api/v1/`, JSON, paginada (exceto `/users`, `/people` e `/categories`, 
 | Recurso | Rotas principais |
 |---|---|
 | Sessão | `POST /auth/login`, `/auth/logout`, `/auth/check-link`, `/auth/set-password`, `/auth/change-password`; `GET /auth/me` |
-| Usuários | `GET, POST /users`, `PUT /users/{id}`, `POST /users/{id}/access-link`, `/deactivate`, `/reactivate` |
+| Usuários | `GET, POST /users`, `PUT /users/{id}`, `POST /users/{id}/access-link`, `/deactivate`, `/reactivate`; `GET /users/{id}/led-projects` |
 | Projetos | `GET, POST /projects`, `GET, PUT, DELETE /projects/{id}` |
 | Ações do projeto | `POST /projects/{id}/` + `publish`, `withdraw`, `start`, `claim`, `assign-leader`, `release`, `hold`, `block`, `resume`, `complete`, `reopen`, `cancel`, `reactivate` |
 | Partes do projeto | `/projects/{id}/members`, `/links`, `/tasks`, `/activity` |
-| Pessoas | `GET /people`: só nome de quem pode liderar ou colaborar, aberta a todos os perfis |
+| Pessoas | `GET /people`: nome de quem pode liderar ou colaborar, aberta a todos os perfis; a carga de cada um só vai para quem pode vê-la |
 | Tarefas | `GET /tasks` (minhas atividades), `GET, PATCH, DELETE /tasks/{id}`, `POST /tasks/{id}/move`, `/tasks/{id}/comments` |
 | Ideias | `GET, POST /ideas`, `GET, PATCH, DELETE /ideas/{id}`, `POST /ideas/{id}/` + `evaluate`, `approve`, `reject`, `convert`; `/ideas/{id}/comments` |
 | Apoio | `/categories`, `GET /dashboard`, `GET /health` |

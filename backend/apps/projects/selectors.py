@@ -56,3 +56,8 @@ def project_detail() -> QuerySet[Project]:
 
 def project_history(project: Project) -> QuerySet[ActivityLog]:
     return ActivityLog.objects.filter(project=project).select_related("actor", "target_user")
+
+
+def led_projects(user_id: int) -> QuerySet[Project]:
+    """Projetos em curso de um líder: os que precisam de destino se ele sair (RN-34)."""
+    return Project.objects.filter(leader=user_id, status__in=Project.RUNNING).order_by("pk")

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 
 import { Button } from '@/components/ui/Button'
 import { CONTROL, Select } from '@/components/ui/Field'
@@ -8,13 +8,22 @@ import { Message } from '@/components/ui/Message'
 import { Tabs } from '@/components/ui/Tabs'
 import { useMe } from '@/features/auth/api'
 import { useCategories } from '@/features/categories/api'
+import { useArrivalNotice } from '@/lib/arrival-notice'
 import { formatDate } from '@/lib/format'
 
+import { AvailableProjects } from './AvailableProjects'
+import { ClaimDialog } from './ClaimDialog'
 import { PAGE_SIZE, useProjects, type ProjectFilters, type ProjectSummary } from './api'
 import { daysLate, PRIORITIES, STATUSES } from './labels'
 import { StatusBadge } from './StatusBadge'
 
 const FILTERS = ['busca', 'status', 'prioridade', 'categoria', 'atrasados']
+
+const EMPTY = {
+  todos: 'Nenhum projeto cadastrado.',
+  disponiveis: 'Nenhum projeto disponível no momento.',
+  meus: 'Você ainda não lidera nem colabora em projetos.',
+}
 
 const oneOf = <T extends string>(options: Record<T, unknown>, value: string | null) =>
   value !== null && Object.hasOwn(options, value) ? (value as T) : undefined
@@ -35,11 +44,17 @@ function readFilters(params: URLSearchParams): ProjectFilters {
 export function ProjectsPage() {
   const { data: me } = useMe()
   const navigate = useNavigate()
-  const notice = (useLocation().state as { notice?: string } | null)?.notice
+  const notice = useArrivalNotice()
   const [params, setParams] = useSearchParams()
+  const available = params.get('disponiveis') === '1'
   const filters = readFilters(params)
+  if (available) filters.status = 'available'
   const projects = useProjects(filters)
+  // Fica na página, e não na lista: o aviso de que alguém chegou antes precisa sobreviver
+  // à lista ficar vazia.
+  const [claiming, setClaiming] = useState<ProjectSummary | null>(null)
   const canCreate = me?.permissions.includes('projects.create')
+  const tab = available ? 'disponiveis' : filters.mine ? 'meus' : 'todos'
   const filtered = FILTERS.some((name) => params.has(name))
 
   const change = (name: string, value: string) =>
@@ -70,11 +85,12 @@ export function ProjectsPage() {
         <Tabs
           label="Quais projetos"
           tabs={[
-            { to: '/projetos', label: 'Todos', current: !filters.mine },
+            { to: '/projetos', label: 'Todos', current: !filters.mine && !available },
+            { to: '/projetos?disponiveis=1', label: 'Disponíveis', current: available },
             { to: '/projetos?meus=1', label: 'Meus', current: Boolean(filters.mine) },
           ]}
         />
-        <Filters filters={filters} onChange={change} />
+        <Filters filters={filters} available={available} onChange={change} />
         {projects.isPending && <p className="text-ink-muted">Carregando os projetos…</p>}
         {projects.isError && !projects.data && (
           <LoadError error={projects.error} onRetry={() => void projects.refetch()} />
@@ -83,17 +99,13 @@ export function ProjectsPage() {
           (projects.data.count === 0 ? (
             <div>
               <p className="font-medium">
-                {filtered
-                  ? 'Nenhum projeto corresponde aos filtros.'
-                  : filters.mine
-                    ? 'Você ainda não lidera nem colabora em projetos.'
-                    : 'Nenhum projeto cadastrado.'}
+                {filtered ? 'Nenhum projeto corresponde aos filtros.' : EMPTY[tab]}
               </p>
               {filtered && (
                 <Button
                   variant="secondary"
                   className="mt-4"
-                  onClick={() => setParams(filters.mine ? { meus: '1' } : {})}
+                  onClick={() => setParams(tab === 'todos' ? {} : { [tab]: '1' })}
                 >
                   Limpar filtros
                 </Button>
@@ -101,7 +113,11 @@ export function ProjectsPage() {
             </div>
           ) : (
             <div className={projects.isPlaceholderData ? 'opacity-60 transition-opacity' : ''}>
-              <ProjectTable projects={projects.data.results} />
+              {available ? (
+                <AvailableProjects projects={projects.data.results} onClaim={setClaiming} />
+              ) : (
+                <ProjectTable projects={projects.data.results} />
+              )}
               <Pager
                 page={filters.page ?? 1}
                 total={projects.data.count}
@@ -110,29 +126,47 @@ export function ProjectsPage() {
             </div>
           ))}
       </div>
+      {claiming && (
+        <ClaimDialog
+          project={claiming}
+          onClose={() => setClaiming(null)}
+          onClaimed={(notice) => void navigate(`/projetos/${claiming.id}`, { state: { notice } })}
+        />
+      )}
     </>
   )
 }
 
-type FiltersProps = { filters: ProjectFilters; onChange: (name: string, value: string) => void }
+type FiltersProps = {
+  filters: ProjectFilters
+  /** Na aba Disponíveis, o status já está definido. */
+  available: boolean
+  onChange: (name: string, value: string) => void
+}
 
-function Filters({ filters, onChange }: FiltersProps) {
+function Filters({ filters, available, onChange }: FiltersProps) {
   const categories = useCategories()
   return (
     <div className="grid grid-cols-2 gap-3 md:grid-cols-[minmax(0,1.6fr)_repeat(3,minmax(0,1fr))]">
-      <SearchBox value={filters.search ?? ''} onChange={(value) => onChange('busca', value)} />
-      <Select
-        aria-label="Status"
-        value={filters.status ?? ''}
-        onChange={(event) => onChange('status', event.target.value)}
-      >
-        <option value="">Status</option>
-        {Object.entries(STATUSES).map(([value, { label }]) => (
-          <option key={value} value={value}>
-            {label}
-          </option>
-        ))}
-      </Select>
+      <SearchBox
+        label={available ? 'Buscar projeto' : 'Buscar projeto ou líder'}
+        value={filters.search ?? ''}
+        onChange={(value) => onChange('busca', value)}
+      />
+      {!available && (
+        <Select
+          aria-label="Status"
+          value={filters.status ?? ''}
+          onChange={(event) => onChange('status', event.target.value)}
+        >
+          <option value="">Status</option>
+          {Object.entries(STATUSES).map(([value, { label }]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </Select>
+      )}
       <Select
         aria-label="Prioridade"
         value={filters.priority ?? ''}
@@ -170,7 +204,9 @@ function Filters({ filters, onChange }: FiltersProps) {
   )
 }
 
-function SearchBox({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+type SearchBoxProps = { label: string; value: string; onChange: (value: string) => void }
+
+function SearchBox({ label, value, onChange }: SearchBoxProps) {
   const [text, setText] = useState(value)
   const [applied, setApplied] = useState(value)
   // O endereço mudou: por esta busca ou por fora dela (limpar filtros, voltar, menu).
@@ -190,8 +226,8 @@ function SearchBox({ value, onChange }: { value: string; onChange: (value: strin
   return (
     <input
       type="search"
-      aria-label="Buscar projeto ou líder"
-      placeholder="Buscar projeto ou líder"
+      aria-label={label}
+      placeholder={label}
       maxLength={150}
       value={text}
       onChange={(event) => {

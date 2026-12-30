@@ -25,8 +25,15 @@ function show(field: string, value: unknown): string {
 }
 
 /** O que a pessoa fez, para completar a frase que começa com o nome dela. */
-export function describe({ action, target_user, changes }: Activity): string {
+export function describe({
+  action,
+  actor,
+  target_user,
+  previous_leader,
+  changes,
+}: Activity): string {
   const person = target_user?.full_name ?? 'alguém'
+  const previous = previous_leader?.full_name ?? 'alguém'
   const link = (changes.link as { title?: string } | undefined)?.title ?? ''
   const sentences: Partial<Record<Activity['action'], string>> = {
     'project.created': 'criou o projeto',
@@ -34,6 +41,13 @@ export function describe({ action, target_user, changes }: Activity): string {
     'project.published': 'publicou o projeto',
     'project.withdrawn': 'voltou o projeto para planejamento',
     'project.started': `iniciou o projeto com ${person} na liderança`,
+    'project.claimed': 'assumiu o projeto',
+    'project.assigned': `designou ${person} para liderar o projeto`,
+    'project.leader_changed': `passou a liderança de ${previous} para ${person}`,
+    'project.released':
+      actor?.id === target_user?.id
+        ? 'devolveu o projeto'
+        : `devolveu o projeto, que estava com ${person}`,
     'project.held': 'colocou o projeto em espera',
     'project.blocked': 'marcou o projeto como bloqueado',
     'project.resumed': 'retomou o projeto',

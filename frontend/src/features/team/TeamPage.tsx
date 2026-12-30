@@ -9,7 +9,8 @@ import { useMe } from '@/features/auth/api'
 import { formatDateTime, normalize } from '@/lib/format'
 
 import { useReactivateUser, useUsers, type User } from './api'
-import { AccessLinkDialog, DeactivateDialog } from './ConfirmDialogs'
+import { AccessLinkDialog } from './ConfirmDialogs'
+import { DeactivateDialog } from './DeactivateDialog'
 import { ROLES, STATUSES, type UserStatus } from './labels'
 import { EditDialog, InviteDialog } from './UserFormDialog'
 import { UserMenu, type UserAction } from './UserMenu'
@@ -147,6 +148,9 @@ function UserList({ users, currentId, onAction }: ListProps) {
                 <th scope="col" className="hidden px-4 py-3 font-medium sm:table-cell">
                   Conta
                 </th>
+                <th scope="col" className="hidden px-4 py-3 font-medium lg:table-cell">
+                  Lidera
+                </th>
                 <th scope="col" className="hidden px-4 py-3 font-medium xl:table-cell">
                   Última entrada
                 </th>
@@ -166,6 +170,11 @@ function UserList({ users, currentId, onAction }: ListProps) {
                       )}
                     </span>
                     <span className="block break-all text-ink-muted">{user.email}</span>
+                    {user.leading > 0 && (
+                      <span className="mt-1 block lg:hidden">
+                        Lidera {projectCount(user.leading)}
+                      </span>
+                    )}
                     <span className="mt-2 flex flex-wrap items-center gap-2 md:hidden">
                       {ROLES[user.role].label}
                       <span className="sm:hidden">
@@ -176,6 +185,9 @@ function UserList({ users, currentId, onAction }: ListProps) {
                   <td className="hidden px-4 py-3 md:table-cell">{ROLES[user.role].label}</td>
                   <td className="hidden px-4 py-3 sm:table-cell">
                     <StatusBadge status={user.status} />
+                  </td>
+                  <td className="hidden px-4 py-3 whitespace-nowrap lg:table-cell">
+                    {projectCount(user.leading)}
                   </td>
                   <td className="hidden px-4 py-3 whitespace-nowrap text-ink-muted xl:table-cell">
                     {user.last_login ? (
@@ -195,6 +207,11 @@ function UserList({ users, currentId, onAction }: ListProps) {
       )}
     </section>
   )
+}
+
+function projectCount(count: number) {
+  if (count === 0) return <span className="text-ink-muted">Nenhum projeto</span>
+  return count === 1 ? '1 projeto' : `${count} projetos`
 }
 
 function StatusBadge({ status }: { status: UserStatus }) {

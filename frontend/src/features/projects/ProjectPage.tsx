@@ -7,10 +7,12 @@ import { Menu, type MenuItem } from '@/components/ui/Menu'
 import { Message } from '@/components/ui/Message'
 import { Tabs } from '@/components/ui/Tabs'
 import { ApiError } from '@/lib/api/client'
+import { useArrivalNotice } from '@/lib/arrival-notice'
 import { formatDate, formatDateTime } from '@/lib/format'
 
-import { isTransition, TRANSITIONS } from './actions'
+import { copyOf, isTransition } from './actions'
 import { useProject, useTransition, type Project, type ProjectAction, type Transition } from './api'
+import { ClaimDialog } from './ClaimDialog'
 import { AddLinkDialog, AddMemberDialog, DeleteDialog, TransitionDialog } from './dialogs'
 import { daysLate, PRIORITIES, STATUSES } from './labels'
 import { StatusBadge } from './StatusBadge'
@@ -54,7 +56,8 @@ function ProjectView({ project }: { project: Project }) {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const [dialog, setDialog] = useState<OpenDialog | null>(null)
-  const [notice, setNotice] = useState<string | null>(null)
+  const arrivalNotice = useArrivalNotice()
+  const [notice, setNotice] = useState(arrivalNotice)
   const transition = useTransition(project.id)
   const base = `/projetos/${project.id}`
 
@@ -75,12 +78,10 @@ function ProjectView({ project }: { project: Project }) {
     if (action === 'edit') return void navigate(`${base}/editar`)
     if (action === 'delete') return open('delete')
     if (!isTransition(action)) return
-    if (TRANSITIONS[action].dialog) return open(action)
+    const { dialog, done } = copyOf(action, project)
+    if (dialog || action === 'claim') return open(action)
     announce(null)
-    transition.mutate(
-      { action, reason: '', leader_id: 0 },
-      { onSuccess: () => setNotice(TRANSITIONS[action].done) },
-    )
+    transition.mutate({ action, reason: '', leader_id: 0 }, { onSuccess: () => setNotice(done) })
   }
 
   const dialogProps = { project, onClose: close, onDone: finish }
@@ -149,7 +150,10 @@ function ProjectView({ project }: { project: Project }) {
       )}
       {dialog === 'add_member' && <AddMemberDialog {...dialogProps} />}
       {dialog === 'add_link' && <AddLinkDialog {...dialogProps} />}
-      {dialog && isTransition(dialog) && <TransitionDialog {...dialogProps} action={dialog} />}
+      {dialog === 'claim' && <ClaimDialog project={project} onClose={close} onClaimed={finish} />}
+      {dialog && dialog !== 'claim' && isTransition(dialog) && (
+        <TransitionDialog {...dialogProps} action={dialog} />
+      )}
     </>
   )
 }
@@ -163,20 +167,22 @@ type ActionsProps = {
 function Actions({ project, pending, onSelect }: ActionsProps) {
   const actions = project.allowed_actions
   // Um só destaque: o passo que faz o projeto andar.
-  const primary = (['publish', 'resume'] as const).find((action) => actions.includes(action))
+  const primary = (['publish', 'claim', 'resume'] as const).find((action) =>
+    actions.includes(action),
+  )
   const items: MenuItem<ProjectAction>[] = []
   for (const action of actions) {
     if (action === primary) continue
     if (action === 'edit') items.push({ key: action, label: 'Editar dados e prazos' })
     if (action === 'delete') items.push({ key: action, label: 'Excluir projeto', danger: true })
-    if (isTransition(action)) items.push({ key: action, ...TRANSITIONS[action] })
+    if (isTransition(action)) items.push({ key: action, ...copyOf(action, project) })
   }
 
   return (
     <div className="flex flex-wrap gap-3">
       {primary && (
         <Button pending={pending} onClick={() => onSelect(primary)}>
-          {TRANSITIONS[primary].label}
+          {copyOf(primary, project).label}
         </Button>
       )}
       {items.length > 0 && (

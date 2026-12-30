@@ -47,6 +47,34 @@ class PersonOutput(serializers.ModelSerializer):
         read_only_fields = fields
 
 
+class ColleagueOutput(PersonOutput):
+    leading = serializers.SerializerMethodField(
+        help_text="Projetos em curso que a pessoa lidera. Nulo para quem não pode ver a carga."
+    )
+
+    class Meta(PersonOutput.Meta):
+        fields = [*PersonOutput.Meta.fields, "leading"]
+        read_only_fields = fields
+
+    def get_leading(self, user: User) -> int | None:
+        viewer = self.context["request"].user
+        visible = viewer.pk == user.pk or policies.has_permission(
+            viewer, policies.Permission.VIEW_TEAM
+        )
+        return user.leading if visible else None
+
+
+class HandoverInput(serializers.Serializer):
+    project_id = serializers.IntegerField()
+    leader_id = serializers.IntegerField(
+        allow_null=True, help_text="Novo líder, ou nulo para devolver o projeto."
+    )
+
+
+class DeactivateInput(serializers.Serializer):
+    handovers = HandoverInput(many=True, default=list)
+
+
 class MeOutput(serializers.ModelSerializer):
     permissions = serializers.SerializerMethodField()
 
@@ -64,11 +92,23 @@ class MeOutput(serializers.ModelSerializer):
 
 class UserOutput(serializers.ModelSerializer):
     status = serializers.ChoiceField(choices=User.Status.choices, read_only=True)
+    leading = serializers.IntegerField(
+        read_only=True, help_text="Projetos em curso que a pessoa lidera."
+    )
     allowed_actions = serializers.SerializerMethodField()
 
     class Meta:
         model = User
-        fields = ["id", "full_name", "email", "role", "status", "last_login", "allowed_actions"]
+        fields = [
+            "id",
+            "full_name",
+            "email",
+            "role",
+            "status",
+            "last_login",
+            "leading",
+            "allowed_actions",
+        ]
         read_only_fields = fields
 
     @extend_schema_field(

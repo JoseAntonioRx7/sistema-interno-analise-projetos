@@ -1,9 +1,12 @@
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema
 from rest_framework.generics import ListAPIView
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.accounts.api.views import CanManageUsers
+from apps.accounts.models import User
 from apps.core.pagination import Pagination
 from apps.core.requests import validated
 
@@ -136,9 +139,29 @@ class ProjectActivityView(ListAPIView):
         project = get_object_or_404(Project, pk=self.kwargs["project_id"])
         return selectors.project_history(project)
 
+    def paginate_queryset(self, queryset):
+        page = super().paginate_queryset(queryset)
+        # O histórico guarda só o código do líder anterior, para não reter nomes (LGPD).
+        self.people = User.objects.in_bulk({s.previous_leader_id(log) for log in page} - {None})
+        return page
+
+    def get_serializer_context(self):
+        return super().get_serializer_context() | {"people": getattr(self, "people", {})}
+
     @extend_schema(operation_id="list_project_activity")
     def get(self, request, project_id: int):
         return self.list(request)
+
+
+class LedProjectsView(APIView):
+    """O que precisa de destino antes de desativar a conta. Sem paginação: todos são exigidos."""
+
+    permission_classes = [IsAuthenticated, CanManageUsers]
+
+    @extend_schema(operation_id="list_led_projects", responses={200: s.LedProjectOutput(many=True)})
+    def get(self, request, user_id: int):
+        user = get_object_or_404(User, pk=user_id)
+        return Response(s.LedProjectOutput(selectors.led_projects(user.pk), many=True).data)
 
 
 class CategoryListView(APIView):

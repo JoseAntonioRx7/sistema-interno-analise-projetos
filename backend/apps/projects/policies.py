@@ -15,6 +15,9 @@ class ProjectAction(models.TextChoices):
     PUBLISH = "publish", "Publicar"
     WITHDRAW = "withdraw", "Voltar para planejamento"
     START = "start", "Iniciar com líder"
+    CLAIM = "claim", "Assumir"
+    ASSIGN_LEADER = "assign_leader", "Designar ou trocar líder"
+    RELEASE = "release", "Devolver"
     HOLD = "hold", "Colocar em espera"
     BLOCK = "block", "Marcar como bloqueado"
     RESUME = "resume", "Retomar"
@@ -32,6 +35,8 @@ TRANSITIONS: dict[ProjectAction, tuple[list[Status], Status]] = {
     A.PUBLISH: ([Status.PLANNING], Status.AVAILABLE),
     A.WITHDRAW: ([Status.AVAILABLE], Status.PLANNING),
     A.START: ([Status.PLANNING], Status.IN_PROGRESS),
+    A.CLAIM: ([Status.AVAILABLE], Status.IN_PROGRESS),
+    A.RELEASE: (Project.RUNNING, Status.AVAILABLE),
     A.HOLD: ([Status.IN_PROGRESS], Status.ON_HOLD),
     A.BLOCK: ([Status.IN_PROGRESS], Status.BLOCKED),
     A.RESUME: ([Status.ON_HOLD, Status.BLOCKED], Status.IN_PROGRESS),
@@ -44,11 +49,13 @@ OPEN = [status for status in Status if status not in Project.CLOSED]
 ALLOWED_STATUSES: dict[ProjectAction, list[Status]] = {
     A.EDIT: OPEN,
     A.MANAGE_MEMBERS: OPEN,
+    # Designar inicia o projeto disponível; trocar mantém o status de quem já está em curso.
+    A.ASSIGN_LEADER: [Status.AVAILABLE, *Project.RUNNING],
     A.DELETE: list(Status),
     **{action: sources for action, (sources, _) in TRANSITIONS.items()},
 }
 
-LEADER_ACTIONS = {A.EDIT, A.MANAGE_MEMBERS, A.HOLD, A.BLOCK, A.RESUME}
+LEADER_ACTIONS = {A.EDIT, A.MANAGE_MEMBERS, A.HOLD, A.BLOCK, A.RESUME, A.RELEASE}
 # Concluir ainda não está com o líder: sem tarefas, cabe à coordenação (RN-09).
 COORDINATOR_ACTIONS = set(ProjectAction) - {A.DELETE}
 
@@ -60,7 +67,11 @@ def role_allows(actor: User, project: Project, action: ProjectAction) -> bool:
         return True
     if actor.role == User.Role.COORDINATOR:
         return action in COORDINATOR_ACTIONS
-    is_leader = actor.role == User.Role.MEMBER and project.leader_id == actor.pk
+    if actor.role == User.Role.VIEWER:
+        return False
+    if action == A.CLAIM:
+        return True
+    is_leader = project.leader_id == actor.pk
     return is_leader and action in LEADER_ACTIONS
 
 
