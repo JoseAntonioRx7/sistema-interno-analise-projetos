@@ -1,6 +1,6 @@
 # 07 · Protótipo de UX
 
-**Situação:** aguardando aprovação. A Etapa 2 começa depois dela.
+**Situação:** aprovado, com as seis decisões abaixo. As telas reais seguem este protótipo.
 
 **Protótipo navegável:** <https://claude.ai/artifact/JVJiZL1HB6eEYoS62YHmJc> (privado; só abre para quem recebeu acesso)
 
@@ -21,7 +21,7 @@ Os dados são de demonstração e ficam na memória da página: recarregar volta
 
 Ficaram de fora: Equipe e Minha conta, que já existem no sistema; calendário e relatórios, que são da V1.1; edição de projeto e gestão de colaboradores; designar líder, reabrir e reativar; e comentários em ideias.
 
-## 2. Decisões de UX para aprovar
+## 2. Decisões de UX
 
 | Código | Decisão | Motivo |
 |---|---|---|

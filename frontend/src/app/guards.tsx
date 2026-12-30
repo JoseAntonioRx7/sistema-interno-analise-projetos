@@ -43,12 +43,6 @@ export function RequirePermission({ permission }: { permission: Permission }) {
   return me.permissions.includes(permission) ? <Outlet context={me} /> : <Navigate to="/" replace />
 }
 
-export function Home() {
-  const me = useOutletContext<Me>()
-  const target = me.permissions.includes('team.view') ? '/equipe' : '/minha-conta'
-  return <Navigate to={target} replace />
-}
-
 export function Account() {
   return <AccountPage me={useOutletContext<Me>()} />
 }

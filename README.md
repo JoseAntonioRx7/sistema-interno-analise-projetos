@@ -2,7 +2,7 @@
 
 Plataforma interna para a equipe organizar ideias, assumir projetos, executar tarefas e acompanhar prazos e resultados.
 
-**Situação atual:** Etapa 1 (acesso) concluída. Já há login, convites, perfis e gestão da equipe. Projetos, tarefas e ideias ainda não existem. O [protótipo de UX](docs/07-prototipo-ux.md) está pronto e aguarda aprovação antes da Etapa 2.
+**Situação atual:** Etapa 2 (projetos) concluída. Já há login, convites, perfis e equipe; cadastro de projetos, mudanças de status, colaboradores, links, categorias, filtros e histórico. Assumir projetos (Etapa 3), tarefas e ideias ainda não existem.
 
 ## Rodar na sua máquina
 

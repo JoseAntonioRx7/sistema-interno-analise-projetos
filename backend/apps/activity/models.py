@@ -14,6 +14,25 @@ class ActivityLog(models.Model):
         USER_ROLE_CHANGED = "user.role_changed", "Perfil de acesso alterado"
         USER_DEACTIVATED = "user.deactivated", "Conta desativada"
         USER_REACTIVATED = "user.reactivated", "Conta reativada"
+        PROJECT_CREATED = "project.created", "Projeto criado"
+        PROJECT_UPDATED = "project.updated", "Projeto editado"
+        PROJECT_PUBLISHED = "project.published", "Projeto publicado"
+        PROJECT_WITHDRAWN = "project.withdrawn", "Projeto recolhido para planejamento"
+        PROJECT_STARTED = "project.started", "Projeto iniciado"
+        PROJECT_HELD = "project.held", "Projeto em espera"
+        PROJECT_BLOCKED = "project.blocked", "Projeto bloqueado"
+        PROJECT_RESUMED = "project.resumed", "Projeto retomado"
+        PROJECT_COMPLETED = "project.completed", "Projeto concluído"
+        PROJECT_REOPENED = "project.reopened", "Projeto reaberto"
+        PROJECT_CANCELLED = "project.cancelled", "Projeto cancelado"
+        PROJECT_REACTIVATED = "project.reactivated", "Projeto reativado"
+        PROJECT_DELETED = "project.deleted", "Projeto excluído"
+        PROJECT_MEMBER_ADDED = "project.member_added", "Colaborador adicionado"
+        PROJECT_MEMBER_REMOVED = "project.member_removed", "Colaborador removido"
+        PROJECT_LINK_ADDED = "project.link_added", "Link adicionado"
+        PROJECT_LINK_REMOVED = "project.link_removed", "Link removido"
+        CATEGORY_CREATED = "category.created", "Categoria criada"
+        CATEGORY_UPDATED = "category.updated", "Categoria alterada"
 
     # Nulo quando a ação é do próprio sistema.
     actor = models.ForeignKey(
@@ -23,12 +42,18 @@ class ActivityLog(models.Model):
     target_user = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, related_name="+"
     )
+    project = models.ForeignKey(
+        "projects.Project", on_delete=models.PROTECT, null=True, related_name="+"
+    )
     changes = models.JSONField(default=dict)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         ordering = ["-created_at", "-pk"]
-        indexes = [models.Index(fields=["-created_at"], name="activity_created_at")]
+        indexes = [
+            models.Index(fields=["-created_at"], name="activity_created_at"),
+            models.Index(fields=["project", "-created_at"], name="activity_project_created"),
+        ]
 
     def __str__(self) -> str:
         return f"{self.action} ({self.created_at:%d/%m/%Y %H:%M})"

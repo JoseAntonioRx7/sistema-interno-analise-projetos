@@ -66,9 +66,13 @@ describe('entrada', () => {
 
 describe('permissões na navegação', () => {
   it('não mostra a equipe a integrantes, nem pelo endereço', async () => {
-    const { router } = renderApp('/equipe', { 'GET /auth/me': () => Response.json(member) })
-    await heading('Minha conta')
-    expect(router.state.location.pathname).toBe('/minha-conta')
+    const { router } = renderApp('/equipe', {
+      'GET /auth/me': () => Response.json(member),
+      'GET /projects': () => Response.json({ count: 0, next: null, previous: null, results: [] }),
+      'GET /categories': () => Response.json([]),
+    })
+    await heading('Projetos')
+    expect(router.state.location.pathname).toBe('/projetos')
     expect(screen.queryByRole('link', { name: 'Equipe' })).not.toBeInTheDocument()
   })
 })

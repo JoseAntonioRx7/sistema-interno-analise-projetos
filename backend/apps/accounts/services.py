@@ -20,16 +20,19 @@ def _lock_active_admins(actor: User) -> None:
     """Coloca em fila as alterações de contas e confere se o autor ainda é Administrador.
 
     Sem a fila, dois Administradores poderiam rebaixar um ao outro ao mesmo tempo
-    e deixar o sistema sem nenhum.
+    e deixar o sistema sem nenhum. `no_key` deixa passar quem só referencia a conta, como
+    o histórico de um projeto, o que evita impasse entre as duas alterações.
     """
-    admins = User.objects.select_for_update().filter(role=User.Role.ADMIN, is_active=True)
+    admins = User.objects.select_for_update(no_key=True).filter(
+        role=User.Role.ADMIN, is_active=True
+    )
     if actor.pk not in [admin.pk for admin in admins.order_by("pk")]:
         raise PermissionDenied
 
 
 def _lock_target(actor: User, user_id: int, action: UserAction) -> User:
     _lock_active_admins(actor)
-    target = User.objects.select_for_update().get(pk=user_id)
+    target = User.objects.select_for_update(no_key=True).get(pk=user_id)
     _ensure_allowed(actor, target, action)
     return target
 

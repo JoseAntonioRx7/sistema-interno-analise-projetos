@@ -25,7 +25,7 @@ def test_login_opens_a_session_and_ignores_email_case(api, admin, password):
         "full_name": "Admin Demo",
         "email": "admin@demo.local",
         "role": "admin",
-        "permissions": ["team.view", "users.manage"],
+        "permissions": ["team.view", "users.manage", "projects.create", "categories.manage"],
     }
     assert api.cookies["sessionid"]["httponly"]
     assert api.api("GET", "/auth/me").status_code == 200

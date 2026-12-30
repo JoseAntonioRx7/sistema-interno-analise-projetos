@@ -11,6 +11,18 @@ export function formatDateTime(iso: string): string {
   return dateTime.format(new Date(iso))
 }
 
+const date = new Intl.DateTimeFormat('pt-BR', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+})
+
+/** "2027-01-31" vira "31 jan. 2027". Lido em UTC para não virar o dia anterior no Brasil. */
+export function formatDate(day: string): string {
+  return date.format(new Date(`${day}T00:00:00Z`)).replaceAll(' de ', ' ')
+}
+
 /** Compara textos ignorando acentos e maiúsculas. */
 export function normalize(text: string): string {
   return text

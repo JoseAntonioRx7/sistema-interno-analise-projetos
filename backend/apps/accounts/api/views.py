@@ -9,18 +9,13 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.core.errors import DomainError
+from apps.core.requests import validated
 
-from .. import policies, services
+from .. import policies, selectors, services
 from ..models import User
 from . import serializers as s
 
 MODEL_BACKEND = "django.contrib.auth.backends.ModelBackend"
-
-
-def validated(serializer_class, request) -> dict:
-    serializer = serializer_class(data=request.data)
-    serializer.is_valid(raise_exception=True)
-    return serializer.validated_data
 
 
 @method_decorator([never_cache, csrf_protect], name="dispatch")
@@ -33,7 +28,7 @@ class PublicFormView(APIView):
 class LoginView(PublicFormView):
     @extend_schema(operation_id="login", request=s.LoginInput, responses={200: s.MeOutput}, auth=[])
     def post(self, request):
-        data = validated(s.LoginInput, request)
+        data = validated(s.LoginInput, request.data)
         # O axes marca a requisição original do Django, não a do DRF.
         http_request = request._request
         email = data["email"].strip().lower()
@@ -75,7 +70,7 @@ class CheckLinkView(PublicFormView):
         operation_id="check_link", request=s.LinkInput, responses={200: s.LinkOwnerOutput}, auth=[]
     )
     def post(self, request):
-        user = services.user_from_link(validated(s.LinkInput, request)["key"])
+        user = services.user_from_link(validated(s.LinkInput, request.data)["key"])
         return Response(s.LinkOwnerOutput(user).data)
 
 
@@ -87,7 +82,7 @@ class SetPasswordView(PublicFormView):
         auth=[],
     )
     def post(self, request):
-        user = services.set_password_with_link(**validated(s.SetPasswordInput, request))
+        user = services.set_password_with_link(**validated(s.SetPasswordInput, request.data))
         login(request._request, user, backend=MODEL_BACKEND)
         return Response(s.MeOutput(user).data)
 
@@ -97,7 +92,9 @@ class ChangePasswordView(APIView):
         operation_id="change_password", request=s.ChangePasswordInput, responses={204: None}
     )
     def post(self, request):
-        services.change_password(user=request.user, **validated(s.ChangePasswordInput, request))
+        services.change_password(
+            user=request.user, **validated(s.ChangePasswordInput, request.data)
+        )
         # Mantém esta sessão e encerra as demais.
         update_session_auth_hash(request._request, request.user)
         return Response(status=204)
@@ -127,9 +124,19 @@ class UserListView(APIView):
 
     @extend_schema(operation_id="invite_user", request=s.UserInput, responses={201: s.InviteOutput})
     def post(self, request):
-        user, link = services.invite_user(actor=request.user, **validated(s.UserInput, request))
+        user, link = services.invite_user(
+            actor=request.user, **validated(s.UserInput, request.data)
+        )
         output = s.InviteOutput({"user": user, "link": link}, context={"request": request})
         return Response(output.data, status=201)
+
+
+class PeopleView(APIView):
+    """Quem pode participar de projetos. Aberta à equipe toda, por isso só traz o nome."""
+
+    @extend_schema(operation_id="list_people", responses={200: s.PersonOutput(many=True)})
+    def get(self, request):
+        return Response(s.PersonOutput(selectors.people_for_work(), many=True).data)
 
 
 class ManageUserView(APIView):
@@ -145,7 +152,7 @@ class ManageUserView(APIView):
 class UserDetailView(ManageUserView):
     @extend_schema(operation_id="update_user", request=s.UserInput, responses={200: s.UserOutput})
     def put(self, request, user_id: int):
-        data = validated(s.UserInput, request)
+        data = validated(s.UserInput, request.data)
         user_id = self.target_id(user_id)
         return self.respond(services.update_user(actor=request.user, user_id=user_id, **data))
 

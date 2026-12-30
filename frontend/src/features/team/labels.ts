@@ -1,3 +1,4 @@
+import type { Tone } from '@/components/ui/Badge'
 import type { Schemas } from '@/lib/api/client'
 
 export type Role = Schemas['UserRole']
@@ -16,8 +17,8 @@ export const ROLES: Record<Role, { label: string; description: string }> = {
   admin: { label: 'Administrador', description: 'Faz tudo, inclusive gerenciar as contas.' },
 }
 
-export const STATUSES: Record<UserStatus, { label: string; tone: string }> = {
-  active: { label: 'Ativa', tone: 'bg-success-soft text-success' },
-  invited: { label: 'Convite pendente', tone: 'bg-warning-soft text-warning' },
-  inactive: { label: 'Desativada', tone: 'bg-canvas text-ink-muted' },
+export const STATUSES: Record<UserStatus, { label: string; tone: Tone }> = {
+  active: { label: 'Ativa', tone: 'success' },
+  invited: { label: 'Convite pendente', tone: 'warning' },
+  inactive: { label: 'Desativada', tone: 'neutral' },
 }

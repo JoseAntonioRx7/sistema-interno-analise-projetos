@@ -1,26 +1,6 @@
-import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 
-// Contas de backend/tests/fixtures/e2e.json, que só existem no banco de teste.
-const PASSWORD = 'senha-dos-testes-e2e'
-const ADMIN = 'admin@demo.local'
-
-async function login(page: Page, email: string, password = PASSWORD) {
-  await page.getByLabel('E-mail').fill(email)
-  await page.getByLabel('Senha', { exact: true }).fill(password)
-  await page.getByRole('button', { name: 'Entrar' }).click()
-}
-
-async function expectAccessible(page: Page) {
-  // Espera as animações de entrada: no meio delas, o contraste medido é falso.
-  await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)))
-  const { violations } = await new AxeBuilder({ page }).analyze()
-  expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([])
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - window.innerWidth,
-  )
-  expect(overflow).toBeLessThanOrEqual(0)
-}
+import { ADMIN, expectAccessible, login } from './helpers'
 
 test('convite, primeira entrada e desativação', async ({ page, browser }, info) => {
   const name = `Bia ${info.project.name}`
@@ -29,6 +9,8 @@ test('convite, primeira entrada e desativação', async ({ page, browser }, info
   await page.goto('/')
   await expectAccessible(page)
   await login(page, ADMIN)
+  await expect(page.getByRole('heading', { name: 'Projetos' })).toBeVisible()
+  await page.goto('/equipe')
   await expect(page.getByRole('heading', { name: 'Equipe' })).toBeVisible()
   await expectAccessible(page)
 
@@ -47,10 +29,12 @@ test('convite, primeira entrada e desativação', async ({ page, browser }, info
   await guest.getByLabel('Nova senha').fill('minha-frase-bem-comprida')
   await expectAccessible(guest)
   await guest.getByRole('button', { name: 'Salvar e entrar' }).click()
+  await expect(guest.getByRole('heading', { name: 'Projetos' })).toBeVisible()
+  await guest.goto('/minha-conta')
   await expect(guest.getByRole('heading', { name: 'Minha conta' })).toBeVisible()
   await expectAccessible(guest)
   await guest.goto('/equipe')
-  await expect(guest).toHaveURL(/minha-conta$/)
+  await expect(guest).toHaveURL(/projetos$/)
 
   await page.reload()
   await page.getByRole('button', { name: `Ações para ${name}` }).click()
@@ -77,7 +61,7 @@ test('o login bloqueia depois de cinco erros', async ({ page }, info) => {
 test('sair encerra a sessão', async ({ page, isMobile }) => {
   await page.goto('/entrar')
   await login(page, ADMIN)
-  await expect(page.getByRole('heading', { name: 'Equipe' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Projetos' })).toBeVisible()
   if (isMobile) await page.getByRole('button', { name: 'Abrir menu' }).click()
   await expectAccessible(page)
   await page.getByRole('button', { name: 'Sair' }).click()

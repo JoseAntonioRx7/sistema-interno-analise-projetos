@@ -1,0 +1,147 @@
+from drf_spectacular.utils import extend_schema_field
+from rest_framework import serializers
+
+from apps.accounts.api.serializers import PersonOutput
+from apps.activity.models import ActivityLog
+
+from .. import policies
+from ..models import Category, Project, ProjectLink
+
+
+class CategoryOutput(serializers.ModelSerializer):
+    class Meta:
+        model = Category
+        fields = ["id", "name", "is_active"]
+        read_only_fields = fields
+
+
+class CategoryInput(serializers.Serializer):
+    name = serializers.CharField(max_length=60)
+
+
+class CategoryUpdateInput(CategoryInput):
+    is_active = serializers.BooleanField()
+
+
+class ProjectFilters(serializers.Serializer):
+    search = serializers.CharField(required=False, allow_blank=True, max_length=150)
+    status = serializers.ChoiceField(Project.Status.choices, required=False)
+    priority = serializers.ChoiceField(Project.Priority.choices, required=False)
+    category = serializers.IntegerField(required=False)
+    leader = serializers.IntegerField(required=False)
+    late = serializers.BooleanField(required=False, default=False)
+    mine = serializers.BooleanField(
+        required=False, default=False, help_text="Só os que a pessoa conectada lidera ou colabora."
+    )
+
+
+class ProjectInput(serializers.Serializer):
+    name = serializers.CharField(max_length=150)
+    objective = serializers.CharField(max_length=2000)
+    problem = serializers.CharField(max_length=2000, allow_blank=True)
+    description = serializers.CharField(max_length=5000, allow_blank=True)
+    notes = serializers.CharField(max_length=5000, allow_blank=True)
+    category = serializers.PrimaryKeyRelatedField(queryset=Category.objects.all(), allow_null=True)
+    priority = serializers.ChoiceField(Project.Priority.choices)
+    planned_start = serializers.DateField(allow_null=True)
+    planned_end = serializers.DateField(allow_null=True)
+
+
+class ProjectUpdateInput(ProjectInput):
+    version = serializers.IntegerField(help_text="A versão lida antes de editar.")
+
+
+class ReasonInput(serializers.Serializer):
+    reason = serializers.CharField(max_length=1000)
+
+
+class LeaderInput(serializers.Serializer):
+    leader_id = serializers.IntegerField()
+
+
+class ReopenInput(LeaderInput, ReasonInput):
+    pass
+
+
+class MemberInput(serializers.Serializer):
+    user_id = serializers.IntegerField()
+
+
+class ProjectLinkInput(serializers.Serializer):
+    title = serializers.CharField(max_length=120)
+    url = serializers.CharField(max_length=2000)
+
+
+class ProjectLinkOutput(serializers.ModelSerializer):
+    class Meta:
+        model = ProjectLink
+        fields = ["id", "title", "url"]
+        read_only_fields = fields
+
+
+class ProjectSummaryOutput(serializers.ModelSerializer):
+    leader = PersonOutput(allow_null=True)
+    category = CategoryOutput(allow_null=True)
+    days_late = serializers.IntegerField()
+
+    class Meta:
+        model = Project
+        fields = [
+            "id",
+            "name",
+            "status",
+            "priority",
+            "category",
+            "leader",
+            "planned_end",
+            "days_late",
+        ]
+        read_only_fields = fields
+
+
+class ProjectOutput(ProjectSummaryOutput):
+    members = serializers.SerializerMethodField()
+    links = ProjectLinkOutput(many=True)
+    allowed_actions = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Project
+        fields = [
+            *ProjectSummaryOutput.Meta.fields,
+            "objective",
+            "problem",
+            "description",
+            "notes",
+            "status_reason",
+            "status_changed_at",
+            "planned_start",
+            "baseline_end",
+            "actual_start",
+            "actual_end",
+            "members",
+            "links",
+            "version",
+            "allowed_actions",
+        ]
+        read_only_fields = fields
+
+    @extend_schema_field(PersonOutput(many=True))
+    def get_members(self, project: Project) -> list:
+        return PersonOutput([member.user for member in project.members.all()], many=True).data
+
+    @extend_schema_field(
+        serializers.ListField(child=serializers.ChoiceField(policies.ProjectAction.choices))
+    )
+    def get_allowed_actions(self, project: Project) -> list[str]:
+        return policies.project_actions(self.context["request"].user, project)
+
+
+class ProjectActivityOutput(serializers.ModelSerializer):
+    actor = PersonOutput(allow_null=True)
+    target_user = PersonOutput(allow_null=True)
+    changes = serializers.DictField(help_text="Campo → [valor anterior, valor novo].")
+
+    class Meta:
+        model = ActivityLog
+        fields = ["id", "action", "actor", "target_user", "changes", "created_at"]
+        read_only_fields = fields

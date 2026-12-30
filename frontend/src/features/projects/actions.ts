@@ -1,0 +1,83 @@
+import type { Transition } from './api'
+
+type TransitionCopy = {
+  label: string
+  /** O que aparece depois: "Portal: projeto publicado." */
+  done: string
+  /** Sem diálogo, a ação roda no clique. Só para o que se desfaz com outro clique. */
+  dialog?: { title: string; text: string; reason?: string; leader?: boolean }
+  danger?: boolean
+}
+
+export const TRANSITIONS: Record<Transition, TransitionCopy> = {
+  publish: { label: 'Publicar projeto', done: 'Projeto publicado.' },
+  withdraw: { label: 'Voltar para planejamento', done: 'Projeto de volta ao planejamento.' },
+  resume: { label: 'Retomar projeto', done: 'Projeto retomado.' },
+  start: {
+    label: 'Iniciar com líder',
+    done: 'Projeto iniciado.',
+    dialog: {
+      title: 'Iniciar com líder',
+      text: 'O projeto passa para “Em andamento” hoje, sem ficar disponível para a equipe.',
+      leader: true,
+    },
+  },
+  hold: {
+    label: 'Colocar em espera',
+    done: 'Projeto em espera.',
+    dialog: {
+      title: 'Colocar em espera',
+      text: 'Para uma pausa decidida pela equipe. O prazo continua contando.',
+      reason: 'Motivo',
+    },
+  },
+  block: {
+    label: 'Marcar como bloqueado',
+    done: 'Projeto bloqueado.',
+    dialog: {
+      title: 'Marcar como bloqueado',
+      text: 'Para um impedimento externo. O prazo continua contando.',
+      reason: 'O que está impedindo',
+    },
+  },
+  complete: {
+    label: 'Concluir projeto',
+    done: 'Projeto concluído.',
+    dialog: {
+      title: 'Concluir projeto?',
+      text: 'Ele passa a ser só para consulta. A coordenação pode reabri-lo depois.',
+    },
+  },
+  reopen: {
+    label: 'Reabrir projeto',
+    done: 'Projeto reaberto.',
+    dialog: {
+      title: 'Reabrir projeto',
+      text: 'Ele volta para “Em andamento”. Confirme quem lidera daqui em diante.',
+      reason: 'Justificativa',
+      leader: true,
+    },
+  },
+  reactivate: {
+    label: 'Reativar projeto',
+    done: 'Projeto reativado, em planejamento.',
+    dialog: {
+      title: 'Reativar projeto',
+      text: 'Ele volta para o planejamento, sem líder.',
+      reason: 'Justificativa',
+    },
+  },
+  cancel: {
+    label: 'Cancelar projeto',
+    done: 'Projeto cancelado.',
+    danger: true,
+    dialog: {
+      title: 'Cancelar projeto?',
+      text: 'Ele passa a ser só para consulta. O histórico é mantido, e a coordenação pode reativá-lo.',
+      reason: 'Motivo',
+    },
+  },
+}
+
+export const isTransition = (action: string): action is Transition =>
+  Object.hasOwn(TRANSITIONS, action)

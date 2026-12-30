@@ -104,6 +104,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Sem paginação: são poucas, e o formulário precisa de todas. */
+        get: operations["list_categories"];
+        put?: never;
+        /** @description Sem paginação: são poucas, e o formulário precisa de todas. */
+        post: operations["create_category"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/categories/{category_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["update_category"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -115,6 +149,314 @@ export interface paths {
         get: operations["health"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Quem pode participar de projetos. Aberta à equipe toda, por isso só traz o nome. */
+        get: operations["list_people"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Toda alteração devolve o projeto completo, com as ações que passaram a valer. */
+        get: operations["list_projects"];
+        put?: never;
+        /** @description Toda alteração devolve o projeto completo, com as ações que passaram a valer. */
+        post: operations["create_project"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Toda alteração devolve o projeto completo, com as ações que passaram a valer. */
+        get: operations["get_project"];
+        /** @description Toda alteração devolve o projeto completo, com as ações que passaram a valer. */
+        put: operations["update_project"];
+        post?: never;
+        /** @description Toda alteração devolve o projeto completo, com as ações que passaram a valer. */
+        delete: operations["delete_project"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_project_activity"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/block": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Toda alteração devolve o projeto completo, com as ações que passaram a valer. */
+        post: operations["block_project"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Toda alteração devolve o projeto completo, com as ações que passaram a valer. */
+        post: operations["cancel_project"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Toda alteração devolve o projeto completo, com as ações que passaram a valer. */
+        post: operations["complete_project"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/hold": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Toda alteração devolve o projeto completo, com as ações que passaram a valer. */
+        post: operations["hold_project"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Toda alteração devolve o projeto completo, com as ações que passaram a valer. */
+        post: operations["add_project_link"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/links/{link_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description Toda alteração devolve o projeto completo, com as ações que passaram a valer. */
+        delete: operations["remove_project_link"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Toda alteração devolve o projeto completo, com as ações que passaram a valer. */
+        post: operations["add_project_member"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/members/{user_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description Toda alteração devolve o projeto completo, com as ações que passaram a valer. */
+        delete: operations["remove_project_member"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Toda alteração devolve o projeto completo, com as ações que passaram a valer. */
+        post: operations["publish_project"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/reactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Toda alteração devolve o projeto completo, com as ações que passaram a valer. */
+        post: operations["reactivate_project"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Toda alteração devolve o projeto completo, com as ações que passaram a valer. */
+        post: operations["reopen_project"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Toda alteração devolve o projeto completo, com as ações que passaram a valer. */
+        post: operations["resume_project"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Toda alteração devolve o projeto completo, com as ações que passaram a valer. */
+        post: operations["start_project"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Toda alteração devolve o projeto completo, com as ações que passaram a valer. */
+        post: operations["withdraw_project"];
         delete?: never;
         options?: never;
         head?: never;
@@ -214,14 +556,50 @@ export interface components {
             expires_at: string;
         };
         /**
-         * @description * `edit` - Editar nome e e-mail
-         *     * `change_role` - Alterar perfil de acesso
-         *     * `create_link` - Gerar link de acesso
-         *     * `deactivate` - Desativar
-         *     * `reactivate` - Reativar
+         * @description * `user.invited` - Pessoa convidada
+         *     * `user.link_created` - Link de acesso gerado
+         *     * `user.password_set` - Senha definida por link
+         *     * `user.password_changed` - Senha alterada
+         *     * `user.updated` - Dados da conta alterados
+         *     * `user.role_changed` - Perfil de acesso alterado
+         *     * `user.deactivated` - Conta desativada
+         *     * `user.reactivated` - Conta reativada
+         *     * `project.created` - Projeto criado
+         *     * `project.updated` - Projeto editado
+         *     * `project.published` - Projeto publicado
+         *     * `project.withdrawn` - Projeto recolhido para planejamento
+         *     * `project.started` - Projeto iniciado
+         *     * `project.held` - Projeto em espera
+         *     * `project.blocked` - Projeto bloqueado
+         *     * `project.resumed` - Projeto retomado
+         *     * `project.completed` - Projeto concluído
+         *     * `project.reopened` - Projeto reaberto
+         *     * `project.cancelled` - Projeto cancelado
+         *     * `project.reactivated` - Projeto reativado
+         *     * `project.deleted` - Projeto excluído
+         *     * `project.member_added` - Colaborador adicionado
+         *     * `project.member_removed` - Colaborador removido
+         *     * `project.link_added` - Link adicionado
+         *     * `project.link_removed` - Link removido
+         *     * `category.created` - Categoria criada
+         *     * `category.updated` - Categoria alterada
          * @enum {string}
          */
-        AllowedActionsEnum: "edit" | "change_role" | "create_link" | "deactivate" | "reactivate";
+        ActivityAction: "user.invited" | "user.link_created" | "user.password_set" | "user.password_changed" | "user.updated" | "user.role_changed" | "user.deactivated" | "user.reactivated" | "project.created" | "project.updated" | "project.published" | "project.withdrawn" | "project.started" | "project.held" | "project.blocked" | "project.resumed" | "project.completed" | "project.reopened" | "project.cancelled" | "project.reactivated" | "project.deleted" | "project.member_added" | "project.member_removed" | "project.link_added" | "project.link_removed" | "category.created" | "category.updated";
+        CategoryInput: {
+            name: string;
+        };
+        CategoryOutput: {
+            readonly id: number;
+            /** Nome */
+            readonly name: string;
+            /** Ativa */
+            readonly is_active: boolean;
+        };
+        CategoryUpdateInput: {
+            name: string;
+            is_active: boolean;
+        };
         ChangePasswordInput: {
             current_password: string;
             password: string;
@@ -238,6 +616,9 @@ export interface components {
         InviteOutput: {
             user: components["schemas"]["UserOutput"];
             link: components["schemas"]["AccessLinkOutput"];
+        };
+        LeaderInput: {
+            leader_id: number;
         };
         LinkInput: {
             key: string;
@@ -266,18 +647,232 @@ export interface components {
             readonly email: string;
             /** Perfil */
             readonly role: components["schemas"]["UserRole"];
-            readonly permissions: components["schemas"]["PermissionsEnum"][];
+            readonly permissions: components["schemas"]["Permission"][];
+        };
+        MemberInput: {
+            user_id: number;
+        };
+        PaginatedProjectActivityOutputList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["ProjectActivityOutput"][];
+        };
+        PaginatedProjectSummaryOutputList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["ProjectSummaryOutput"][];
         };
         /**
          * @description * `team.view` - Ver a equipe
          *     * `users.manage` - Gerenciar contas
+         *     * `projects.create` - Criar projetos
+         *     * `categories.manage` - Gerenciar categorias
          * @enum {string}
          */
-        PermissionsEnum: "team.view" | "users.manage";
+        Permission: "team.view" | "users.manage" | "projects.create" | "categories.manage";
+        /** @description O mínimo para identificar alguém em um projeto. */
+        PersonOutput: {
+            readonly id: number;
+            /** Nome completo */
+            readonly full_name: string;
+        };
+        /**
+         * @description * `low` - Baixa
+         *     * `medium` - Média
+         *     * `high` - Alta
+         *     * `critical` - Crítica
+         * @enum {string}
+         */
+        Priority: "low" | "medium" | "high" | "critical";
+        /**
+         * @description * `edit` - Editar dados, prazos e links
+         *     * `manage_members` - Gerenciar colaboradores
+         *     * `publish` - Publicar
+         *     * `withdraw` - Voltar para planejamento
+         *     * `start` - Iniciar com líder
+         *     * `hold` - Colocar em espera
+         *     * `block` - Marcar como bloqueado
+         *     * `resume` - Retomar
+         *     * `complete` - Concluir
+         *     * `reopen` - Reabrir
+         *     * `cancel` - Cancelar
+         *     * `reactivate` - Reativar
+         *     * `delete` - Excluir
+         * @enum {string}
+         */
+        ProjectAction: "edit" | "manage_members" | "publish" | "withdraw" | "start" | "hold" | "block" | "resume" | "complete" | "reopen" | "cancel" | "reactivate" | "delete";
+        ProjectActivityOutput: {
+            readonly id: number;
+            readonly action: components["schemas"]["ActivityAction"];
+            actor: components["schemas"]["PersonOutput"] | null;
+            target_user: components["schemas"]["PersonOutput"] | null;
+            /** @description Campo → [valor anterior, valor novo]. */
+            changes: {
+                [key: string]: unknown;
+            };
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        ProjectInput: {
+            name: string;
+            objective: string;
+            problem: string;
+            description: string;
+            notes: string;
+            category: number | null;
+            priority: components["schemas"]["Priority"];
+            /** Format: date */
+            planned_start: string | null;
+            /** Format: date */
+            planned_end: string | null;
+        };
+        ProjectLinkInput: {
+            title: string;
+            url: string;
+        };
+        ProjectLinkOutput: {
+            readonly id: number;
+            /** Título */
+            readonly title: string;
+            /**
+             * Endereço
+             * Format: uri
+             */
+            readonly url: string;
+        };
+        ProjectOutput: {
+            readonly id: number;
+            /** Nome */
+            readonly name: string;
+            readonly status: components["schemas"]["ProjectStatus"];
+            /** Prioridade */
+            readonly priority: components["schemas"]["Priority"];
+            category: components["schemas"]["CategoryOutput"] | null;
+            leader: components["schemas"]["PersonOutput"] | null;
+            /**
+             * Prazo
+             * Format: date
+             */
+            readonly planned_end: string | null;
+            days_late: number;
+            /** Objetivo */
+            readonly objective: string;
+            /** Problema */
+            readonly problem: string;
+            /** Descrição */
+            readonly description: string;
+            /** Observações */
+            readonly notes: string;
+            readonly status_reason: string;
+            /** Format: date-time */
+            readonly status_changed_at: string;
+            /**
+             * Início previsto
+             * Format: date
+             */
+            readonly planned_start: string | null;
+            /**
+             * Prazo original
+             * Format: date
+             */
+            readonly baseline_end: string | null;
+            /**
+             * Início
+             * Format: date
+             */
+            readonly actual_start: string | null;
+            /**
+             * Conclusão
+             * Format: date
+             */
+            readonly actual_end: string | null;
+            readonly members: components["schemas"]["PersonOutput"][];
+            links: components["schemas"]["ProjectLinkOutput"][];
+            readonly version: number;
+            readonly allowed_actions: components["schemas"]["ProjectAction"][];
+        };
+        /**
+         * @description * `planning` - Em planejamento
+         *     * `available` - Disponível
+         *     * `in_progress` - Em andamento
+         *     * `on_hold` - Em espera
+         *     * `blocked` - Bloqueado
+         *     * `completed` - Concluído
+         *     * `cancelled` - Cancelado
+         * @enum {string}
+         */
+        ProjectStatus: "planning" | "available" | "in_progress" | "on_hold" | "blocked" | "completed" | "cancelled";
+        ProjectSummaryOutput: {
+            readonly id: number;
+            /** Nome */
+            readonly name: string;
+            readonly status: components["schemas"]["ProjectStatus"];
+            /** Prioridade */
+            readonly priority: components["schemas"]["Priority"];
+            category: components["schemas"]["CategoryOutput"] | null;
+            leader: components["schemas"]["PersonOutput"] | null;
+            /**
+             * Prazo
+             * Format: date
+             */
+            readonly planned_end: string | null;
+            days_late: number;
+        };
+        ProjectUpdateInput: {
+            name: string;
+            objective: string;
+            problem: string;
+            description: string;
+            notes: string;
+            category: number | null;
+            priority: components["schemas"]["Priority"];
+            /** Format: date */
+            planned_start: string | null;
+            /** Format: date */
+            planned_end: string | null;
+            /** @description A versão lida antes de editar. */
+            version: number;
+        };
+        ReasonInput: {
+            reason: string;
+        };
+        ReopenInput: {
+            leader_id: number;
+            reason: string;
+        };
         SetPasswordInput: {
             key: string;
             password: string;
         };
+        /**
+         * @description * `edit` - Editar nome e e-mail
+         *     * `change_role` - Alterar perfil de acesso
+         *     * `create_link` - Gerar link de acesso
+         *     * `deactivate` - Desativar
+         *     * `reactivate` - Reativar
+         * @enum {string}
+         */
+        UserAction: "edit" | "change_role" | "create_link" | "deactivate" | "reactivate";
         UserInput: {
             full_name: string;
             /** Format: email */
@@ -301,7 +896,7 @@ export interface components {
              * Format: date-time
              */
             readonly last_login: string | null;
-            readonly allowed_actions: components["schemas"]["AllowedActionsEnum"][];
+            readonly allowed_actions: components["schemas"]["UserAction"][];
         };
         /**
          * @description * `admin` - Administrador
@@ -455,6 +1050,73 @@ export interface operations {
             };
         };
     };
+    list_categories: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryOutput"][];
+                };
+            };
+        };
+    };
+    create_category: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CategoryInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryOutput"];
+                };
+            };
+        };
+    };
+    update_category: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                category_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CategoryUpdateInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryOutput"];
+                };
+            };
+        };
+    };
     health: {
         parameters: {
             query?: never;
@@ -478,6 +1140,511 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Health"];
+                };
+            };
+        };
+    };
+    list_people: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonOutput"][];
+                };
+            };
+        };
+    };
+    list_projects: {
+        parameters: {
+            query?: {
+                category?: number;
+                late?: boolean;
+                leader?: number;
+                /** @description Só os que a pessoa conectada lidera ou colabora. */
+                mine?: boolean;
+                /** @description Um número de página dentro do conjunto de resultados paginado. */
+                page?: number;
+                /**
+                 * @description * `low` - Baixa
+                 *     * `medium` - Média
+                 *     * `high` - Alta
+                 *     * `critical` - Crítica
+                 */
+                priority?: "low" | "medium" | "high" | "critical";
+                search?: string;
+                /**
+                 * @description * `planning` - Em planejamento
+                 *     * `available` - Disponível
+                 *     * `in_progress` - Em andamento
+                 *     * `on_hold` - Em espera
+                 *     * `blocked` - Bloqueado
+                 *     * `completed` - Concluído
+                 *     * `cancelled` - Cancelado
+                 */
+                status?: "planning" | "available" | "in_progress" | "on_hold" | "blocked" | "completed" | "cancelled";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedProjectSummaryOutputList"];
+                };
+            };
+        };
+    };
+    create_project: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectOutput"];
+                };
+            };
+        };
+    };
+    get_project: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectOutput"];
+                };
+            };
+        };
+    };
+    update_project: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectUpdateInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectOutput"];
+                };
+            };
+        };
+    };
+    delete_project: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_project_activity: {
+        parameters: {
+            query?: {
+                /** @description Um número de página dentro do conjunto de resultados paginado. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedProjectActivityOutputList"];
+                };
+            };
+        };
+    };
+    block_project: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectOutput"];
+                };
+            };
+        };
+    };
+    cancel_project: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectOutput"];
+                };
+            };
+        };
+    };
+    complete_project: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectOutput"];
+                };
+            };
+        };
+    };
+    hold_project: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectOutput"];
+                };
+            };
+        };
+    };
+    add_project_link: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectLinkInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectOutput"];
+                };
+            };
+        };
+    };
+    remove_project_link: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                link_id: number;
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectOutput"];
+                };
+            };
+        };
+    };
+    add_project_member: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MemberInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectOutput"];
+                };
+            };
+        };
+    };
+    remove_project_member: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: number;
+                user_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectOutput"];
+                };
+            };
+        };
+    };
+    publish_project: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectOutput"];
+                };
+            };
+        };
+    };
+    reactivate_project: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectOutput"];
+                };
+            };
+        };
+    };
+    reopen_project: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReopenInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectOutput"];
+                };
+            };
+        };
+    };
+    resume_project: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectOutput"];
+                };
+            };
+        };
+    };
+    start_project: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeaderInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectOutput"];
+                };
+            };
+        };
+    };
+    withdraw_project: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectOutput"];
                 };
             };
         };

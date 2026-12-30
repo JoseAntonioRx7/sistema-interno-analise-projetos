@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tansta
 import { api, unwrap, type Schemas } from '@/lib/api/client'
 
 export type Me = Schemas['MeOutput']
-export type Permission = Schemas['PermissionsEnum']
+export type Permission = Schemas['Permission']
 
 const ME = ['me']
 

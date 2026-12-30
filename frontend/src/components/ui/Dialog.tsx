@@ -9,6 +9,15 @@ type DialogProps = {
   children: ReactNode
 }
 
+/** Em um formulário, começa pelo primeiro campo, e não pelo botão de fechar. */
+function focusFirstField(event: Event) {
+  const dialog = event.currentTarget as HTMLElement
+  const field = dialog.querySelector<HTMLElement>('input, select, textarea')
+  if (!field) return
+  event.preventDefault()
+  field.focus()
+}
+
 /** Aberto enquanto estiver montado. Foco, Esc e leitura por voz ficam com o Radix. */
 export function Dialog({ title, description, onClose, children }: DialogProps) {
   return (
@@ -16,6 +25,7 @@ export function Dialog({ title, description, onClose, children }: DialogProps) {
       <Radix.Portal>
         <Radix.Overlay className="fixed inset-0 animate-fade bg-ink/40" />
         <Radix.Content
+          onOpenAutoFocus={focusFirstField}
           {...(description ? {} : { 'aria-describedby': undefined })}
           className="fixed inset-x-0 bottom-0 max-h-[92dvh] animate-rise overflow-y-auto rounded-t-lg bg-surface p-6 sm:inset-auto sm:top-1/2 sm:left-1/2 sm:w-full sm:max-w-lg sm:-translate-1/2 sm:rounded-lg sm:p-8"
         >

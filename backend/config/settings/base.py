@@ -17,12 +17,14 @@ INSTALLED_APPS = [
     "django.contrib.contenttypes",
     "django.contrib.auth",
     "django.contrib.sessions",
+    "django.contrib.postgres",  # busca sem acentos
     "rest_framework",
     "drf_spectacular",
     "axes",
     "apps.core",
     "apps.activity",
     "apps.accounts",
+    "apps.projects",
 ]
 
 MIDDLEWARE = [
@@ -102,6 +104,12 @@ SPECTACULAR_SETTINGS = {
     "ENUM_NAME_OVERRIDES": {
         "UserRole": "apps.accounts.models.User.Role",
         "UserStatus": "apps.accounts.models.User.Status",
+        "UserAction": "apps.accounts.policies.UserAction",
+        "Permission": "apps.accounts.policies.Permission",
+        "ProjectStatus": "apps.projects.models.Project.Status",
+        "Priority": "apps.projects.models.Project.Priority",
+        "ProjectAction": "apps.projects.policies.ProjectAction",
+        "ActivityAction": "apps.activity.models.ActivityLog.Action",
     },
 }
 

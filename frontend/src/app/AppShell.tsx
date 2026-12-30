@@ -1,4 +1,4 @@
-import { CircleUser, Menu, Users, X, type LucideIcon } from 'lucide-react'
+import { CircleUser, Folder, Menu, Tag, Users, X, type LucideIcon } from 'lucide-react'
 import { Dialog } from 'radix-ui'
 import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router'
@@ -11,7 +11,9 @@ type NavItem = { to: string; label: string; icon: LucideIcon; permission?: Permi
 
 // Só entra aqui o que já funciona.
 const NAV: NavItem[] = [
+  { to: '/projetos', label: 'Projetos', icon: Folder },
   { to: '/equipe', label: 'Equipe', icon: Users, permission: 'team.view' },
+  { to: '/categorias', label: 'Categorias', icon: Tag, permission: 'categories.manage' },
   { to: '/minha-conta', label: 'Minha conta', icon: CircleUser },
 ]
 

@@ -1,10 +1,16 @@
-import type { RouteObject } from 'react-router'
+import { Navigate, type RouteObject } from 'react-router'
 
 import { LoginPage } from '@/features/auth/LoginPage'
 import { SetPasswordPage } from '@/features/auth/SetPasswordPage'
+import { CategoriesPage } from '@/features/categories/CategoriesPage'
+import { EditProjectPage, NewProjectPage } from '@/features/projects/ProjectFormPages'
+import { ProjectHistory } from '@/features/projects/ProjectHistory'
+import { ProjectOverview } from '@/features/projects/ProjectOverview'
+import { ProjectPage } from '@/features/projects/ProjectPage'
+import { ProjectsPage } from '@/features/projects/ProjectsPage'
 import { TeamPage } from '@/features/team/TeamPage'
 
-import { Account, Home, PrivateArea, RequirePermission, Root } from './guards'
+import { Account, PrivateArea, RequirePermission, Root } from './guards'
 import { NotFoundPage } from './NotFoundPage'
 
 export const routes: RouteObject[] = [
@@ -16,7 +22,25 @@ export const routes: RouteObject[] = [
       {
         element: <PrivateArea />,
         children: [
-          { path: '/', element: <Home /> },
+          { path: '/', element: <Navigate to="/projetos" replace /> },
+          { path: '/projetos', element: <ProjectsPage /> },
+          {
+            path: '/projetos/:projectId',
+            element: <ProjectPage />,
+            children: [
+              { index: true, element: <ProjectOverview /> },
+              { path: 'historico', element: <ProjectHistory /> },
+            ],
+          },
+          { path: '/projetos/:projectId/editar', element: <EditProjectPage /> },
+          {
+            element: <RequirePermission permission="projects.create" />,
+            children: [{ path: '/projetos/novo', element: <NewProjectPage /> }],
+          },
+          {
+            element: <RequirePermission permission="categories.manage" />,
+            children: [{ path: '/categorias', element: <CategoriesPage /> }],
+          },
           { path: '/minha-conta', element: <Account /> },
           {
             element: <RequirePermission permission="team.view" />,

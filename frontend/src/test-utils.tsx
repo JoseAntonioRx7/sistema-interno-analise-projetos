@@ -12,7 +12,7 @@ export const admin: Me = {
   full_name: 'Ana Demo',
   email: 'ana@demo.local',
   role: 'admin',
-  permissions: ['team.view', 'users.manage'],
+  permissions: ['team.view', 'users.manage', 'projects.create', 'categories.manage'],
 }
 export const member: Me = { ...admin, role: 'member', permissions: [] }
 

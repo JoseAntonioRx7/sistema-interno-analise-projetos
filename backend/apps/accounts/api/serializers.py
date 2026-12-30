@@ -38,6 +38,15 @@ class LinkOwnerOutput(serializers.ModelSerializer):
         read_only_fields = fields
 
 
+class PersonOutput(serializers.ModelSerializer):
+    """O mínimo para identificar alguém em um projeto."""
+
+    class Meta:
+        model = User
+        fields = ["id", "full_name"]
+        read_only_fields = fields
+
+
 class MeOutput(serializers.ModelSerializer):
     permissions = serializers.SerializerMethodField()
 

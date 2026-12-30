@@ -52,6 +52,7 @@ erDiagram
         text priority "low, medium, high, critical"
         text status
         text status_reason
+        timestamptz status_changed_at
         bigint leader_id FK "nulo se disponível"
         bigint source_idea_id FK,UK
         bigint created_by_id FK
@@ -212,8 +213,10 @@ O serviço valida primeiro e devolve mensagens claras. O banco é a última barr
 | Prazo da tarefa não antecede seu início | `CHECK` em `TASK` |
 | Ideia rejeitada tem justificativa | `CHECK` em `IDEA` |
 | Pessoa não se repete no mesmo projeto | `UNIQUE (project_id, user_id)` |
+| Categoria não se repete, sem diferenciar maiúsculas | `UNIQUE` em `lower(name)` |
+| Link de projeto só aponta para `http` ou `https` | `CHECK` em `PROJECT_LINK` |
 
-Na fase de modelagem, para cada linha, tentei gravar um dado inválido em um PostgreSQL 16 temporário e o banco recusou. O teste usou SQL direto. As migrações do Django são a fonte oficial do esquema, e cada etapa traz as mesmas verificações como testes automatizados. Até agora, isso vale para a tabela de usuários. `ACTIVITY_LOG` já existe com autor e usuário afetado; as referências a projeto, tarefa e ideia entram com cada módulo.
+Na fase de modelagem, para cada linha, tentei gravar um dado inválido em um PostgreSQL 16 temporário e o banco recusou. O teste usou SQL direto. As migrações do Django são a fonte oficial do esquema, e cada etapa traz as mesmas verificações como testes automatizados. Até agora, isso vale para usuários, projetos, colaboradores, links e categorias. `ACTIVITY_LOG` já tem autor, usuário afetado e projeto; as referências a tarefa e ideia entram com cada módulo.
 
 Ficam só no serviço, porque envolvem mais de uma tabela: transições de status, responsável da tarefa pertencer ao projeto, líder ativo e não Visualizador, e existir ao menos um Administrador.
 
@@ -232,3 +235,5 @@ O Django já indexa chaves estrangeiras. Além delas:
 | ACTIVITY_LOG | `(created_at)` | Atividade recente |
 
 Outros índices só entram com evidência de consulta lenta.
+
+A busca ignora acentos com a extensão `unaccent` do PostgreSQL, criada pela primeira migração de `projects`. O usuário do banco precisa de permissão para criá-la, o que deve ser conferido na hospedagem escolhida (Etapa 6).

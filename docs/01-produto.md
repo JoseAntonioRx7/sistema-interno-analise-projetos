@@ -54,7 +54,7 @@ As metas abaixo são propostas, ainda não medidas.
 | **Calendário** | — | Mês, semana, linha do tempo | Sincronização com Google Calendar |
 | **Notificações** | — | Central interna com lidas e não lidas, prazos e atrasos | E-mail, resumo diário |
 | **Relatórios** | — | Indicadores e gráficos com filtros, exportação CSV | Relatórios agendados |
-| **Configurações** | Categorias, perfil próprio | Preferências de notificação | — |
+| **Conta e categorias** | Categorias, perfil próprio | Preferências de notificação | — |
 
 ## 3. Navegação
 
@@ -67,7 +67,8 @@ As metas abaixo são propostas, ainda não medidas.
 | Calendário | V1.1 | Todos |
 | Relatórios | V1.1 | Administrador e Coordenador |
 | Equipe | Pessoas, perfil de acesso e carga atual | Administrador e Coordenador |
-| Configurações | Perfil próprio; categorias (Coordenador e Administrador) | Todos |
+| Categorias | Criar, renomear e desativar | Administrador e Coordenador |
+| Minha conta | Perfil próprio e senha | Todos |
 
 Itens de V1.1 só aparecem no menu quando existirem. Não haverá páginas "em breve".
 

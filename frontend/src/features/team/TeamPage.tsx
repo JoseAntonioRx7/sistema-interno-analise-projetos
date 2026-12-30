@@ -1,7 +1,9 @@
 import { useState } from 'react'
 
+import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { CONTROL, Select } from '@/components/ui/Field'
+import { LoadError } from '@/components/ui/LoadError'
 import { Message } from '@/components/ui/Message'
 import { useMe } from '@/features/auth/api'
 import { formatDateTime, normalize } from '@/lib/format'
@@ -57,12 +59,7 @@ export function TeamPage() {
         {reactivate.isError && <Message tone="danger">{reactivate.error.message}</Message>}
         {users.isPending && <p className="text-ink-muted">Carregando a equipe…</p>}
         {users.isError && !users.data && (
-          <div className="space-y-4">
-            <Message tone="danger">{users.error.message}</Message>
-            <Button variant="secondary" onClick={() => void users.refetch()}>
-              Tentar de novo
-            </Button>
-          </div>
+          <LoadError error={users.error} onRetry={() => void users.refetch()} />
         )}
         {users.data && <UserList users={users.data} currentId={me?.id} onAction={select} />}
       </div>
@@ -202,9 +199,5 @@ function UserList({ users, currentId, onAction }: ListProps) {
 
 function StatusBadge({ status }: { status: UserStatus }) {
   const { label, tone } = STATUSES[status]
-  return (
-    <span className={`inline-block rounded-sm px-2 py-0.5 text-xs font-semibold ${tone}`}>
-      {label}
-    </span>
-  )
+  return <Badge tone={tone}>{label}</Badge>
 }

@@ -171,6 +171,114 @@
                 }
             }
         },
+        "/api/v1/categories": {
+            "get": {
+                "operationId": "list_categories",
+                "description": "Sem paginação: são poucas, e o formulário precisa de todas.",
+                "tags": [
+                    "categories"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/CategoryOutput"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "post": {
+                "operationId": "create_category",
+                "description": "Sem paginação: são poucas, e o formulário precisa de todas.",
+                "tags": [
+                    "categories"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CategoryInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CategoryOutput"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/categories/{category_id}": {
+            "put": {
+                "operationId": "update_category",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "category_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "categories"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CategoryUpdateInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CategoryOutput"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
         "/api/v1/health": {
             "get": {
                 "operationId": "health",
@@ -194,6 +302,929 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/Health"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/people": {
+            "get": {
+                "operationId": "list_people",
+                "description": "Quem pode participar de projetos. Aberta à equipe toda, por isso só traz o nome.",
+                "tags": [
+                    "people"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/PersonOutput"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/projects": {
+            "get": {
+                "operationId": "list_projects",
+                "description": "Toda alteração devolve o projeto completo, com as ações que passaram a valer.",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "category",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "late",
+                        "schema": {
+                            "type": "boolean",
+                            "default": false
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "leader",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "mine",
+                        "schema": {
+                            "type": "boolean",
+                            "default": false
+                        },
+                        "description": "Só os que a pessoa conectada lidera ou colabora."
+                    },
+                    {
+                        "name": "page",
+                        "required": false,
+                        "in": "query",
+                        "description": "Um número de página dentro do conjunto de resultados paginado.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "priority",
+                        "schema": {
+                            "enum": [
+                                "low",
+                                "medium",
+                                "high",
+                                "critical"
+                            ],
+                            "type": "string",
+                            "minLength": 1
+                        },
+                        "description": "* `low` - Baixa\n* `medium` - Média\n* `high` - Alta\n* `critical` - Crítica"
+                    },
+                    {
+                        "in": "query",
+                        "name": "search",
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 150
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "status",
+                        "schema": {
+                            "enum": [
+                                "planning",
+                                "available",
+                                "in_progress",
+                                "on_hold",
+                                "blocked",
+                                "completed",
+                                "cancelled"
+                            ],
+                            "type": "string",
+                            "minLength": 1
+                        },
+                        "description": "* `planning` - Em planejamento\n* `available` - Disponível\n* `in_progress` - Em andamento\n* `on_hold` - Em espera\n* `blocked` - Bloqueado\n* `completed` - Concluído\n* `cancelled` - Cancelado"
+                    }
+                ],
+                "tags": [
+                    "projects"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PaginatedProjectSummaryOutputList"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "post": {
+                "operationId": "create_project",
+                "description": "Toda alteração devolve o projeto completo, com as ações que passaram a valer.",
+                "tags": [
+                    "projects"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ProjectInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProjectOutput"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/projects/{project_id}": {
+            "get": {
+                "operationId": "get_project",
+                "description": "Toda alteração devolve o projeto completo, com as ações que passaram a valer.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "project_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "projects"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProjectOutput"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "put": {
+                "operationId": "update_project",
+                "description": "Toda alteração devolve o projeto completo, com as ações que passaram a valer.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "project_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "projects"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ProjectUpdateInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProjectOutput"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "delete_project",
+                "description": "Toda alteração devolve o projeto completo, com as ações que passaram a valer.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "project_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "projects"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
+        "/api/v1/projects/{project_id}/activity": {
+            "get": {
+                "operationId": "list_project_activity",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "required": false,
+                        "in": "query",
+                        "description": "Um número de página dentro do conjunto de resultados paginado.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "project_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "projects"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PaginatedProjectActivityOutputList"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/projects/{project_id}/block": {
+            "post": {
+                "operationId": "block_project",
+                "description": "Toda alteração devolve o projeto completo, com as ações que passaram a valer.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "project_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "projects"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ReasonInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProjectOutput"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/projects/{project_id}/cancel": {
+            "post": {
+                "operationId": "cancel_project",
+                "description": "Toda alteração devolve o projeto completo, com as ações que passaram a valer.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "project_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "projects"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ReasonInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProjectOutput"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/projects/{project_id}/complete": {
+            "post": {
+                "operationId": "complete_project",
+                "description": "Toda alteração devolve o projeto completo, com as ações que passaram a valer.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "project_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "projects"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProjectOutput"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/projects/{project_id}/hold": {
+            "post": {
+                "operationId": "hold_project",
+                "description": "Toda alteração devolve o projeto completo, com as ações que passaram a valer.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "project_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "projects"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ReasonInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProjectOutput"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/projects/{project_id}/links": {
+            "post": {
+                "operationId": "add_project_link",
+                "description": "Toda alteração devolve o projeto completo, com as ações que passaram a valer.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "project_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "projects"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ProjectLinkInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProjectOutput"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/projects/{project_id}/links/{link_id}": {
+            "delete": {
+                "operationId": "remove_project_link",
+                "description": "Toda alteração devolve o projeto completo, com as ações que passaram a valer.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "link_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "project_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "projects"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProjectOutput"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/projects/{project_id}/members": {
+            "post": {
+                "operationId": "add_project_member",
+                "description": "Toda alteração devolve o projeto completo, com as ações que passaram a valer.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "project_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "projects"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/MemberInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProjectOutput"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/projects/{project_id}/members/{user_id}": {
+            "delete": {
+                "operationId": "remove_project_member",
+                "description": "Toda alteração devolve o projeto completo, com as ações que passaram a valer.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "project_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "user_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "projects"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProjectOutput"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/projects/{project_id}/publish": {
+            "post": {
+                "operationId": "publish_project",
+                "description": "Toda alteração devolve o projeto completo, com as ações que passaram a valer.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "project_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "projects"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProjectOutput"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/projects/{project_id}/reactivate": {
+            "post": {
+                "operationId": "reactivate_project",
+                "description": "Toda alteração devolve o projeto completo, com as ações que passaram a valer.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "project_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "projects"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ReasonInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProjectOutput"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/projects/{project_id}/reopen": {
+            "post": {
+                "operationId": "reopen_project",
+                "description": "Toda alteração devolve o projeto completo, com as ações que passaram a valer.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "project_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "projects"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ReopenInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProjectOutput"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/projects/{project_id}/resume": {
+            "post": {
+                "operationId": "resume_project",
+                "description": "Toda alteração devolve o projeto completo, com as ações que passaram a valer.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "project_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "projects"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProjectOutput"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/projects/{project_id}/start": {
+            "post": {
+                "operationId": "start_project",
+                "description": "Toda alteração devolve o projeto completo, com as ações que passaram a valer.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "project_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "projects"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/LeaderInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProjectOutput"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/projects/{project_id}/withdraw": {
+            "post": {
+                "operationId": "withdraw_project",
+                "description": "Toda alteração devolve o projeto completo, com as ações que passaram a valer.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "project_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "projects"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProjectOutput"
                                 }
                             }
                         },
@@ -435,16 +1466,90 @@
                     "path"
                 ]
             },
-            "AllowedActionsEnum": {
+            "ActivityAction": {
                 "enum": [
-                    "edit",
-                    "change_role",
-                    "create_link",
-                    "deactivate",
-                    "reactivate"
+                    "user.invited",
+                    "user.link_created",
+                    "user.password_set",
+                    "user.password_changed",
+                    "user.updated",
+                    "user.role_changed",
+                    "user.deactivated",
+                    "user.reactivated",
+                    "project.created",
+                    "project.updated",
+                    "project.published",
+                    "project.withdrawn",
+                    "project.started",
+                    "project.held",
+                    "project.blocked",
+                    "project.resumed",
+                    "project.completed",
+                    "project.reopened",
+                    "project.cancelled",
+                    "project.reactivated",
+                    "project.deleted",
+                    "project.member_added",
+                    "project.member_removed",
+                    "project.link_added",
+                    "project.link_removed",
+                    "category.created",
+                    "category.updated"
                 ],
                 "type": "string",
-                "description": "* `edit` - Editar nome e e-mail\n* `change_role` - Alterar perfil de acesso\n* `create_link` - Gerar link de acesso\n* `deactivate` - Desativar\n* `reactivate` - Reativar"
+                "description": "* `user.invited` - Pessoa convidada\n* `user.link_created` - Link de acesso gerado\n* `user.password_set` - Senha definida por link\n* `user.password_changed` - Senha alterada\n* `user.updated` - Dados da conta alterados\n* `user.role_changed` - Perfil de acesso alterado\n* `user.deactivated` - Conta desativada\n* `user.reactivated` - Conta reativada\n* `project.created` - Projeto criado\n* `project.updated` - Projeto editado\n* `project.published` - Projeto publicado\n* `project.withdrawn` - Projeto recolhido para planejamento\n* `project.started` - Projeto iniciado\n* `project.held` - Projeto em espera\n* `project.blocked` - Projeto bloqueado\n* `project.resumed` - Projeto retomado\n* `project.completed` - Projeto concluído\n* `project.reopened` - Projeto reaberto\n* `project.cancelled` - Projeto cancelado\n* `project.reactivated` - Projeto reativado\n* `project.deleted` - Projeto excluído\n* `project.member_added` - Colaborador adicionado\n* `project.member_removed` - Colaborador removido\n* `project.link_added` - Link adicionado\n* `project.link_removed` - Link removido\n* `category.created` - Categoria criada\n* `category.updated` - Categoria alterada"
+            },
+            "CategoryInput": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "maxLength": 60
+                    }
+                },
+                "required": [
+                    "name"
+                ]
+            },
+            "CategoryOutput": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "name": {
+                        "type": "string",
+                        "readOnly": true,
+                        "title": "Nome"
+                    },
+                    "is_active": {
+                        "type": "boolean",
+                        "readOnly": true,
+                        "title": "Ativa"
+                    }
+                },
+                "required": [
+                    "id",
+                    "is_active",
+                    "name"
+                ]
+            },
+            "CategoryUpdateInput": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "maxLength": 60
+                    },
+                    "is_active": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "is_active",
+                    "name"
+                ]
             },
             "ChangePasswordInput": {
                 "type": "object",
@@ -495,6 +1600,17 @@
                 "required": [
                     "link",
                     "user"
+                ]
+            },
+            "LeaderInput": {
+                "type": "object",
+                "properties": {
+                    "leader_id": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "leader_id"
                 ]
             },
             "LinkInput": {
@@ -576,7 +1692,7 @@
                     "permissions": {
                         "type": "array",
                         "items": {
-                            "$ref": "#/components/schemas/PermissionsEnum"
+                            "$ref": "#/components/schemas/Permission"
                         },
                         "readOnly": true
                     }
@@ -589,13 +1705,610 @@
                     "role"
                 ]
             },
-            "PermissionsEnum": {
+            "MemberInput": {
+                "type": "object",
+                "properties": {
+                    "user_id": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "user_id"
+                ]
+            },
+            "PaginatedProjectActivityOutputList": {
+                "type": "object",
+                "required": [
+                    "count",
+                    "results"
+                ],
+                "properties": {
+                    "count": {
+                        "type": "integer",
+                        "example": 123
+                    },
+                    "next": {
+                        "type": "string",
+                        "nullable": true,
+                        "format": "uri",
+                        "example": "http://api.example.org/accounts/?page=4"
+                    },
+                    "previous": {
+                        "type": "string",
+                        "nullable": true,
+                        "format": "uri",
+                        "example": "http://api.example.org/accounts/?page=2"
+                    },
+                    "results": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ProjectActivityOutput"
+                        }
+                    }
+                }
+            },
+            "PaginatedProjectSummaryOutputList": {
+                "type": "object",
+                "required": [
+                    "count",
+                    "results"
+                ],
+                "properties": {
+                    "count": {
+                        "type": "integer",
+                        "example": 123
+                    },
+                    "next": {
+                        "type": "string",
+                        "nullable": true,
+                        "format": "uri",
+                        "example": "http://api.example.org/accounts/?page=4"
+                    },
+                    "previous": {
+                        "type": "string",
+                        "nullable": true,
+                        "format": "uri",
+                        "example": "http://api.example.org/accounts/?page=2"
+                    },
+                    "results": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ProjectSummaryOutput"
+                        }
+                    }
+                }
+            },
+            "Permission": {
                 "enum": [
                     "team.view",
-                    "users.manage"
+                    "users.manage",
+                    "projects.create",
+                    "categories.manage"
                 ],
                 "type": "string",
-                "description": "* `team.view` - Ver a equipe\n* `users.manage` - Gerenciar contas"
+                "description": "* `team.view` - Ver a equipe\n* `users.manage` - Gerenciar contas\n* `projects.create` - Criar projetos\n* `categories.manage` - Gerenciar categorias"
+            },
+            "PersonOutput": {
+                "type": "object",
+                "description": "O mínimo para identificar alguém em um projeto.",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "full_name": {
+                        "type": "string",
+                        "readOnly": true,
+                        "title": "Nome completo"
+                    }
+                },
+                "required": [
+                    "full_name",
+                    "id"
+                ]
+            },
+            "Priority": {
+                "enum": [
+                    "low",
+                    "medium",
+                    "high",
+                    "critical"
+                ],
+                "type": "string",
+                "description": "* `low` - Baixa\n* `medium` - Média\n* `high` - Alta\n* `critical` - Crítica"
+            },
+            "ProjectAction": {
+                "enum": [
+                    "edit",
+                    "manage_members",
+                    "publish",
+                    "withdraw",
+                    "start",
+                    "hold",
+                    "block",
+                    "resume",
+                    "complete",
+                    "reopen",
+                    "cancel",
+                    "reactivate",
+                    "delete"
+                ],
+                "type": "string",
+                "description": "* `edit` - Editar dados, prazos e links\n* `manage_members` - Gerenciar colaboradores\n* `publish` - Publicar\n* `withdraw` - Voltar para planejamento\n* `start` - Iniciar com líder\n* `hold` - Colocar em espera\n* `block` - Marcar como bloqueado\n* `resume` - Retomar\n* `complete` - Concluir\n* `reopen` - Reabrir\n* `cancel` - Cancelar\n* `reactivate` - Reativar\n* `delete` - Excluir"
+            },
+            "ProjectActivityOutput": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "action": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ActivityAction"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "actor": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/PersonOutput"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "target_user": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/PersonOutput"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "changes": {
+                        "type": "object",
+                        "additionalProperties": {},
+                        "description": "Campo → [valor anterior, valor novo]."
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "action",
+                    "actor",
+                    "changes",
+                    "created_at",
+                    "id",
+                    "target_user"
+                ]
+            },
+            "ProjectInput": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "maxLength": 150
+                    },
+                    "objective": {
+                        "type": "string",
+                        "maxLength": 2000
+                    },
+                    "problem": {
+                        "type": "string",
+                        "maxLength": 2000
+                    },
+                    "description": {
+                        "type": "string",
+                        "maxLength": 5000
+                    },
+                    "notes": {
+                        "type": "string",
+                        "maxLength": 5000
+                    },
+                    "category": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "priority": {
+                        "$ref": "#/components/schemas/Priority"
+                    },
+                    "planned_start": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "planned_end": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "category",
+                    "description",
+                    "name",
+                    "notes",
+                    "objective",
+                    "planned_end",
+                    "planned_start",
+                    "priority",
+                    "problem"
+                ]
+            },
+            "ProjectLinkInput": {
+                "type": "object",
+                "properties": {
+                    "title": {
+                        "type": "string",
+                        "maxLength": 120
+                    },
+                    "url": {
+                        "type": "string",
+                        "maxLength": 2000
+                    }
+                },
+                "required": [
+                    "title",
+                    "url"
+                ]
+            },
+            "ProjectLinkOutput": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "title": {
+                        "type": "string",
+                        "readOnly": true,
+                        "title": "Título"
+                    },
+                    "url": {
+                        "type": "string",
+                        "format": "uri",
+                        "readOnly": true,
+                        "title": "Endereço"
+                    }
+                },
+                "required": [
+                    "id",
+                    "title",
+                    "url"
+                ]
+            },
+            "ProjectOutput": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "name": {
+                        "type": "string",
+                        "readOnly": true,
+                        "title": "Nome"
+                    },
+                    "status": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ProjectStatus"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "priority": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/Priority"
+                            }
+                        ],
+                        "readOnly": true,
+                        "title": "Prioridade"
+                    },
+                    "category": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/CategoryOutput"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "leader": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/PersonOutput"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "planned_end": {
+                        "type": "string",
+                        "format": "date",
+                        "readOnly": true,
+                        "nullable": true,
+                        "title": "Prazo"
+                    },
+                    "days_late": {
+                        "type": "integer"
+                    },
+                    "objective": {
+                        "type": "string",
+                        "readOnly": true,
+                        "title": "Objetivo"
+                    },
+                    "problem": {
+                        "type": "string",
+                        "readOnly": true,
+                        "title": "Problema"
+                    },
+                    "description": {
+                        "type": "string",
+                        "readOnly": true,
+                        "title": "Descrição"
+                    },
+                    "notes": {
+                        "type": "string",
+                        "readOnly": true,
+                        "title": "Observações"
+                    },
+                    "status_reason": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "status_changed_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    },
+                    "planned_start": {
+                        "type": "string",
+                        "format": "date",
+                        "readOnly": true,
+                        "nullable": true,
+                        "title": "Início previsto"
+                    },
+                    "baseline_end": {
+                        "type": "string",
+                        "format": "date",
+                        "readOnly": true,
+                        "nullable": true,
+                        "title": "Prazo original"
+                    },
+                    "actual_start": {
+                        "type": "string",
+                        "format": "date",
+                        "readOnly": true,
+                        "nullable": true,
+                        "title": "Início"
+                    },
+                    "actual_end": {
+                        "type": "string",
+                        "format": "date",
+                        "readOnly": true,
+                        "nullable": true,
+                        "title": "Conclusão"
+                    },
+                    "members": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PersonOutput"
+                        },
+                        "readOnly": true
+                    },
+                    "links": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ProjectLinkOutput"
+                        }
+                    },
+                    "version": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "allowed_actions": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ProjectAction"
+                        },
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "actual_end",
+                    "actual_start",
+                    "allowed_actions",
+                    "baseline_end",
+                    "category",
+                    "days_late",
+                    "description",
+                    "id",
+                    "leader",
+                    "links",
+                    "members",
+                    "name",
+                    "notes",
+                    "objective",
+                    "planned_end",
+                    "planned_start",
+                    "priority",
+                    "problem",
+                    "status",
+                    "status_changed_at",
+                    "status_reason",
+                    "version"
+                ]
+            },
+            "ProjectStatus": {
+                "enum": [
+                    "planning",
+                    "available",
+                    "in_progress",
+                    "on_hold",
+                    "blocked",
+                    "completed",
+                    "cancelled"
+                ],
+                "type": "string",
+                "description": "* `planning` - Em planejamento\n* `available` - Disponível\n* `in_progress` - Em andamento\n* `on_hold` - Em espera\n* `blocked` - Bloqueado\n* `completed` - Concluído\n* `cancelled` - Cancelado"
+            },
+            "ProjectSummaryOutput": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "name": {
+                        "type": "string",
+                        "readOnly": true,
+                        "title": "Nome"
+                    },
+                    "status": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ProjectStatus"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "priority": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/Priority"
+                            }
+                        ],
+                        "readOnly": true,
+                        "title": "Prioridade"
+                    },
+                    "category": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/CategoryOutput"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "leader": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/PersonOutput"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "planned_end": {
+                        "type": "string",
+                        "format": "date",
+                        "readOnly": true,
+                        "nullable": true,
+                        "title": "Prazo"
+                    },
+                    "days_late": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "category",
+                    "days_late",
+                    "id",
+                    "leader",
+                    "name",
+                    "planned_end",
+                    "priority",
+                    "status"
+                ]
+            },
+            "ProjectUpdateInput": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "maxLength": 150
+                    },
+                    "objective": {
+                        "type": "string",
+                        "maxLength": 2000
+                    },
+                    "problem": {
+                        "type": "string",
+                        "maxLength": 2000
+                    },
+                    "description": {
+                        "type": "string",
+                        "maxLength": 5000
+                    },
+                    "notes": {
+                        "type": "string",
+                        "maxLength": 5000
+                    },
+                    "category": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "priority": {
+                        "$ref": "#/components/schemas/Priority"
+                    },
+                    "planned_start": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "planned_end": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "version": {
+                        "type": "integer",
+                        "description": "A versão lida antes de editar."
+                    }
+                },
+                "required": [
+                    "category",
+                    "description",
+                    "name",
+                    "notes",
+                    "objective",
+                    "planned_end",
+                    "planned_start",
+                    "priority",
+                    "problem",
+                    "version"
+                ]
+            },
+            "ReasonInput": {
+                "type": "object",
+                "properties": {
+                    "reason": {
+                        "type": "string",
+                        "maxLength": 1000
+                    }
+                },
+                "required": [
+                    "reason"
+                ]
+            },
+            "ReopenInput": {
+                "type": "object",
+                "properties": {
+                    "leader_id": {
+                        "type": "integer"
+                    },
+                    "reason": {
+                        "type": "string",
+                        "maxLength": 1000
+                    }
+                },
+                "required": [
+                    "leader_id",
+                    "reason"
+                ]
             },
             "SetPasswordInput": {
                 "type": "object",
@@ -613,6 +2326,17 @@
                     "key",
                     "password"
                 ]
+            },
+            "UserAction": {
+                "enum": [
+                    "edit",
+                    "change_role",
+                    "create_link",
+                    "deactivate",
+                    "reactivate"
+                ],
+                "type": "string",
+                "description": "* `edit` - Editar nome e e-mail\n* `change_role` - Alterar perfil de acesso\n* `create_link` - Gerar link de acesso\n* `deactivate` - Desativar\n* `reactivate` - Reativar"
             },
             "UserInput": {
                 "type": "object",
@@ -681,7 +2405,7 @@
                     "allowed_actions": {
                         "type": "array",
                         "items": {
-                            "$ref": "#/components/schemas/AllowedActionsEnum"
+                            "$ref": "#/components/schemas/UserAction"
                         },
                         "readOnly": true
                     }

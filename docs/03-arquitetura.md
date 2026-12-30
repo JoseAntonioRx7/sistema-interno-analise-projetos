@@ -111,15 +111,16 @@ A simulação usou SQL direto. O mesmo cenário vira teste automatizado do servi
 
 ## 4. API
 
-REST em `/api/v1/`, JSON, paginada (exceto `/users`, que cabe em uma página). Ações de negócio têm rota própria em vez de um `PATCH` no status, o que mantém permissão, validação e histórico de cada ação separados.
+REST em `/api/v1/`, JSON, paginada (exceto `/users`, `/people` e `/categories`, que cabem em uma página). Ações de negócio têm rota própria em vez de um `PATCH` no status, o que mantém permissão, validação e histórico de cada ação separados.
 
 | Recurso | Rotas principais |
 |---|---|
 | Sessão | `POST /auth/login`, `/auth/logout`, `/auth/check-link`, `/auth/set-password`, `/auth/change-password`; `GET /auth/me` |
 | Usuários | `GET, POST /users`, `PUT /users/{id}`, `POST /users/{id}/access-link`, `/deactivate`, `/reactivate` |
-| Projetos | `GET, POST /projects`, `GET, PATCH, DELETE /projects/{id}` |
+| Projetos | `GET, POST /projects`, `GET, PUT, DELETE /projects/{id}` |
 | Ações do projeto | `POST /projects/{id}/` + `publish`, `withdraw`, `start`, `claim`, `assign-leader`, `release`, `hold`, `block`, `resume`, `complete`, `reopen`, `cancel`, `reactivate` |
 | Partes do projeto | `/projects/{id}/members`, `/links`, `/tasks`, `/activity` |
+| Pessoas | `GET /people`: só nome de quem pode liderar ou colaborar, aberta a todos os perfis |
 | Tarefas | `GET /tasks` (minhas atividades), `GET, PATCH, DELETE /tasks/{id}`, `POST /tasks/{id}/move`, `/tasks/{id}/comments` |
 | Ideias | `GET, POST /ideas`, `GET, PATCH, DELETE /ideas/{id}`, `POST /ideas/{id}/` + `evaluate`, `approve`, `reject`, `convert`; `/ideas/{id}/comments` |
 | Apoio | `/categories`, `GET /dashboard`, `GET /health` |
