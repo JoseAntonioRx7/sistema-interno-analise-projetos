@@ -60,7 +60,7 @@ Next.js foi descartado: tudo fica atrás de login, não há SEO, e ele acrescent
 | Recharts | 3 | Gráficos (só na V1.1) |
 | pytest, Vitest, Playwright | — | Testes |
 
-**TypeScript fica em 5.9 de propósito.** A versão atual é a 7, mas `openapi-typescript` 7.13 exige 5.x e `typescript-eslint` 8.79 aceita só versões abaixo da 6.1. As dependências acima foram instaladas juntas sem conflito; nenhuma aplicação foi construída com elas ainda.
+**TypeScript fica em 5.9 de propósito.** A versão atual é a 7, mas `openapi-typescript` 7.13 exige 5.x e `typescript-eslint` 8.79 aceita só versões abaixo da 6.1. Cada biblioteca só entra no projeto na etapa que a usa. Radix UI, dnd-kit, React Hook Form, Recharts, Playwright e django-axes, por exemplo, ainda não estão instalados.
 
 Não haverá Redux: quase todo o estado vem do servidor, e o TanStack Query já cuida disso.
 
@@ -179,6 +179,8 @@ O MVP não usa WebSocket. O quadro recarrega ao voltar o foco para a janela e em
 
 ## 7. Estrutura de diretórios
 
+Esta é a estrutura de destino. As pastas são criadas quando passam a ter conteúdo.
+
 ```text
 sistema-interno-analise-projetos/
 ├── backend/
@@ -198,6 +200,7 @@ sistema-interno-analise-projetos/
 │   │   ├── notifications/     # V1.1
 │   │   └── reports/           # V1.1
 │   ├── tests/                 # testes que cruzam módulos: permissões, concorrência
+│   ├── openapi.json           # contrato gerado, base dos tipos do frontend
 │   ├── manage.py
 │   └── pyproject.toml
 ├── frontend/

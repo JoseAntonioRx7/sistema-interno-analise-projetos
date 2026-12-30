@@ -1,15 +1,15 @@
 # 06 · Decisões
 
-## 1. Precisam de resposta
+## 1. Decisões aprovadas
 
-Cada item tem uma recomendação. Para aceitar todas, basta responder "aprovo as recomendações".
+Todas as recomendações foram aprovadas em 30/12/2026. Vale sempre a opção marcada como recomendada; as alternativas ficam registradas para o caso de revisão.
 
 ### Antes da Etapa 1
 
 **D1. O sistema atende uma única empresa, sem acesso de clientes externos?**
 - **A. Sim (recomendado).** Mais simples e coerente com "sistema interno".
 - **B. Várias empresas ou acesso de clientes.** Exige isolar dados em todas as tabelas e consultas.
-- *Esta é a decisão mais cara de reverter.* Se houver intenção de vender o sistema como produto, precisa ser dita agora.
+- *Esta é a decisão mais cara de reverter.* Se surgir a intenção de vender o sistema como produto, ela deve ser revista o quanto antes.
 
 **D2. Todos os usuários veem todos os projetos?**
 - **A. Sim (recomendado).** O briefing diz que integrantes veem "todos os projetos cadastrados".
@@ -36,14 +36,14 @@ Cada item tem uma recomendação. Para aceitar todas, basta responder "aprovo as
 
 ### Antes do primeiro uso real
 
-**D7. Onde o sistema será hospedado?**
+**D7. Onde o sistema será hospedado?** *(em aberto: a recomendação depende de haver alguém para cuidar do servidor)*
 - **A. Um servidor virtual com Docker Compose (recomendado se alguém puder cuidar dele).** Custo previsível, com atualizações e backup sob responsabilidade da equipe.
 - **B. Plataforma gerenciada com PostgreSQL gerenciado (recomendado se ninguém puder).** Menos operação, custo mensal normalmente maior.
 - A arquitetura funciona nos dois casos.
 
 ## 2. Ajustes em relação ao briefing
 
-Estes pontos mudam ou completam o texto original e valem como parte da aprovação.
+Estes pontos mudam ou completam o texto original e fazem parte da aprovação.
 
 | Briefing | Proposta | Motivo |
 |---|---|---|

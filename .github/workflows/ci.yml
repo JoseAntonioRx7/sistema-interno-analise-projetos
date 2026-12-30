@@ -1,0 +1,87 @@
+name: Integração contínua
+
+on: push
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      DJANGO_SETTINGS_MODULE: config.settings.test
+      POSTGRES_DB: ci
+      POSTGRES_USER: ci
+      POSTGRES_PASSWORD: ci # banco descartável, existe só durante esta execução
+      POSTGRES_HOST: 127.0.0.1
+    services:
+      db:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: ci
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U ci" --health-interval 2s
+          --health-timeout 3s --health-retries 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv sync --locked
+      - name: Lint e formatação
+        run: uv run ruff check . && uv run ruff format --check .
+      - name: Migração pendente
+        run: uv run manage.py makemigrations --check --dry-run
+      - name: Testes
+        run: uv run pytest
+      - name: Contrato da API atualizado
+        run: |
+          uv run manage.py spectacular --file openapi.json --format openapi-json --validate --fail-on-warn
+          git diff --exit-code openapi.json
+      - name: Configuração de produção
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.prod
+          DJANGO_ALLOWED_HOSTS: ci.local
+        run: |
+          DJANGO_SECRET_KEY="$(openssl rand -base64 60 | tr -d '\n')" \
+            uv run manage.py check --deploy --fail-level WARNING
+      - name: Vulnerabilidades nas dependências
+        run: |
+          uv export --locked --no-dev --quiet --output-file "$RUNNER_TEMP/requirements.txt"
+          uv run pip-audit --disable-pip --require-hashes -r "$RUNNER_TEMP/requirements.txt"
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: Lint e formatação
+        run: npm run lint && npm run format:check
+      - name: Tipos da API atualizados
+        run: |
+          npm run api:types
+          git diff --exit-code src/lib/api/schema.d.ts
+      - name: Testes
+        run: npm test
+      - name: Tipos e build
+        run: npm run build
+      - name: Vulnerabilidades nas dependências
+        run: npm audit --omit=dev --audit-level=high

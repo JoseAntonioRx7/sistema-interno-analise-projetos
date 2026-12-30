@@ -1,0 +1,53 @@
+/*
+ * Tokens visuais. Componentes usam estes nomes, nunca um valor de cor direto.
+ * O contraste de cada par texto/fundo é verificado em tokens.test.ts.
+ */
+@theme {
+  /* Remove a paleta padrão do Tailwind, para que só exista a do sistema. */
+  --color-*: initial;
+
+  --color-canvas: #f5f7f8;
+  --color-surface: #ffffff;
+  --color-line: #d9e0e3;
+  --color-control: #74848b; /* borda de campos e botões: 3:1 com o fundo */
+
+  --color-ink: #14252c;
+  --color-ink-muted: #51636b;
+
+  --color-accent: #0f5063;
+  --color-accent-strong: #0a3b49;
+  --color-accent-soft: #e0eef2;
+  --color-on-accent: #ffffff;
+
+  /* Situações: sempre acompanhadas de texto, nunca só a cor. */
+  --color-success: #1b6e45;
+  --color-success-soft: #e1f2e8;
+  --color-warning: #8a4f00;
+  --color-warning-soft: #fcefd9;
+  --color-danger: #a92a21;
+  --color-danger-soft: #fbe7e5;
+  --color-info: #2a56a0;
+  --color-info-soft: #e5edfa;
+
+  --font-sans: 'Instrument Sans Variable', system-ui, sans-serif;
+
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.125rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.1875rem;
+  --text-lg--line-height: 1.625rem;
+  --text-xl: 1.5rem;
+  --text-xl--line-height: 1.875rem;
+  --text-2xl: 2rem;
+  --text-2xl--line-height: 2.375rem;
+
+  /* Raio cresce com o tamanho do elemento. */
+  --radius-sm: 4px;
+  --radius-md: 7px;
+  --radius-lg: 12px;
+
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+}

@@ -1,0 +1,45 @@
+[project]
+name = "gestao-projetos-backend"
+version = "0.1.0"
+description = "API do sistema interno de gestão e análise de projetos"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "argon2-cffi>=25.1,<26",
+    "django>=5.2.20,<5.3",
+    "django-environ>=0.14,<0.15",
+    "djangorestframework>=3.18.3,<3.19",
+    "drf-spectacular>=0.30,<0.31",
+    "gunicorn>=27.0,<28",
+    "psycopg[binary]>=3.3.11,<3.4",
+]
+
+[dependency-groups]
+dev = [
+    "pip-audit>=2.10,<3",
+    "pytest>=9.2,<10",
+    "pytest-django>=4.14,<5",
+    "ruff>=0.17,<0.18",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+testpaths = ["apps", "tests"]
+addopts = "--strict-markers"
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "DJ", "S", "SIM", "RUF"]
+# RUF001-003 confundem acentos e pontuação do português com erros de digitação.
+ignore = ["RUF001", "RUF002", "RUF003", "RUF012"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101", "S105", "S106"]
+"config/settings/test.py" = ["S105"]
+"config/settings/*.py" = ["F403", "F405"]
+"**/migrations/*.py" = ["E501"]

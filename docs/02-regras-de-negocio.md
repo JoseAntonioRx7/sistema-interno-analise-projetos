@@ -1,6 +1,6 @@
 # 02 · Regras de negócio
 
-As regras marcadas com ◆ dependem de resposta em [Decisões](06-decisoes.md). O texto abaixo descreve a opção recomendada.
+As regras marcadas com ◆ vêm de uma escolha registrada em [Decisões](06-decisoes.md).
 
 ## 1. Projetos
 

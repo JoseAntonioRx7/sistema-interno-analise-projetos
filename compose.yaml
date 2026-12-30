@@ -1,0 +1,23 @@
+# Banco de dados para desenvolvimento. Backend e frontend rodam direto na máquina.
+name: gestao-projetos
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?crie o arquivo .env a partir de .env.example}
+      POSTGRES_USER: ${POSTGRES_USER:?crie o arquivo .env a partir de .env.example}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?crie o arquivo .env a partir de .env.example}
+    ports:
+      # Só a própria máquina acessa o banco.
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  db-data:

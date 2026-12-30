@@ -23,7 +23,7 @@ flowchart LR
 
 | Etapa | Entrega | Pronta quando |
 |---|---|---|
-| **0. Fundação** | Estrutura, PostgreSQL local, configurações, modelo de usuário próprio, integração contínua, tokens visuais | Um clone novo sobe com os comandos do README; a integração contínua passa |
+| **0. Fundação** ✅ | Estrutura, PostgreSQL local, configurações, modelo de usuário próprio, integração contínua, tokens visuais | Um clone novo sobe com os comandos do README; a integração contínua passa |
 | **1. Acesso** | Login, convite, redefinição, perfis, desativação, tela Equipe | Não há cadastro público; usuário desativado perde o acesso na requisição seguinte; login bloqueia após tentativas repetidas |
 | **UX** | Wireframes e protótipo de dashboard, lista e página de projeto, Kanban e ideias, em desktop e celular | Telas aprovadas antes da Etapa 2 |
 | **2. Projetos** | Cadastro, página, transições, colaboradores, links, categorias, filtros, histórico | Toda transição válida e inválida testada; cada alteração aparece no histórico com autor |
@@ -66,7 +66,7 @@ Dados de demonstração virão de um comando próprio, com nomes prefixados por 
 | Escopo cresce antes do primeiro uso | Alta | Alto | MVP fechado neste documento; pedidos novos vão para a V1.1 |
 | Falha de permissão expõe ou altera dados | Média | Alto | Regra em um só lugar e teste da matriz inteira |
 | Perda de dados em servidor próprio | Média | Alto | Backup externo e restauração testada antes do uso real |
-| Requisito de várias empresas aparece tarde | Média | Alto | Decidir D1 agora |
+| Requisito de várias empresas aparece tarde | Baixa | Alto | Decisão D1: uma única empresa; rever cedo se mudar |
 | Progresso engana por tarefas de tamanhos diferentes | Média | Médio | Exibir a contagem; avaliar pesos só se o problema aparecer |
 | Dependência de uma só pessoa na manutenção | Média | Médio | Poucas tecnologias, documentação e testes |
 | API e interface divergem | Média | Médio | Tipos gerados do contrato e verificados na integração contínua |
@@ -77,4 +77,4 @@ O maior risco não é técnico. O sistema só será útil se atualizar uma taref
 
 ## 4. Próximo passo
 
-Com D1, D2 e D3 respondidas, a Etapa 0 pode começar. As demais decisões não impedem o início.
+A Etapa 1 (Acesso) pode começar. O protótipo de UX também, e precisa ser aprovado antes da Etapa 2. A única decisão em aberto é a hospedagem (D7), necessária na Etapa 6.

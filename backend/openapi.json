@@ -1,0 +1,64 @@
+{
+    "openapi": "3.0.3",
+    "info": {
+        "title": "Gestão de Projetos",
+        "version": "1.0.0",
+        "description": "API interna. As regras de negócio estão em docs/02-regras-de-negocio.md."
+    },
+    "paths": {
+        "/api/v1/health": {
+            "get": {
+                "operationId": "health",
+                "description": "Diz se a API responde e alcança o banco. Pública, usada pelo monitoramento.",
+                "tags": [
+                    "api"
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Health"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "503": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Health"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "DatabaseEnum": {
+                "enum": [
+                    "ok",
+                    "unavailable"
+                ],
+                "type": "string",
+                "description": "* `ok` - ok\n* `unavailable` - unavailable"
+            },
+            "Health": {
+                "type": "object",
+                "properties": {
+                    "database": {
+                        "$ref": "#/components/schemas/DatabaseEnum"
+                    }
+                },
+                "required": [
+                    "database"
+                ]
+            }
+        }
+    }
+}

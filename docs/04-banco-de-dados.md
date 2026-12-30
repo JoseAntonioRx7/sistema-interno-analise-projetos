@@ -196,7 +196,7 @@ O serviço valida primeiro e devolve mensagens claras. O banco é a última barr
 
 | Regra | Restrição |
 |---|---|
-| E-mail único sem diferenciar maiúsculas | Índice único em `lower(email)` |
+| E-mail único sem diferenciar maiúsculas | `UNIQUE` em `email` e `CHECK` de que ele está em minúsculas |
 | Disponível não tem líder | `CHECK` em `PROJECT` |
 | Em execução ou concluído tem líder e início real | `CHECK` em `PROJECT` |
 | Concluído tem data real de fim, e só ele | `CHECK` em `PROJECT` |
@@ -212,7 +212,7 @@ O serviço valida primeiro e devolve mensagens claras. O banco é a última barr
 | Ideia rejeitada tem justificativa | `CHECK` em `IDEA` |
 | Pessoa não se repete no mesmo projeto | `UNIQUE (project_id, user_id)` |
 
-Para cada linha, tentei gravar um dado inválido em um PostgreSQL 16 temporário e o banco recusou. O teste usou SQL direto. As migrações do Django serão a fonte oficial do esquema, e as mesmas verificações virão como testes automatizados sobre elas.
+Na fase de modelagem, para cada linha, tentei gravar um dado inválido em um PostgreSQL 16 temporário e o banco recusou. O teste usou SQL direto. As migrações do Django são a fonte oficial do esquema, e cada etapa traz as mesmas verificações como testes automatizados. Até agora, isso vale para a tabela de usuários.
 
 Ficam só no serviço, porque envolvem mais de uma tabela: transições de status, responsável da tarefa pertencer ao projeto, líder ativo e não Visualizador, e existir ao menos um Administrador.
 
