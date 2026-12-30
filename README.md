@@ -2,7 +2,7 @@
 
 Plataforma interna para a equipe organizar ideias, assumir projetos, executar tarefas e acompanhar prazos e resultados.
 
-**Situação atual:** Etapa 1 (acesso) concluída. Já há login, convites, perfis e gestão da equipe. Projetos, tarefas e ideias ainda não existem. O próximo passo é o [protótipo de UX](docs/05-plano-e-riscos.md#1-etapas).
+**Situação atual:** Etapa 1 (acesso) concluída. Já há login, convites, perfis e gestão da equipe. Projetos, tarefas e ideias ainda não existem. O [protótipo de UX](docs/07-prototipo-ux.md) está pronto e aguarda aprovação antes da Etapa 2.
 
 ## Rodar na sua máquina
 
@@ -78,5 +78,6 @@ npm run api:types
 | [04 · Banco de dados](docs/04-banco-de-dados.md) | Diagrama entidade-relacionamento, restrições e índices |
 | [05 · Plano e riscos](docs/05-plano-e-riscos.md) | Etapas com critérios de aceite e riscos técnicos |
 | [06 · Decisões](docs/06-decisoes.md) | Decisões aprovadas e ajustes em relação ao briefing |
+| [07 · Protótipo de UX](docs/07-prototipo-ux.md) | Telas, fluxos representados e decisões de interface a aprovar |
 
 As regras têm código (`RN-07`, por exemplo). Testes e código devem citar esse código para que se saiba de onde veio cada comportamento. Se uma regra mudar, o documento muda no mesmo commit.
