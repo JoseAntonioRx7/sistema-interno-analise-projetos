@@ -1,0 +1,219 @@
+# 03 · Arquitetura
+
+## 1. Visão geral
+
+Um monólito modular: uma API Django, uma interface React e um PostgreSQL, servidos no mesmo domínio.
+
+```mermaid
+flowchart LR
+    U[Navegador] -->|HTTPS| P[Caddy]
+    P -->|arquivos estáticos| W[Interface React]
+    P -->|/api| D[Django]
+    D --> B[(PostgreSQL)]
+    C[Agendador] -->|comandos diários| D
+    B -->|cópia diária cifrada| S[(Armazenamento externo)]
+```
+
+Microsserviços, filas e cache distribuído resolveriam problemas de escala que uma ferramenta interna não tem, e cobrariam em operação e depuração. A separação em módulos permite extrair partes depois, se um dia for preciso.
+
+## 2. Tecnologias
+
+### Backend: Django, não FastAPI
+
+| Critério | Django | FastAPI |
+|---|---|---|
+| Usuários, sessão, hash de senha, CSRF | Inclusos | Montados com várias bibliotecas |
+| ORM e migrações | Inclusos | SQLAlchemy e Alembic à parte |
+| Transações e travas | `atomic()` e `select_for_update()` | Disponíveis via SQLAlchemy |
+| Alto volume assíncrono, streaming | Não é o ponto forte | Ponto forte |
+
+O sistema é composto de cadastros relacionais, permissões e transações, exatamente o que o Django já entrega pronto. A vantagem do FastAPI não seria aproveitada. Se surgir um serviço de IA no futuro, ele pode ser em FastAPI, ao lado deste.
+
+**Django 5.2 LTS, não 6.1.** Pelo calendário oficial, o 5.2 recebe correções de segurança até abril de 2028 e o 6.1 até dezembro de 2027. A próxima LTS, 6.2, está prevista para abril de 2027 e será o caminho natural de atualização.
+
+### Frontend: React
+
+A alternativa mais simples seria Django com templates e HTMX, com um projeto só. Seria a minha escolha para um sistema só de formulários. React se justifica aqui por Kanban com atualização otimista, filtros combinados, painel lateral de tarefa, calendário e gráficos. O custo é manter dois projetos e um contrato de API entre eles.
+
+Next.js foi descartado: tudo fica atrás de login, não há SEO, e ele acrescentaria um segundo servidor em produção.
+
+### Lista completa
+
+| Peça | Versão | Para quê |
+|---|---|---|
+| Python | 3.13 | Linguagem do backend |
+| Django | 5.2 LTS | Base do backend |
+| Django REST Framework | 3.18 | API e validação |
+| drf-spectacular | 0.30 | Gera o contrato OpenAPI |
+| django-axes | 9.1 | Bloqueio de tentativas de login, compartilhado entre processos |
+| argon2-cffi | 25.1 | Hash de senha |
+| django-environ | 0.14 | Configuração por variáveis de ambiente |
+| PostgreSQL | 17 | Banco de dados |
+| React e React Router | 19 e 8 | Interface e rotas |
+| TypeScript | **5.9** | Tipagem |
+| Vite | 8 | Desenvolvimento e build |
+| TanStack Query | 5 | Dados do servidor: cache, recarga e atualização otimista |
+| React Hook Form | 7 | Formulários |
+| Tailwind CSS e Radix UI | 4 e 1 | Tokens visuais e componentes acessíveis sem estilo pronto |
+| dnd-kit (`@dnd-kit/core`) | 6 | Arrastar no Kanban |
+| openapi-typescript e openapi-fetch | 7 e 0.17 | Tipos do frontend gerados a partir da API |
+| Recharts | 3 | Gráficos (só na V1.1) |
+| pytest, Vitest, Playwright | — | Testes |
+
+**TypeScript fica em 5.9 de propósito.** A versão atual é a 7, mas `openapi-typescript` 7.13 exige 5.x e `typescript-eslint` 8.79 aceita só versões abaixo da 6.1. As dependências acima foram instaladas juntas sem conflito; nenhuma aplicação foi construída com elas ainda.
+
+Não haverá Redux: quase todo o estado vem do servidor, e o TanStack Query já cuida disso.
+
+## 3. Organização do backend
+
+```mermaid
+flowchart TD
+    V[api: recebe, valida e responde] --> P[policies: pode fazer?]
+    V --> S[services: altera dados]
+    V --> Q[selectors: consulta dados]
+    S --> P
+    S --> M[(models)]
+    Q --> M
+    S --> L[activity: histórico]
+```
+
+- **services** concentram toda escrita: abrem a transação, conferem a permissão e a regra, gravam e registram o histórico. É a única porta de alteração, seja pela API, por comando ou por teste.
+- **selectors** concentram consultas, cálculo de progresso e atraso.
+- **policies** respondem "esta pessoa pode fazer isto neste objeto?".
+- Histórico por chamada explícita, não por *signals*: signals escondem o fluxo e não sabem quem fez a ação nem o motivo.
+- Sem camada de repositórios: o ORM do Django já cumpre esse papel.
+
+O painel `/admin` do Django não será exposto em produção, porque gravaria direto no banco sem passar pelas regras.
+
+### Assumir um projeto sem conflito
+
+```python
+@transaction.atomic
+def claim_project(*, project_id: int, actor: User) -> Project:
+    project = Project.objects.select_for_update().get(pk=project_id)
+    policies.ensure_can_claim(actor)
+    if project.status != Project.Status.AVAILABLE:
+        raise ProjectAlreadyClaimed(project)  # vira 409 na API
+    ...
+```
+
+A trava faz os pedidos simultâneos entrarem em fila. O segundo só lê o registro depois que o primeiro gravou e então encontra o projeto ocupado.
+
+Esse comportamento foi simulado em PostgreSQL 16, com 50 conexões disputando o mesmo projeto em 40 rodadas:
+
+| Abordagem | Pessoas que "conseguiram" assumir por rodada |
+|---|---|
+| Com `SELECT ... FOR UPDATE` | Sempre 1 |
+| Ler o status e depois gravar, sem trava | De 10 a 50 |
+
+A simulação usou SQL direto. O mesmo cenário vira teste automatizado do serviço na Etapa 3.
+
+## 4. API
+
+REST em `/api/v1/`, JSON, paginada. Ações de negócio têm rota própria em vez de um `PATCH` no status, o que mantém permissão, validação e histórico de cada ação separados.
+
+| Recurso | Rotas principais |
+|---|---|
+| Sessão | `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`, `POST /auth/set-password` |
+| Usuários | `GET, POST /users`, `PATCH /users/{id}`, `POST /users/{id}/invite-link`, `/deactivate`, `/reactivate` |
+| Projetos | `GET, POST /projects`, `GET, PATCH, DELETE /projects/{id}` |
+| Ações do projeto | `POST /projects/{id}/` + `publish`, `withdraw`, `start`, `claim`, `assign-leader`, `release`, `hold`, `block`, `resume`, `complete`, `reopen`, `cancel`, `reactivate` |
+| Partes do projeto | `/projects/{id}/members`, `/links`, `/tasks`, `/activity` |
+| Tarefas | `GET /tasks` (minhas atividades), `GET, PATCH, DELETE /tasks/{id}`, `POST /tasks/{id}/move`, `/tasks/{id}/comments` |
+| Ideias | `GET, POST /ideas`, `GET, PATCH, DELETE /ideas/{id}`, `POST /ideas/{id}/` + `evaluate`, `approve`, `reject`, `convert`; `/ideas/{id}/comments` |
+| Apoio | `/categories`, `GET /dashboard`, `GET /health` |
+| V1.1 | `/notifications`, `/calendar`, `/reports/*`, `/projects/{id}/milestones` |
+
+Formato único de erro:
+
+```json
+{
+  "code": "project_already_claimed",
+  "message": "Este projeto acabou de ser assumido por outra pessoa.",
+  "fields": {}
+}
+```
+
+| Código | Uso |
+|---|---|
+| 400 | Dados inválidos, com detalhe por campo |
+| 401 / 403 | Não autenticado / sem permissão |
+| 404 | Não existe |
+| 409 | Conflito: já assumido, transição inválida ou versão desatualizada |
+| 429 | Tentativas demais |
+
+Edições de projeto e tarefa enviam a `version` lida. Se outra pessoa salvou antes, a resposta é 409 em vez de sobrescrever.
+
+O MVP não usa WebSocket. O quadro recarrega ao voltar o foco para a janela e em intervalo regular, o que basta para uma equipe interna.
+
+## 5. Segurança
+
+| Tema | Medida |
+|---|---|
+| Sessão | Cookie `HttpOnly`, `Secure`, `SameSite=Lax`, com proteção CSRF. Sem token em `localStorage`, onde um script malicioso poderia lê-lo |
+| Revogação | Perfil e situação do usuário são lidos do banco a cada requisição; desativar tem efeito imediato |
+| Senhas | Argon2, mínimo de 12 caracteres, recusa de senhas comuns |
+| Convite e redefinição | Link assinado, de uso único e com validade |
+| Força bruta | Bloqueio temporário por conta e origem; mesma mensagem para usuário inexistente e senha errada |
+| Autorização | Verificada no serviço; um teste percorre a matriz de permissões inteira |
+| Injeção e XSS | ORM parametrizado, texto puro em comentários e descrições, links só `http` e `https`, política CSP |
+| Segredos | Apenas em variáveis de ambiente. O repositório tem só `.env.example`, e a aplicação não inicia em produção se faltar algum |
+| Dependências | Versões travadas e verificação de vulnerabilidades na integração contínua |
+| Logs | Estruturados, com identificador da requisição, sem senha, token ou conteúdo de comentários |
+
+### LGPD
+
+- **Dados pessoais coletados:** nome, e-mail corporativo, perfil e registros de atividade. Sem CPF, telefone ou endereço.
+- **Transparência:** a equipe deve saber que suas ações ficam registradas e para que isso serve.
+- **Saída da empresa:** a conta é desativada e, quando cabível, nome e e-mail são anonimizados, preservando o histórico.
+- **Pendência da empresa:** definir o prazo de retenção e quem responde pelos dados. É uma decisão jurídica, não técnica.
+
+## 6. Infraestrutura
+
+- **Desenvolvimento:** Docker Compose só para o PostgreSQL; backend e frontend rodam direto na máquina, com recarga rápida.
+- **Produção:** Compose com Caddy (HTTPS automático), Django com Gunicorn e PostgreSQL sem porta pública. A hospedagem depende da decisão D7.
+- **Configuração:** `settings/base.py`, `dev.py`, `test.py` e `prod.py`.
+- **Rotinas:** comandos do Django disparados por agendador. Celery e Redis só entram se houver trabalho demorado iniciado pelo usuário.
+- **Integração contínua:** lint, tipos, testes, migração pendente e contrato da API desatualizado barram a entrega.
+- **Backup:** `pg_dump` diário, cifrado, em provedor diferente do servidor. Proposta de retenção: 7 diários, 4 semanais e 6 mensais, com **teste de restauração mensal**.
+
+## 7. Estrutura de diretórios
+
+```text
+sistema-interno-analise-projetos/
+├── backend/
+│   ├── config/
+│   │   ├── settings/          # base, dev, test, prod
+│   │   ├── urls.py
+│   │   └── wsgi.py
+│   ├── apps/
+│   │   ├── core/              # erros, paginação, base dos modelos
+│   │   ├── accounts/          # usuários, convite, sessão
+│   │   ├── projects/          # projetos, membros, links, categorias
+│   │   ├── tasks/
+│   │   ├── ideas/
+│   │   ├── comments/
+│   │   ├── activity/          # histórico
+│   │   ├── dashboard/         # somente leitura
+│   │   ├── notifications/     # V1.1
+│   │   └── reports/           # V1.1
+│   ├── tests/                 # testes que cruzam módulos: permissões, concorrência
+│   ├── manage.py
+│   └── pyproject.toml
+├── frontend/
+│   ├── src/
+│   │   ├── app/               # rotas, provedores, layout
+│   │   ├── features/          # projects, tasks, ideas, dashboard, team, auth
+│   │   ├── components/ui/     # componentes reutilizáveis
+│   │   ├── lib/api/           # cliente e tipos gerados
+│   │   └── styles/            # tokens visuais
+│   ├── e2e/
+│   └── package.json
+├── infra/                     # Dockerfiles, Compose de produção, Caddy, backup
+├── docs/
+├── .github/workflows/
+├── compose.yaml               # PostgreSQL de desenvolvimento
+└── .env.example
+```
+
+Cada módulo do backend contém, conforme a necessidade, `models.py`, `services.py`, `selectors.py`, `policies.py`, `api/` e `tests/`. As dependências entre módulos seguem um sentido: `projects` conhece `ideas`, por causa da conversão, mas `ideas` não importa `projects`.
