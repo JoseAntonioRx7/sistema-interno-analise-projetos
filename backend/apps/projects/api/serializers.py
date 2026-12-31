@@ -131,8 +131,16 @@ class ProjectSummaryOutput(serializers.ModelSerializer):
         }
 
 
+class TitledOutput(serializers.Serializer):
+    """O bastante para citar e abrir uma ideia ou uma tarefa."""
+
+    id = serializers.IntegerField()
+    title = serializers.CharField()
+
+
 class ProjectOutput(ProjectSummaryOutput):
     members = serializers.SerializerMethodField()
+    source_idea = TitledOutput(allow_null=True)
     links = ProjectLinkOutput(many=True)
 
     class Meta:
@@ -150,6 +158,7 @@ class ProjectOutput(ProjectSummaryOutput):
             "actual_end",
             "members",
             "links",
+            "source_idea",
             "version",
         ]
         read_only_fields = fields
@@ -176,16 +185,12 @@ def previous_person_id(log: ActivityLog) -> int | None:
     return (log.changes.get("leader") or log.changes.get("assignee") or [None])[0]
 
 
-class ActivityTaskOutput(serializers.Serializer):
-    id = serializers.IntegerField()
-    title = serializers.CharField()
-
-
 class ActivityOutput(serializers.ModelSerializer):
     actor = PersonOutput(allow_null=True)
     target_user = PersonOutput(allow_null=True)
     previous_person = serializers.SerializerMethodField()
-    task = ActivityTaskOutput(allow_null=True)
+    task = TitledOutput(allow_null=True)
+    idea = TitledOutput(allow_null=True)
     changes = serializers.DictField(help_text="Campo → [valor anterior, valor novo].")
 
     class Meta:
@@ -197,6 +202,7 @@ class ActivityOutput(serializers.ModelSerializer):
             "target_user",
             "previous_person",
             "task",
+            "idea",
             "changes",
             "created_at",
         ]

@@ -10,6 +10,7 @@ def record(
     target_user=None,
     project=None,
     task=None,
+    idea=None,
     changes: dict | None = None,
 ):
     """Grava no histórico, sempre na mesma transação da alteração (RN-37)."""
@@ -21,5 +22,6 @@ def record(
         target_user=target_user,
         project=project,
         task=task,
+        idea=idea,
         changes=changes or {},
     )

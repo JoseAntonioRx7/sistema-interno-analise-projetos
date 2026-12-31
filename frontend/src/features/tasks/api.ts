@@ -6,6 +6,8 @@ import {
   type QueryKey,
 } from '@tanstack/react-query'
 
+import { useActivity } from '@/features/activity/api'
+import type { CommentEdit } from '@/features/comments/Comments'
 import { api, unwrap, type Schemas } from '@/lib/api/client'
 
 import type { TaskStatus } from './labels'
@@ -15,7 +17,6 @@ export type TaskSummary = Schemas['TaskSummaryOutput']
 export type MyTask = Schemas['MyTaskOutput']
 export type ProjectTasks = Schemas['ProjectTasksOutput']
 export type TaskInput = Schemas['TaskInput']
-export type Comment = Schemas['CommentOutput']
 
 const TASKS = ['tasks']
 const boardKey = (projectId: number) => [...TASKS, 'project', projectId]
@@ -50,6 +51,15 @@ export function useTask(id: number) {
     ...REFRESH,
   })
 }
+
+export const useTaskActivity = (task_id: number) =>
+  useActivity([...TASKS, 'activity', task_id], (page) =>
+    unwrap(
+      api.GET('/api/v1/tasks/{task_id}/activity', {
+        params: { path: { task_id }, query: { page } },
+      }),
+    ),
+  )
 
 /** O progresso aparece nos projetos, então eles também ficam antigos. */
 function refresh(client: QueryClient) {
@@ -87,20 +97,18 @@ export const useUpdateTask = (id: number) =>
 export const useTakeTask = (id: number) =>
   useTaskMutation(() => unwrap(api.POST('/api/v1/tasks/{task_id}/take', byId(id))))
 
-export const useAddComment = (id: number) =>
-  useTaskMutation((body: string) =>
-    unwrap(api.POST('/api/v1/tasks/{task_id}/comments', { ...byId(id), body: { body } })),
+export function useTaskComments(task_id: number) {
+  const byComment = (comment_id: number) => ({ params: { path: { task_id, comment_id } } })
+  const path = '/api/v1/tasks/{task_id}/comments/{comment_id}'
+  const add = useTaskMutation((body: string) =>
+    unwrap(api.POST('/api/v1/tasks/{task_id}/comments', { ...byId(task_id), body: { body } })),
   )
-
-const byComment = (comment_id: number) => ({ params: { path: { comment_id } } })
-
-export const useEditComment = (id: number) =>
-  useTaskMutation((body: string) =>
-    unwrap(api.PUT('/api/v1/comments/{comment_id}', { ...byComment(id), body: { body } })),
+  const edit = useTaskMutation(({ id, body }: CommentEdit) =>
+    unwrap(api.PUT(path, { ...byComment(id), body: { body } })),
   )
-
-export const useDeleteComment = (id: number) =>
-  useTaskMutation(() => unwrap(api.DELETE('/api/v1/comments/{comment_id}', byComment(id))))
+  const remove = useTaskMutation((id: number) => unwrap(api.DELETE(path, byComment(id))))
+  return { add: add.mutateAsync, edit: edit.mutateAsync, remove: remove.mutateAsync }
+}
 
 export function useDeleteTask(id: number) {
   const client = useQueryClient()

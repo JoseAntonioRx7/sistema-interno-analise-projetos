@@ -10,7 +10,7 @@ urlpatterns = [
     path(TASK, views.TaskDetailView.as_view()),
     path(f"{TASK}/move", views.TaskMoveView.as_view()),
     path(f"{TASK}/take", views.TaskTakeView.as_view()),
-    path(f"{TASK}/comments", views.CommentListView.as_view()),
+    path(f"{TASK}/comments", views.TaskCommentListView.as_view()),
+    path(f"{TASK}/comments/<int:comment_id>", views.TaskCommentDetailView.as_view()),
     path(f"{TASK}/activity", views.TaskActivityView.as_view()),
-    path("comments/<int:comment_id>", views.CommentDetailView.as_view()),
 ]

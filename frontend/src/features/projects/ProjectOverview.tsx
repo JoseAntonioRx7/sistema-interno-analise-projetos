@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { Link } from 'react-router'
 
 import { formatDate } from '@/lib/format'
 
@@ -75,6 +76,14 @@ function Facts() {
       : ['Início previsto', day(project.planned_start) ?? 'Não definido'],
     ['Prazo', day(project.planned_end) ?? 'Não definido'],
   ]
+  if (project.source_idea) {
+    facts.push([
+      'Ideia de origem',
+      <Link to={`/ideias/${project.source_idea.id}`} className="font-medium text-accent underline">
+        {project.source_idea.title}
+      </Link>,
+    ])
+  }
   if (moved) facts.push(['Prazo original', day(moved)])
   if (project.actual_end) facts.push(['Conclusão', day(project.actual_end)])
 

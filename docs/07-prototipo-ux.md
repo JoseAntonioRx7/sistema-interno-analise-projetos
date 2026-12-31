@@ -19,7 +19,7 @@ Os dados são de demonstração e ficam na memória da página: recarregar volta
 
 "Ver como" alterna entre Coordenador e Integrante e aplica a [matriz de permissões](02-regras-de-negocio.md#6-permissões). É um recurso do protótipo, não do sistema.
 
-Ficaram de fora: Equipe e Minha conta, que já existem no sistema; calendário e relatórios, que são da V1.1; edição de projeto e gestão de colaboradores; designar líder, reabrir e reativar; e comentários em ideias.
+Ficaram de fora: Equipe e Minha conta, que já existem no sistema; calendário e relatórios, que são da V1.1; edição de projeto e gestão de colaboradores; designar líder, reabrir e reativar; e comentários em ideias, que na Etapa 5 seguiram os da tarefa.
 
 ## 2. Decisões de UX
 
@@ -35,6 +35,8 @@ Ficaram de fora: Equipe e Minha conta, que já existem no sistema; calendário e
 ### Diferenças entre o protótipo e o sistema
 
 - **Painel da tarefa:** só o status muda na hora. Responsável, prazo e demais dados mudam em "Editar tarefa", com salvar explícito. Várias alterações viram um registro no histórico, e o sistema consegue avisar se outra pessoa salvou antes.
+- **Ideias:** a lista ganhou busca por nome ou autor. O registro abre em painel lateral, com os três campos obrigatórios e a opção de detalhar já na hora. O potencial é gravado junto com a aprovação, e não ao ser escolhido, para virar um só registro no histórico. A conversão usa a página de novo projeto, já preenchida, e não uma janela: são nove campos para revisar.
+- **Seleção na lista de ideias:** uma barra à esquerda, no lugar do fundo colorido, sobre o qual a etiqueta "Nova ideia" sumia.
 - **Lista de projetos:** a coluna Tarefas ocupa o lugar de Categoria, que continua no filtro e na página do projeto.
 
 ### Cálculo do traço (UX-01)

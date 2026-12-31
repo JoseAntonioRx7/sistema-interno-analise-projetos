@@ -58,13 +58,13 @@ def list_projects(
 
 
 def project_detail() -> QuerySet[Project]:
-    projects = Project.objects.select_related("leader", "category", "created_by")
+    projects = Project.objects.select_related("leader", "category", "created_by", "source_idea")
     return with_progress(projects).prefetch_related("members__user", "links")
 
 
 def project_history(project: Project) -> QuerySet[ActivityLog]:
     return ActivityLog.objects.filter(project=project).select_related(
-        "actor", "target_user", "task"
+        "actor", "target_user", "task", "idea"
     )
 
 

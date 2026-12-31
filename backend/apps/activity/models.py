@@ -46,6 +46,16 @@ class ActivityLog(models.Model):
         TASK_COMMENTED = "task.commented", "Tarefa comentada"
         TASK_COMMENT_EDITED = "task.comment_edited", "Comentário editado"
         TASK_COMMENT_DELETED = "task.comment_deleted", "Comentário excluído"
+        IDEA_CREATED = "idea.created", "Ideia registrada"
+        IDEA_UPDATED = "idea.updated", "Ideia editada"
+        IDEA_EVALUATION_STARTED = "idea.evaluation_started", "Ideia em avaliação"
+        IDEA_APPROVED = "idea.approved", "Ideia aprovada"
+        IDEA_REJECTED = "idea.rejected", "Ideia rejeitada"
+        IDEA_CONVERTED = "idea.converted", "Ideia convertida em projeto"
+        IDEA_DELETED = "idea.deleted", "Ideia excluída"
+        IDEA_COMMENTED = "idea.commented", "Ideia comentada"
+        IDEA_COMMENT_EDITED = "idea.comment_edited", "Comentário da ideia editado"
+        IDEA_COMMENT_DELETED = "idea.comment_deleted", "Comentário da ideia excluído"
         CATEGORY_CREATED = "category.created", "Categoria criada"
         CATEGORY_UPDATED = "category.updated", "Categoria alterada"
 
@@ -61,6 +71,7 @@ class ActivityLog(models.Model):
         "projects.Project", on_delete=models.PROTECT, null=True, related_name="+"
     )
     task = models.ForeignKey("tasks.Task", on_delete=models.PROTECT, null=True, related_name="+")
+    idea = models.ForeignKey("ideas.Idea", on_delete=models.PROTECT, null=True, related_name="+")
     changes = models.JSONField(default=dict)
     created_at = models.DateTimeField(auto_now_add=True)
 

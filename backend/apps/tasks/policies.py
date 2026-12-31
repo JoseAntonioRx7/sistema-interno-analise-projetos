@@ -6,7 +6,7 @@ from apps.accounts.models import User
 from apps.accounts.policies import Permission, has_permission
 from apps.projects.models import Project
 
-from .models import Comment, Task
+from .models import Task
 
 COORDINATION = {User.Role.ADMIN, User.Role.COORDINATOR}
 
@@ -18,11 +18,6 @@ class TaskAction(models.TextChoices):
     TAKE = "take", "Assumir"
     DELETE = "delete", "Excluir"
     COMMENT = "comment", "Comentar"
-
-
-class CommentAction(models.TextChoices):
-    EDIT = "edit", "Editar"
-    DELETE = "delete", "Excluir"
 
 
 A = TaskAction
@@ -69,11 +64,3 @@ def task_actions(actor: User, task: Task, *, member: bool) -> list[TaskAction]:
         A.COMMENT: True,
     }
     return [action for action in A if allowed[action]]
-
-
-def comment_actions(actor: User, comment: Comment, project: Project) -> list[CommentAction]:
-    if not _can_write(actor, project):
-        return []
-    if comment.author_id == actor.pk:
-        return list(CommentAction)
-    return [CommentAction.DELETE] if actor.role == User.Role.ADMIN else []

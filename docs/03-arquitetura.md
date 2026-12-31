@@ -122,7 +122,7 @@ Ao mover uma tarefa, o cartão muda de coluna antes da resposta do servidor e vo
 
 ### Desempenho com o volume previsto
 
-Medido no backend com 500 projetos, 10 mil tarefas e 20 mil comentários de teste, 30 leituras por rota. A meta é p95 abaixo de 500 ms.
+Medido no backend com 500 projetos, 10 mil tarefas e 20 mil comentários de teste, 30 leituras por rota. As ideias foram medidas à parte, com 5 mil ideias e 20 mil comentários. A meta é p95 abaixo de 500 ms.
 
 | Leitura | p95 |
 |---|---|
@@ -130,6 +130,8 @@ Medido no backend com 500 projetos, 10 mil tarefas e 20 mil comentários de test
 | Tarefas de um projeto | 16 ms |
 | Minhas atividades | 32 ms |
 | Uma tarefa, com comentários | 16 ms |
+| Lista de ideias, e com busca | 16 ms, 34 ms |
+| Uma ideia, com 104 comentários | 15 ms |
 
 A medição não inclui rede nem navegador e foi feita com uma pessoa por vez.
 
@@ -145,8 +147,8 @@ REST em `/api/v1/`, JSON, paginada (exceto `/users`, `/people` e `/categories`, 
 | Ações do projeto | `POST /projects/{id}/` + `publish`, `withdraw`, `start`, `claim`, `assign-leader`, `release`, `hold`, `block`, `resume`, `complete`, `reopen`, `cancel`, `reactivate` |
 | Partes do projeto | `/projects/{id}/members`, `/links`, `/tasks`, `/activity` |
 | Pessoas | `GET /people`: nome de quem pode liderar ou colaborar, aberta a todos os perfis; a carga de cada um só vai para quem pode vê-la |
-| Tarefas | `GET /tasks` (minhas atividades), `GET, PUT, DELETE /tasks/{id}`, `POST /tasks/{id}/move`, `/take`, `/comments`; `GET /tasks/{id}/activity`; `PUT, DELETE /comments/{id}` |
-| Ideias | `GET, POST /ideas`, `GET, PATCH, DELETE /ideas/{id}`, `POST /ideas/{id}/` + `evaluate`, `approve`, `reject`, `convert`; `/ideas/{id}/comments` |
+| Tarefas | `GET /tasks` (minhas atividades), `GET, PUT, DELETE /tasks/{id}`, `POST /tasks/{id}/move`, `/take`, `/comments`; `PUT, DELETE /tasks/{id}/comments/{id}`; `GET /tasks/{id}/activity` |
+| Ideias | `GET, POST /ideas`, `GET, PUT, DELETE /ideas/{id}`, `POST /ideas/{id}/` + `evaluate`, `approve`, `reject`, `convert`, `comments`; `PUT, DELETE /ideas/{id}/comments/{id}`; `GET /ideas/{id}/activity` |
 | Apoio | `/categories`, `GET /dashboard`, `GET /health` |
 | V1.1 | `/notifications`, `/calendar`, `/reports/*`, `/projects/{id}/milestones` |
 
@@ -168,7 +170,7 @@ Formato único de erro:
 | 409 | Conflito: já assumido, transição inválida ou versão desatualizada |
 | 429 | Tentativas demais |
 
-Edições de projeto e tarefa enviam a `version` lida. Se outra pessoa salvou antes, a resposta é 409 em vez de sobrescrever.
+Edições de projeto, tarefa e ideia enviam a `version` lida, e a conversão envia a da ideia que preencheu o formulário. Se outra pessoa salvou antes, a resposta é 409 em vez de sobrescrever.
 
 O MVP não usa WebSocket. O quadro recarrega ao voltar o foco para a janela e em intervalo regular, o que basta para uma equipe interna.
 
@@ -234,7 +236,7 @@ sistema-interno-analise-projetos/
 ├── frontend/
 │   ├── src/
 │   │   ├── app/               # rotas, provedores, layout
-│   │   ├── features/          # projects, tasks, ideas, dashboard, team, auth
+│   │   ├── features/          # projects, tasks, ideas, comments, activity, team, auth…
 │   │   ├── components/ui/     # componentes reutilizáveis
 │   │   ├── lib/api/           # cliente e tipos gerados
 │   │   └── styles/            # tokens visuais
@@ -247,4 +249,4 @@ sistema-interno-analise-projetos/
 └── .env.example
 ```
 
-Cada módulo do backend contém, conforme a necessidade, `models.py`, `services.py`, `selectors.py`, `policies.py`, `api/` e `tests/`. As dependências entre módulos seguem um sentido: `projects` conhece `ideas`, por causa da conversão, mas `ideas` não importa `projects`.
+Cada módulo do backend contém, conforme a necessidade, `models.py`, `services.py`, `selectors.py`, `policies.py`, `api/` e `tests/`. `ideas` importa `projects`, porque usa as categorias e cria o projeto na conversão. O contrário não acontece: em `projects`, a ideia de origem é só uma chave estrangeira. `comments` guarda as regras comuns do comentário e não conhece as de tarefas nem as de ideias; cada uma trava o próprio registro, confere quem pode comentar e grava o histórico.

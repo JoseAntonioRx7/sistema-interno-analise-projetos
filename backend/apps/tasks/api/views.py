@@ -3,12 +3,13 @@ from drf_spectacular.utils import extend_schema
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.comments.api.serializers import CommentInput
 from apps.core.requests import validated
 from apps.projects.api.views import ActivityListView
 from apps.projects.models import Project
 
 from .. import policies, selectors, services
-from ..models import Comment, Task
+from ..models import Task
 from . import serializers as s
 
 
@@ -94,36 +95,30 @@ class TaskTakeView(TaskResponse, APIView):
         return self.respond(services.take_task(actor=request.user, task_id=task_id))
 
 
-class CommentListView(TaskResponse, APIView):
+class TaskCommentListView(TaskResponse, APIView):
     @extend_schema(
-        operation_id="add_comment", request=s.CommentInput, responses={201: s.TaskOutput}
+        operation_id="add_task_comment", request=CommentInput, responses={201: s.TaskOutput}
     )
     def post(self, request, task_id: int):
-        data = validated(s.CommentInput, request.data)
+        data = validated(CommentInput, request.data)
         task_id = self.task_id(task_id)
         task = services.add_comment(actor=request.user, task_id=task_id, **data)
         return self.respond(task, status=201)
 
 
-class CommentDetailView(TaskResponse, APIView):
-    def comment_id(self, comment_id: int) -> int:
-        # Também some com a tarefa ou o projeto excluído.
-        return get_object_or_404(Comment, pk=comment_id, task__in=Task.objects.all()).pk
-
+class TaskCommentDetailView(TaskResponse, APIView):
     @extend_schema(
-        operation_id="edit_comment", request=s.CommentInput, responses={200: s.TaskOutput}
+        operation_id="edit_task_comment", request=CommentInput, responses={200: s.TaskOutput}
     )
-    def put(self, request, comment_id: int):
-        data = validated(s.CommentInput, request.data)
-        comment_id = self.comment_id(comment_id)
-        return self.respond(
-            services.edit_comment(actor=request.user, comment_id=comment_id, **data)
-        )
+    def put(self, request, task_id: int, comment_id: int):
+        data = validated(CommentInput, request.data)
+        ids = {"task_id": self.task_id(task_id), "comment_id": comment_id}
+        return self.respond(services.edit_comment(actor=request.user, **ids, **data))
 
-    @extend_schema(operation_id="delete_comment", responses={200: s.TaskOutput})
-    def delete(self, request, comment_id: int):
-        comment_id = self.comment_id(comment_id)
-        return self.respond(services.delete_comment(actor=request.user, comment_id=comment_id))
+    @extend_schema(operation_id="delete_task_comment", responses={200: s.TaskOutput})
+    def delete(self, request, task_id: int, comment_id: int):
+        ids = {"task_id": self.task_id(task_id), "comment_id": comment_id}
+        return self.respond(services.delete_comment(actor=request.user, **ids))
 
 
 class TaskActivityView(ActivityListView):

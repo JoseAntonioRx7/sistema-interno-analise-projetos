@@ -26,6 +26,8 @@ INSTALLED_APPS = [
     "apps.accounts",
     "apps.projects",
     "apps.tasks",
+    "apps.ideas",
+    "apps.comments",
 ]
 
 MIDDLEWARE = [
@@ -111,7 +113,10 @@ SPECTACULAR_SETTINGS = {
         "Priority": "apps.projects.models.Project.Priority",
         "TaskStatus": "apps.tasks.models.Task.Status",
         "TaskAction": "apps.tasks.policies.TaskAction",
-        "CommentAction": "apps.tasks.policies.CommentAction",
+        "CommentAction": "apps.comments.policies.CommentAction",
+        "IdeaStatus": "apps.ideas.models.Idea.Status",
+        "Potential": "apps.ideas.models.Idea.Potential",
+        "IdeaAction": "apps.ideas.policies.IdeaAction",
         "ProjectAction": "apps.projects.policies.ProjectAction",
         "ActivityAction": "apps.activity.models.ActivityLog.Action",
     },

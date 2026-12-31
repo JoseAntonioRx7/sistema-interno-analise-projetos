@@ -101,26 +101,3 @@ class Task(models.Model):
         if self.status == self.Status.DONE or self.project.is_closed or self.due_date is None:
             return 0
         return max(0, (timezone.localdate() - self.due_date).days)
-
-
-class ActiveComments(models.Manager):
-    def get_queryset(self):
-        return super().get_queryset().filter(deleted_at=None)
-
-
-class Comment(models.Model):
-    task = models.ForeignKey(Task, on_delete=models.PROTECT, related_name="comments")
-    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
-    body = models.TextField("comentário", max_length=5000)
-    created_at = models.DateTimeField(auto_now_add=True)
-    edited_at = models.DateTimeField(null=True, blank=True)
-    deleted_at = models.DateTimeField(null=True, blank=True)
-
-    objects = ActiveComments()
-
-    class Meta:
-        verbose_name = "comentário"
-        ordering = ["pk"]
-
-    def __str__(self) -> str:
-        return f"{self.author} em {self.task}"

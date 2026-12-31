@@ -78,6 +78,11 @@ class Project(models.Model):
     actual_start = models.DateField("início", null=True, blank=True)
     actual_end = models.DateField("conclusão", null=True, blank=True)
 
+    # Uma ideia gera no máximo um projeto (RN-28).
+    source_idea = models.OneToOneField(
+        "ideas.Idea", on_delete=models.PROTECT, null=True, blank=True, related_name="project"
+    )
+
     # Conta edições do cadastro. Serve para recusar a gravação sobre dados antigos (RN-38).
     version = models.PositiveIntegerField(default=1)
     created_by = models.ForeignKey(

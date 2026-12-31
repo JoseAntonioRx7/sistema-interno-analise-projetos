@@ -51,7 +51,7 @@ function EditProject({ project }: { project: Project }) {
       <title>{`Editar ${initial.name} | Gestão de Projetos`}</title>
       <h1 className="mb-8 text-xl font-semibold tracking-tight">Editar projeto</h1>
       <ProjectForm
-        project={initial}
+        initial={initial}
         submitLabel="Salvar alterações"
         cancelTo={back}
         onSubmit={async (input) => {

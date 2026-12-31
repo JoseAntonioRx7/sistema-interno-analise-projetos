@@ -2,10 +2,11 @@ from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from apps.accounts.api.serializers import PersonOutput
+from apps.comments.api.serializers import CommentOutput
 from apps.projects.models import Project
 
 from .. import policies, selectors
-from ..models import Comment, Task
+from ..models import Task
 
 
 class TaskInput(serializers.Serializer):
@@ -23,28 +24,6 @@ class TaskUpdateInput(TaskInput):
 
 class TaskMoveInput(serializers.Serializer):
     status = serializers.ChoiceField(Task.Status.choices)
-
-
-class CommentInput(serializers.Serializer):
-    body = serializers.CharField(max_length=5000)
-
-
-class CommentOutput(serializers.ModelSerializer):
-    author = PersonOutput()
-    allowed_actions = serializers.SerializerMethodField()
-
-    class Meta:
-        model = Comment
-        fields = ["id", "author", "body", "created_at", "edited_at", "allowed_actions"]
-        read_only_fields = fields
-
-    @extend_schema_field(
-        serializers.ListField(child=serializers.ChoiceField(policies.CommentAction.choices))
-    )
-    def get_allowed_actions(self, comment: Comment) -> list[str]:
-        return policies.comment_actions(
-            self.context["request"].user, comment, self.context["project"]
-        )
 
 
 class TaskSummaryOutput(serializers.ModelSerializer):
@@ -121,7 +100,8 @@ class TaskOutput(MyTaskOutput):
 
     @extend_schema_field(CommentOutput(many=True))
     def get_comments(self, task: Task) -> list:
-        context = self.context | {"project": task.project}
+        can_comment = policies.TaskAction.COMMENT in self.get_allowed_actions(task)
+        context = self.context | {"can_comment": can_comment}
         return CommentOutput(task.comments.all(), many=True, context=context).data
 
 

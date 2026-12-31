@@ -2,10 +2,9 @@ import { Link, useSearchParams } from 'react-router'
 
 import { LoadError } from '@/components/ui/LoadError'
 import { Message } from '@/components/ui/Message'
-import { dayFromToday } from '@/lib/format'
+import { dayFromToday, plural } from '@/lib/format'
 
 import { useMoveTask, useMyTasks, type MyTask } from './api'
-import { plural } from './labels'
 import { TaskRow } from './TaskList'
 import { TaskPanel } from './TaskPanel'
 
@@ -68,7 +67,9 @@ export function MyTasksPage() {
                 <TaskRow
                   key={task.id}
                   task={task}
-                  onOpen={() => setParams({ tarefa: String(task.id) })}
+                  onOpen={() =>
+                    setParams({ tarefa: String(task.id) }, { preventScrollReset: true })
+                  }
                   project={task.project}
                   onMove={(status) => move.mutate({ id: task.id, status })}
                 />

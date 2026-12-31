@@ -7,8 +7,8 @@ import { DialogFooter } from '@/components/ui/DialogFooter'
 import { SelectField } from '@/components/ui/Field'
 import { LoadError } from '@/components/ui/LoadError'
 import { Message } from '@/components/ui/Message'
-import { ActivityList } from '@/features/projects/ActivityList'
-import { useTaskActivity } from '@/features/projects/api'
+import { ActivityList } from '@/features/activity/ActivityList'
+import { Comments } from '@/features/comments/Comments'
 import { daysLate, PRIORITIES } from '@/features/projects/labels'
 import { ApiError } from '@/lib/api/client'
 import { formatDate, formatDateTime } from '@/lib/format'
@@ -19,11 +19,12 @@ import {
   useMoveTask,
   useTakeTask,
   useTask,
+  useTaskActivity,
+  useTaskComments,
   useUpdateTask,
   type ProjectTasks,
   type Task,
 } from './api'
-import { Comments } from './Comments'
 import { STATUS_ORDER, TASK_STATUSES, type TaskStatus } from './labels'
 import { TaskForm } from './TaskForm'
 
@@ -141,6 +142,7 @@ type DetailsProps = { task: Task; onEdit: () => void; onDelete: () => void }
 function TaskDetails({ task, onEdit, onDelete }: DetailsProps) {
   const move = useMoveTask()
   const take = useTakeTask(task.id)
+  const commenting = useTaskComments(task.id)
   const [showHistory, setShowHistory] = useState(false)
   const can = (action: Task['allowed_actions'][number]) => task.allowed_actions.includes(action)
   const { label, tone } = TASK_STATUSES[task.status]
@@ -198,7 +200,7 @@ function TaskDetails({ task, onEdit, onDelete }: DetailsProps) {
           <p className="mt-1.5 whitespace-pre-line break-words">{task.description}</p>
         </section>
       )}
-      <Comments task={task} />
+      <Comments comments={task.comments} canComment={can('comment')} actions={commenting} />
       {showHistory ? (
         <section>
           <h3 className="mb-3 font-semibold">Histórico</h3>

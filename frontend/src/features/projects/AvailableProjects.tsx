@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 
 import { Button } from '@/components/ui/Button'
-import { plural } from '@/features/tasks/labels'
+import { plural } from '@/lib/format'
 import { formatDate } from '@/lib/format'
 
 import type { ProjectSummary } from './api'

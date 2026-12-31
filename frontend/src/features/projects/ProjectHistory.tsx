@@ -1,4 +1,5 @@
-import { ActivityList } from './ActivityList'
+import { ActivityList } from '@/features/activity/ActivityList'
+
 import { useProjectActivity } from './api'
 import { useProjectContext } from './ProjectPage'
 

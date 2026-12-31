@@ -1,11 +1,6 @@
-import {
-  keepPreviousData,
-  useInfiniteQuery,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
+import { useActivity } from '@/features/activity/api'
 import { api, unwrap, type Schemas } from '@/lib/api/client'
 
 import type { Priority, ProjectStatus } from './labels'
@@ -15,7 +10,6 @@ export type ProjectSummary = Schemas['ProjectSummaryOutput']
 export type ProjectInput = Schemas['ProjectInput']
 export type ProjectAction = Schemas['ProjectAction']
 export type Colleague = Schemas['ColleagueOutput']
-export type Activity = Schemas['ActivityOutput']
 
 export type ProjectFilters = {
   search?: string
@@ -26,8 +20,6 @@ export type ProjectFilters = {
   mine?: boolean
   page?: number
 }
-
-export const PAGE_SIZE = 25
 
 const PROJECTS = ['projects']
 const detailKey = (id: number) => [...PROJECTS, 'detail', id]
@@ -49,32 +41,11 @@ export function useProject(id: number) {
   })
 }
 
-type ActivityPage = Schemas['PaginatedActivityOutputList']
-
-function useActivity(queryKey: unknown[], getPage: (page: number) => Promise<ActivityPage>) {
-  return useInfiniteQuery({
-    queryKey,
-    queryFn: ({ pageParam }) => getPage(pageParam),
-    initialPageParam: 1,
-    getNextPageParam: (last, pages) => (last.next ? pages.length + 1 : undefined),
-  })
-}
-export type ActivityQuery = ReturnType<typeof useActivity>
-
 export const useProjectActivity = (project_id: number) =>
   useActivity([...PROJECTS, 'activity', project_id], (page) =>
     unwrap(
       api.GET('/api/v1/projects/{project_id}/activity', {
         params: { path: { project_id }, query: { page } },
-      }),
-    ),
-  )
-
-export const useTaskActivity = (task_id: number) =>
-  useActivity(['tasks', 'activity', task_id], (page) =>
-    unwrap(
-      api.GET('/api/v1/tasks/{task_id}/activity', {
-        params: { path: { task_id }, query: { page } },
       }),
     ),
   )

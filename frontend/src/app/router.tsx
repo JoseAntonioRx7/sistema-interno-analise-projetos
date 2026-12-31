@@ -3,6 +3,8 @@ import { Navigate, type RouteObject } from 'react-router'
 import { LoginPage } from '@/features/auth/LoginPage'
 import { SetPasswordPage } from '@/features/auth/SetPasswordPage'
 import { CategoriesPage } from '@/features/categories/CategoriesPage'
+import { ConvertIdeaPage } from '@/features/ideas/ConvertIdeaPage'
+import { IdeasPage } from '@/features/ideas/IdeasPage'
 import { EditProjectPage, NewProjectPage } from '@/features/projects/ProjectFormPages'
 import { ProjectHistory } from '@/features/projects/ProjectHistory'
 import { ProjectOverview } from '@/features/projects/ProjectOverview'
@@ -46,6 +48,8 @@ export const routes: RouteObject[] = [
             element: <RequirePermission permission="tasks.work" />,
             children: [{ path: '/minhas-atividades', element: <MyTasksPage /> }],
           },
+          { path: '/ideias/:ideaId?', element: <IdeasPage /> },
+          { path: '/ideias/:ideaId/converter', element: <ConvertIdeaPage /> },
           {
             element: <RequirePermission permission="categories.manage" />,
             children: [{ path: '/categorias', element: <CategoriesPage /> }],

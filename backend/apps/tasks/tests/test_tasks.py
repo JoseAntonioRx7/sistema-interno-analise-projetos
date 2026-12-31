@@ -5,8 +5,9 @@ from django.db import IntegrityError, transaction
 from django.utils import timezone
 
 from apps.activity.models import ActivityLog
+from apps.comments.models import Comment
 from apps.projects.models import Project
-from apps.tasks.models import Comment, Task
+from apps.tasks.models import Task
 from tests.concurrency import at_the_same_time
 
 Status = Project.Status
@@ -293,7 +294,7 @@ def test_comments_can_be_edited_and_removed_without_leaving_the_text(
         None,
         ["edit", "delete"],
     )
-    path = f"/comments/{comment['id']}"
+    path = f"/tasks/{task.pk}/comments/{comment['id']}"
     assert client.api("PUT", path, {"body": " "}).status_code == 400
     edited = client.api("PUT", path, {"body": "Olá."}).json()["comments"][0]
     assert (edited["body"], edited["edited_at"] is not None) == ("Olá.", True)

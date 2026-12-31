@@ -132,7 +132,7 @@ class LinkDetailView(ProjectResponse, APIView):
 
 
 class ActivityListView(ListAPIView):
-    """Base do histórico de um projeto ou de uma tarefa."""
+    """Base do histórico de um projeto, de uma tarefa ou de uma ideia."""
 
     serializer_class = s.ActivityOutput
     pagination_class = Pagination

@@ -12,6 +12,3 @@ export const TASK_STATUSES: Record<TaskStatus, { label: string; tone: Tone }> = 
   done: { label: 'Concluída', tone: 'success' },
 }
 export const STATUS_ORDER = Object.keys(TASK_STATUSES) as TaskStatus[]
-
-export const plural = (count: number, one: string, many: string) =>
-  `${count} ${count === 1 ? one : many}`

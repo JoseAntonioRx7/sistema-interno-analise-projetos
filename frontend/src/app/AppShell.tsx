@@ -1,4 +1,14 @@
-import { CircleUser, Folder, ListChecks, Menu, Tag, Users, X, type LucideIcon } from 'lucide-react'
+import {
+  CircleUser,
+  Folder,
+  Lightbulb,
+  ListChecks,
+  Menu,
+  Tag,
+  Users,
+  X,
+  type LucideIcon,
+} from 'lucide-react'
 import { Dialog } from 'radix-ui'
 import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router'
@@ -18,6 +28,7 @@ const NAV: NavItem[] = [
     icon: ListChecks,
     permission: 'tasks.work',
   },
+  { to: '/ideias', label: 'Ideias', icon: Lightbulb },
   { to: '/equipe', label: 'Equipe', icon: Users, permission: 'team.view' },
   { to: '/categorias', label: 'Categorias', icon: Tag, permission: 'categories.manage' },
   { to: '/minha-conta', label: 'Minha conta', icon: CircleUser },

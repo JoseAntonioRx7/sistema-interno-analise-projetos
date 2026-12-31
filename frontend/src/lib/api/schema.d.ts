@@ -138,24 +138,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/comments/{comment_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** @description Toda alteração devolve a tarefa completa, com as ações que passaram a valer. */
-        put: operations["edit_comment"];
-        post?: never;
-        /** @description Toda alteração devolve a tarefa completa, com as ações que passaram a valer. */
-        delete: operations["delete_comment"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -167,6 +149,163 @@ export interface paths {
         get: operations["health"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ideas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Toda alteração devolve a ideia completa, com as ações que passaram a valer. */
+        get: operations["list_ideas"];
+        put?: never;
+        /** @description Toda alteração devolve a ideia completa, com as ações que passaram a valer. */
+        post: operations["create_idea"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ideas/{idea_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Toda alteração devolve a ideia completa, com as ações que passaram a valer. */
+        get: operations["get_idea"];
+        /** @description Toda alteração devolve a ideia completa, com as ações que passaram a valer. */
+        put: operations["update_idea"];
+        post?: never;
+        /** @description Toda alteração devolve a ideia completa, com as ações que passaram a valer. */
+        delete: operations["delete_idea"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ideas/{idea_id}/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Base do histórico de um projeto, de uma tarefa ou de uma ideia. */
+        get: operations["list_idea_activity"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ideas/{idea_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Toda alteração devolve a ideia completa, com as ações que passaram a valer. */
+        post: operations["approve_idea"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ideas/{idea_id}/comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Toda alteração devolve a ideia completa, com as ações que passaram a valer. */
+        post: operations["add_idea_comment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ideas/{idea_id}/comments/{comment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description Toda alteração devolve a ideia completa, com as ações que passaram a valer. */
+        put: operations["edit_idea_comment"];
+        post?: never;
+        /** @description Toda alteração devolve a ideia completa, com as ações que passaram a valer. */
+        delete: operations["delete_idea_comment"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ideas/{idea_id}/convert": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Toda alteração devolve a ideia completa, com as ações que passaram a valer. */
+        post: operations["convert_idea"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ideas/{idea_id}/evaluate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Toda alteração devolve a ideia completa, com as ações que passaram a valer. */
+        post: operations["evaluate_idea"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ideas/{idea_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Toda alteração devolve a ideia completa, com as ações que passaram a valer. */
+        post: operations["reject_idea"];
         delete?: never;
         options?: never;
         head?: never;
@@ -234,7 +373,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Base do histórico de um projeto ou de uma tarefa. */
+        /** @description Base do histórico de um projeto, de uma tarefa ou de uma ideia. */
         get: operations["list_project_activity"];
         put?: never;
         post?: never;
@@ -594,7 +733,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Base do histórico de um projeto ou de uma tarefa. */
+        /** @description Base do histórico de um projeto, de uma tarefa ou de uma ideia. */
         get: operations["list_task_activity"];
         put?: never;
         post?: never;
@@ -614,8 +753,26 @@ export interface paths {
         get?: never;
         put?: never;
         /** @description Toda alteração devolve a tarefa completa, com as ações que passaram a valer. */
-        post: operations["add_comment"];
+        post: operations["add_task_comment"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/{task_id}/comments/{comment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description Toda alteração devolve a tarefa completa, com as ações que passaram a valer. */
+        put: operations["edit_task_comment"];
+        post?: never;
+        /** @description Toda alteração devolve a tarefa completa, com as ações que passaram a valer. */
+        delete: operations["delete_task_comment"];
         options?: never;
         head?: never;
         patch?: never;
@@ -805,18 +962,29 @@ export interface components {
          *     * `task.commented` - Tarefa comentada
          *     * `task.comment_edited` - Comentário editado
          *     * `task.comment_deleted` - Comentário excluído
+         *     * `idea.created` - Ideia registrada
+         *     * `idea.updated` - Ideia editada
+         *     * `idea.evaluation_started` - Ideia em avaliação
+         *     * `idea.approved` - Ideia aprovada
+         *     * `idea.rejected` - Ideia rejeitada
+         *     * `idea.converted` - Ideia convertida em projeto
+         *     * `idea.deleted` - Ideia excluída
+         *     * `idea.commented` - Ideia comentada
+         *     * `idea.comment_edited` - Comentário da ideia editado
+         *     * `idea.comment_deleted` - Comentário da ideia excluído
          *     * `category.created` - Categoria criada
          *     * `category.updated` - Categoria alterada
          * @enum {string}
          */
-        ActivityAction: "user.invited" | "user.link_created" | "user.password_set" | "user.password_changed" | "user.updated" | "user.role_changed" | "user.deactivated" | "user.reactivated" | "project.created" | "project.updated" | "project.published" | "project.withdrawn" | "project.started" | "project.claimed" | "project.assigned" | "project.leader_changed" | "project.released" | "project.held" | "project.blocked" | "project.resumed" | "project.completed" | "project.reopened" | "project.cancelled" | "project.reactivated" | "project.deleted" | "project.member_added" | "project.member_removed" | "project.link_added" | "project.link_removed" | "task.created" | "task.updated" | "task.taken" | "task.moved" | "task.completed" | "task.reopened" | "task.deleted" | "task.unassigned" | "task.commented" | "task.comment_edited" | "task.comment_deleted" | "category.created" | "category.updated";
+        ActivityAction: "user.invited" | "user.link_created" | "user.password_set" | "user.password_changed" | "user.updated" | "user.role_changed" | "user.deactivated" | "user.reactivated" | "project.created" | "project.updated" | "project.published" | "project.withdrawn" | "project.started" | "project.claimed" | "project.assigned" | "project.leader_changed" | "project.released" | "project.held" | "project.blocked" | "project.resumed" | "project.completed" | "project.reopened" | "project.cancelled" | "project.reactivated" | "project.deleted" | "project.member_added" | "project.member_removed" | "project.link_added" | "project.link_removed" | "task.created" | "task.updated" | "task.taken" | "task.moved" | "task.completed" | "task.reopened" | "task.deleted" | "task.unassigned" | "task.commented" | "task.comment_edited" | "task.comment_deleted" | "idea.created" | "idea.updated" | "idea.evaluation_started" | "idea.approved" | "idea.rejected" | "idea.converted" | "idea.deleted" | "idea.commented" | "idea.comment_edited" | "idea.comment_deleted" | "category.created" | "category.updated";
         ActivityOutput: {
             readonly id: number;
             readonly action: components["schemas"]["ActivityAction"];
             actor: components["schemas"]["PersonOutput"] | null;
             target_user: components["schemas"]["PersonOutput"] | null;
             readonly previous_person: components["schemas"]["PersonOutput"] | null;
-            task: components["schemas"]["ActivityTaskOutput"] | null;
+            task: components["schemas"]["TitledOutput"] | null;
+            idea: components["schemas"]["TitledOutput"] | null;
             /** @description Campo → [valor anterior, valor novo]. */
             changes: {
                 [key: string]: unknown;
@@ -824,9 +992,8 @@ export interface components {
             /** Format: date-time */
             readonly created_at: string;
         };
-        ActivityTaskOutput: {
-            id: number;
-            title: string;
+        ApproveInput: {
+            potential: components["schemas"]["Potential"];
         };
         CategoryInput: {
             name: string;
@@ -863,6 +1030,7 @@ export interface components {
         CommentInput: {
             body: string;
         };
+        /** @description Espera `can_comment` no contexto. */
         CommentOutput: {
             readonly id: number;
             author: components["schemas"]["PersonOutput"];
@@ -873,6 +1041,21 @@ export interface components {
             /** Format: date-time */
             readonly edited_at: string | null;
             readonly allowed_actions: components["schemas"]["CommentAction"][];
+        };
+        ConvertInput: {
+            name: string;
+            objective: string;
+            problem: string;
+            description: string;
+            notes: string;
+            category: number | null;
+            priority: components["schemas"]["Priority"];
+            /** Format: date */
+            planned_start: string | null;
+            /** Format: date */
+            planned_end: string | null;
+            /** @description A versão da ideia que preencheu o formulário. */
+            version: number;
         };
         /**
          * @description * `ok` - ok
@@ -890,6 +1073,88 @@ export interface components {
         };
         Health: {
             database: components["schemas"]["DatabaseEnum"];
+        };
+        /**
+         * @description * `edit` - Editar
+         *     * `evaluate` - Colocar em avaliação
+         *     * `approve` - Aprovar
+         *     * `reject` - Rejeitar
+         *     * `convert` - Converter em projeto
+         *     * `delete` - Excluir
+         *     * `comment` - Comentar
+         * @enum {string}
+         */
+        IdeaAction: "edit" | "evaluate" | "approve" | "reject" | "convert" | "delete" | "comment";
+        IdeaInput: {
+            title: string;
+            description: string;
+            problem: string;
+            proposed_solution: string;
+            expected_benefits: string;
+            category: number | null;
+        };
+        IdeaOutput: {
+            readonly id: number;
+            /** Nome */
+            readonly title: string;
+            readonly status: components["schemas"]["IdeaStatus"];
+            potential: (components["schemas"]["Potential"] | components["schemas"]["NullEnum"]) | null;
+            author: components["schemas"]["PersonOutput"];
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Descrição */
+            readonly description: string;
+            /** Problema identificado */
+            readonly problem: string;
+            /** Solução proposta */
+            readonly proposed_solution: string;
+            /** Benefícios esperados */
+            readonly expected_benefits: string;
+            category: components["schemas"]["CategoryOutput"] | null;
+            evaluated_by: components["schemas"]["PersonOutput"] | null;
+            /** Format: date-time */
+            readonly evaluated_at: string | null;
+            /** Justificativa */
+            readonly decision_reason: string;
+            /** @description O projeto criado pela conversão. Nulo também se ele foi excluído. */
+            readonly project: components["schemas"]["IdeaProjectOutput"] | null;
+            readonly comments: components["schemas"]["CommentOutput"][];
+            readonly version: number;
+            readonly allowed_actions: components["schemas"]["IdeaAction"][];
+        };
+        IdeaProjectOutput: {
+            readonly id: number;
+            /** Nome */
+            readonly name: string;
+        };
+        /**
+         * @description * `new` - Nova ideia
+         *     * `in_review` - Em avaliação
+         *     * `approved` - Aprovada
+         *     * `rejected` - Rejeitada
+         *     * `converted` - Convertida em projeto
+         * @enum {string}
+         */
+        IdeaStatus: "new" | "in_review" | "approved" | "rejected" | "converted";
+        IdeaSummaryOutput: {
+            readonly id: number;
+            /** Nome */
+            readonly title: string;
+            readonly status: components["schemas"]["IdeaStatus"];
+            potential: (components["schemas"]["Potential"] | components["schemas"]["NullEnum"]) | null;
+            author: components["schemas"]["PersonOutput"];
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        IdeaUpdateInput: {
+            title: string;
+            description: string;
+            problem: string;
+            proposed_solution: string;
+            expected_benefits: string;
+            category: number | null;
+            /** @description A versão lida antes de editar. */
+            version: number;
         };
         InviteOutput: {
             user: components["schemas"]["UserOutput"];
@@ -957,6 +1222,8 @@ export interface components {
             readonly allowed_actions: components["schemas"]["TaskAction"][];
             project: components["schemas"]["TaskProjectOutput"];
         };
+        /** @enum {unknown} */
+        NullEnum: null;
         OpenWorkOutput: {
             projects: components["schemas"]["LedProjectOutput"][];
             open_tasks: number;
@@ -975,6 +1242,21 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["ActivityOutput"][];
+        };
+        PaginatedIdeaSummaryOutputList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["IdeaSummaryOutput"][];
         };
         PaginatedProjectSummaryOutputList: {
             /** @example 123 */
@@ -996,16 +1278,24 @@ export interface components {
          *     * `users.manage` - Gerenciar contas
          *     * `projects.create` - Criar projetos
          *     * `categories.manage` - Gerenciar categorias
-         *     * `tasks.work` - Receber e comentar tarefas
+         *     * `tasks.work` - Receber tarefas, registrar ideias e comentar
+         *     * `ideas.evaluate` - Avaliar e converter ideias
          * @enum {string}
          */
-        Permission: "team.view" | "users.manage" | "projects.create" | "categories.manage" | "tasks.work";
+        Permission: "team.view" | "users.manage" | "projects.create" | "categories.manage" | "tasks.work" | "ideas.evaluate";
         /** @description O mínimo para identificar alguém em um projeto. */
         PersonOutput: {
             readonly id: number;
             /** Nome completo */
             readonly full_name: string;
         };
+        /**
+         * @description * `low` - Baixo
+         *     * `medium` - Médio
+         *     * `high` - Alto
+         * @enum {string}
+         */
+        Potential: "low" | "medium" | "high";
         /**
          * @description * `low` - Baixa
          *     * `medium` - Média
@@ -1119,6 +1409,7 @@ export interface components {
             readonly actual_end: string | null;
             readonly members: components["schemas"]["PersonOutput"][];
             links: components["schemas"]["ProjectLinkOutput"][];
+            source_idea: components["schemas"]["TitledOutput"] | null;
             readonly version: number;
         };
         /**
@@ -1292,6 +1583,11 @@ export interface components {
             due_date: string | null;
             /** @description A versão lida antes de editar. */
             version: number;
+        };
+        /** @description O bastante para citar e abrir uma ideia ou uma tarefa. */
+        TitledOutput: {
+            id: number;
+            title: string;
         };
         /**
          * @description * `edit` - Editar nome e e-mail
@@ -1548,52 +1844,6 @@ export interface operations {
             };
         };
     };
-    edit_comment: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                comment_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CommentInput"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TaskOutput"];
-                };
-            };
-        };
-    };
-    delete_comment: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                comment_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TaskOutput"];
-                };
-            };
-        };
-    };
     health: {
         parameters: {
             query?: never;
@@ -1617,6 +1867,319 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Health"];
+                };
+            };
+        };
+    };
+    list_ideas: {
+        parameters: {
+            query?: {
+                /** @description Um número de página dentro do conjunto de resultados paginado. */
+                page?: number;
+                search?: string;
+                /**
+                 * @description * `new` - Nova ideia
+                 *     * `in_review` - Em avaliação
+                 *     * `approved` - Aprovada
+                 *     * `rejected` - Rejeitada
+                 *     * `converted` - Convertida em projeto
+                 */
+                status?: "new" | "in_review" | "approved" | "rejected" | "converted";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedIdeaSummaryOutputList"];
+                };
+            };
+        };
+    };
+    create_idea: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IdeaInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdeaOutput"];
+                };
+            };
+        };
+    };
+    get_idea: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                idea_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdeaOutput"];
+                };
+            };
+        };
+    };
+    update_idea: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                idea_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IdeaUpdateInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdeaOutput"];
+                };
+            };
+        };
+    };
+    delete_idea: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                idea_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_idea_activity: {
+        parameters: {
+            query?: {
+                /** @description Um número de página dentro do conjunto de resultados paginado. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                idea_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedActivityOutputList"];
+                };
+            };
+        };
+    };
+    approve_idea: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                idea_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApproveInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdeaOutput"];
+                };
+            };
+        };
+    };
+    add_idea_comment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                idea_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommentInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdeaOutput"];
+                };
+            };
+        };
+    };
+    edit_idea_comment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comment_id: number;
+                idea_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommentInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdeaOutput"];
+                };
+            };
+        };
+    };
+    delete_idea_comment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comment_id: number;
+                idea_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdeaOutput"];
+                };
+            };
+        };
+    };
+    convert_idea: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                idea_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConvertInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdeaOutput"];
+                };
+            };
+        };
+    };
+    evaluate_idea: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                idea_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdeaOutput"];
+                };
+            };
+        };
+    };
+    reject_idea: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                idea_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdeaOutput"];
                 };
             };
         };
@@ -2352,7 +2915,7 @@ export interface operations {
             };
         };
     };
-    add_comment: {
+    add_task_comment: {
         parameters: {
             query?: never;
             header?: never;
@@ -2368,6 +2931,54 @@ export interface operations {
         };
         responses: {
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskOutput"];
+                };
+            };
+        };
+    };
+    edit_task_comment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comment_id: number;
+                task_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommentInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskOutput"];
+                };
+            };
+        };
+    };
+    delete_task_comment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comment_id: number;
+                task_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };

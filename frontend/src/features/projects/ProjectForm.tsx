@@ -26,7 +26,9 @@ const FIELDS = [
 /** Campos vazios são texto na tela e `null` na API. */
 type Values = Record<(typeof FIELDS)[number], string> & { priority: Priority }
 
-function toValues(project?: Project): Values {
+export type InitialProject = Pick<Project, (typeof FIELDS)[number]>
+
+function toValues(project?: InitialProject): Values {
   return {
     name: project?.name ?? '',
     objective: project?.objective ?? '',
@@ -52,15 +54,16 @@ const required = (message: string) => ({
 })
 
 type Props = {
-  project?: Project
+  /** O projeto em edição ou o que a ideia já preenche. */
+  initial?: InitialProject
   submitLabel: string
   cancelTo: string
   onSubmit: (input: ProjectInput) => Promise<void>
 }
 
-export function ProjectForm({ project, submitLabel, cancelTo, onSubmit }: Props) {
+export function ProjectForm({ initial, submitLabel, cancelTo, onSubmit }: Props) {
   // A categoria atual continua na lista mesmo que tenha sido desativada.
-  const [current] = useState(project?.category)
+  const [current] = useState(initial?.category)
   const categories = useCategories()
   const options = (categories.data ?? []).filter(
     ({ id, is_active }) => is_active && id !== current?.id,
@@ -68,7 +71,7 @@ export function ProjectForm({ project, submitLabel, cancelTo, onSubmit }: Props)
   if (current) options.unshift(current)
 
   const { register, handleSubmit, setError, getValues, formState } = useForm<Values>({
-    defaultValues: toValues(project),
+    defaultValues: toValues(initial),
   })
   const { errors } = formState
 

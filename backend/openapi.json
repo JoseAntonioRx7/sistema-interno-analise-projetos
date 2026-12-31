@@ -279,86 +279,6 @@
                 }
             }
         },
-        "/api/v1/comments/{comment_id}": {
-            "put": {
-                "operationId": "edit_comment",
-                "description": "Toda alteração devolve a tarefa completa, com as ações que passaram a valer.",
-                "parameters": [
-                    {
-                        "in": "path",
-                        "name": "comment_id",
-                        "schema": {
-                            "type": "integer"
-                        },
-                        "required": true
-                    }
-                ],
-                "tags": [
-                    "comments"
-                ],
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/CommentInput"
-                            }
-                        }
-                    },
-                    "required": true
-                },
-                "security": [
-                    {
-                        "cookieAuth": []
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/TaskOutput"
-                                }
-                            }
-                        },
-                        "description": ""
-                    }
-                }
-            },
-            "delete": {
-                "operationId": "delete_comment",
-                "description": "Toda alteração devolve a tarefa completa, com as ações que passaram a valer.",
-                "parameters": [
-                    {
-                        "in": "path",
-                        "name": "comment_id",
-                        "schema": {
-                            "type": "integer"
-                        },
-                        "required": true
-                    }
-                ],
-                "tags": [
-                    "comments"
-                ],
-                "security": [
-                    {
-                        "cookieAuth": []
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/TaskOutput"
-                                }
-                            }
-                        },
-                        "description": ""
-                    }
-                }
-            }
-        },
         "/api/v1/health": {
             "get": {
                 "operationId": "health",
@@ -382,6 +302,569 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/Health"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/ideas": {
+            "get": {
+                "operationId": "list_ideas",
+                "description": "Toda alteração devolve a ideia completa, com as ações que passaram a valer.",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "required": false,
+                        "in": "query",
+                        "description": "Um número de página dentro do conjunto de resultados paginado.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "search",
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 150
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "status",
+                        "schema": {
+                            "enum": [
+                                "new",
+                                "in_review",
+                                "approved",
+                                "rejected",
+                                "converted"
+                            ],
+                            "type": "string",
+                            "minLength": 1
+                        },
+                        "description": "* `new` - Nova ideia\n* `in_review` - Em avaliação\n* `approved` - Aprovada\n* `rejected` - Rejeitada\n* `converted` - Convertida em projeto"
+                    }
+                ],
+                "tags": [
+                    "ideas"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PaginatedIdeaSummaryOutputList"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "post": {
+                "operationId": "create_idea",
+                "description": "Toda alteração devolve a ideia completa, com as ações que passaram a valer.",
+                "tags": [
+                    "ideas"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/IdeaInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/IdeaOutput"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/ideas/{idea_id}": {
+            "get": {
+                "operationId": "get_idea",
+                "description": "Toda alteração devolve a ideia completa, com as ações que passaram a valer.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "idea_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "ideas"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/IdeaOutput"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "put": {
+                "operationId": "update_idea",
+                "description": "Toda alteração devolve a ideia completa, com as ações que passaram a valer.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "idea_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "ideas"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/IdeaUpdateInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/IdeaOutput"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "delete_idea",
+                "description": "Toda alteração devolve a ideia completa, com as ações que passaram a valer.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "idea_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "ideas"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
+        "/api/v1/ideas/{idea_id}/activity": {
+            "get": {
+                "operationId": "list_idea_activity",
+                "description": "Base do histórico de um projeto, de uma tarefa ou de uma ideia.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "idea_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    },
+                    {
+                        "name": "page",
+                        "required": false,
+                        "in": "query",
+                        "description": "Um número de página dentro do conjunto de resultados paginado.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "tags": [
+                    "ideas"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PaginatedActivityOutputList"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/ideas/{idea_id}/approve": {
+            "post": {
+                "operationId": "approve_idea",
+                "description": "Toda alteração devolve a ideia completa, com as ações que passaram a valer.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "idea_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "ideas"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ApproveInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/IdeaOutput"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/ideas/{idea_id}/comments": {
+            "post": {
+                "operationId": "add_idea_comment",
+                "description": "Toda alteração devolve a ideia completa, com as ações que passaram a valer.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "idea_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "ideas"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CommentInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/IdeaOutput"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/ideas/{idea_id}/comments/{comment_id}": {
+            "put": {
+                "operationId": "edit_idea_comment",
+                "description": "Toda alteração devolve a ideia completa, com as ações que passaram a valer.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "comment_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "idea_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "ideas"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CommentInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/IdeaOutput"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "delete_idea_comment",
+                "description": "Toda alteração devolve a ideia completa, com as ações que passaram a valer.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "comment_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "idea_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "ideas"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/IdeaOutput"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/ideas/{idea_id}/convert": {
+            "post": {
+                "operationId": "convert_idea",
+                "description": "Toda alteração devolve a ideia completa, com as ações que passaram a valer.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "idea_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "ideas"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ConvertInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/IdeaOutput"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/ideas/{idea_id}/evaluate": {
+            "post": {
+                "operationId": "evaluate_idea",
+                "description": "Toda alteração devolve a ideia completa, com as ações que passaram a valer.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "idea_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "ideas"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/IdeaOutput"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/ideas/{idea_id}/reject": {
+            "post": {
+                "operationId": "reject_idea",
+                "description": "Toda alteração devolve a ideia completa, com as ações que passaram a valer.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "idea_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "ideas"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ReasonInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/IdeaOutput"
                                 }
                             }
                         },
@@ -672,7 +1155,7 @@
         "/api/v1/projects/{project_id}/activity": {
             "get": {
                 "operationId": "list_project_activity",
-                "description": "Base do histórico de um projeto ou de uma tarefa.",
+                "description": "Base do histórico de um projeto, de uma tarefa ou de uma ideia.",
                 "parameters": [
                     {
                         "name": "page",
@@ -1661,7 +2144,7 @@
         "/api/v1/tasks/{task_id}/activity": {
             "get": {
                 "operationId": "list_task_activity",
-                "description": "Base do histórico de um projeto ou de uma tarefa.",
+                "description": "Base do histórico de um projeto, de uma tarefa ou de uma ideia.",
                 "parameters": [
                     {
                         "name": "page",
@@ -1705,7 +2188,7 @@
         },
         "/api/v1/tasks/{task_id}/comments": {
             "post": {
-                "operationId": "add_comment",
+                "operationId": "add_task_comment",
                 "description": "Toda alteração devolve a tarefa completa, com as ações que passaram a valer.",
                 "parameters": [
                     {
@@ -1737,6 +2220,102 @@
                 ],
                 "responses": {
                     "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TaskOutput"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/tasks/{task_id}/comments/{comment_id}": {
+            "put": {
+                "operationId": "edit_task_comment",
+                "description": "Toda alteração devolve a tarefa completa, com as ações que passaram a valer.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "comment_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "task_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "tasks"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CommentInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TaskOutput"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "delete_task_comment",
+                "description": "Toda alteração devolve a tarefa completa, com as ações que passaram a valer.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "comment_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "task_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "tasks"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -2151,11 +2730,21 @@
                     "task.commented",
                     "task.comment_edited",
                     "task.comment_deleted",
+                    "idea.created",
+                    "idea.updated",
+                    "idea.evaluation_started",
+                    "idea.approved",
+                    "idea.rejected",
+                    "idea.converted",
+                    "idea.deleted",
+                    "idea.commented",
+                    "idea.comment_edited",
+                    "idea.comment_deleted",
                     "category.created",
                     "category.updated"
                 ],
                 "type": "string",
-                "description": "* `user.invited` - Pessoa convidada\n* `user.link_created` - Link de acesso gerado\n* `user.password_set` - Senha definida por link\n* `user.password_changed` - Senha alterada\n* `user.updated` - Dados da conta alterados\n* `user.role_changed` - Perfil de acesso alterado\n* `user.deactivated` - Conta desativada\n* `user.reactivated` - Conta reativada\n* `project.created` - Projeto criado\n* `project.updated` - Projeto editado\n* `project.published` - Projeto publicado\n* `project.withdrawn` - Projeto recolhido para planejamento\n* `project.started` - Projeto iniciado\n* `project.claimed` - Projeto assumido\n* `project.assigned` - Líder designado\n* `project.leader_changed` - Líder trocado\n* `project.released` - Projeto devolvido\n* `project.held` - Projeto em espera\n* `project.blocked` - Projeto bloqueado\n* `project.resumed` - Projeto retomado\n* `project.completed` - Projeto concluído\n* `project.reopened` - Projeto reaberto\n* `project.cancelled` - Projeto cancelado\n* `project.reactivated` - Projeto reativado\n* `project.deleted` - Projeto excluído\n* `project.member_added` - Colaborador adicionado\n* `project.member_removed` - Colaborador removido\n* `project.link_added` - Link adicionado\n* `project.link_removed` - Link removido\n* `task.created` - Tarefa criada\n* `task.updated` - Tarefa editada\n* `task.taken` - Tarefa assumida\n* `task.moved` - Status da tarefa alterado\n* `task.completed` - Tarefa concluída\n* `task.reopened` - Tarefa reaberta\n* `task.deleted` - Tarefa excluída\n* `task.unassigned` - Tarefas sem responsável\n* `task.commented` - Tarefa comentada\n* `task.comment_edited` - Comentário editado\n* `task.comment_deleted` - Comentário excluído\n* `category.created` - Categoria criada\n* `category.updated` - Categoria alterada"
+                "description": "* `user.invited` - Pessoa convidada\n* `user.link_created` - Link de acesso gerado\n* `user.password_set` - Senha definida por link\n* `user.password_changed` - Senha alterada\n* `user.updated` - Dados da conta alterados\n* `user.role_changed` - Perfil de acesso alterado\n* `user.deactivated` - Conta desativada\n* `user.reactivated` - Conta reativada\n* `project.created` - Projeto criado\n* `project.updated` - Projeto editado\n* `project.published` - Projeto publicado\n* `project.withdrawn` - Projeto recolhido para planejamento\n* `project.started` - Projeto iniciado\n* `project.claimed` - Projeto assumido\n* `project.assigned` - Líder designado\n* `project.leader_changed` - Líder trocado\n* `project.released` - Projeto devolvido\n* `project.held` - Projeto em espera\n* `project.blocked` - Projeto bloqueado\n* `project.resumed` - Projeto retomado\n* `project.completed` - Projeto concluído\n* `project.reopened` - Projeto reaberto\n* `project.cancelled` - Projeto cancelado\n* `project.reactivated` - Projeto reativado\n* `project.deleted` - Projeto excluído\n* `project.member_added` - Colaborador adicionado\n* `project.member_removed` - Colaborador removido\n* `project.link_added` - Link adicionado\n* `project.link_removed` - Link removido\n* `task.created` - Tarefa criada\n* `task.updated` - Tarefa editada\n* `task.taken` - Tarefa assumida\n* `task.moved` - Status da tarefa alterado\n* `task.completed` - Tarefa concluída\n* `task.reopened` - Tarefa reaberta\n* `task.deleted` - Tarefa excluída\n* `task.unassigned` - Tarefas sem responsável\n* `task.commented` - Tarefa comentada\n* `task.comment_edited` - Comentário editado\n* `task.comment_deleted` - Comentário excluído\n* `idea.created` - Ideia registrada\n* `idea.updated` - Ideia editada\n* `idea.evaluation_started` - Ideia em avaliação\n* `idea.approved` - Ideia aprovada\n* `idea.rejected` - Ideia rejeitada\n* `idea.converted` - Ideia convertida em projeto\n* `idea.deleted` - Ideia excluída\n* `idea.commented` - Ideia comentada\n* `idea.comment_edited` - Comentário da ideia editado\n* `idea.comment_deleted` - Comentário da ideia excluído\n* `category.created` - Categoria criada\n* `category.updated` - Categoria alterada"
             },
             "ActivityOutput": {
                 "type": "object",
@@ -2200,7 +2789,15 @@
                     "task": {
                         "allOf": [
                             {
-                                "$ref": "#/components/schemas/ActivityTaskOutput"
+                                "$ref": "#/components/schemas/TitledOutput"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "idea": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/TitledOutput"
                             }
                         ],
                         "nullable": true
@@ -2222,24 +2819,21 @@
                     "changes",
                     "created_at",
                     "id",
+                    "idea",
                     "previous_person",
                     "target_user",
                     "task"
                 ]
             },
-            "ActivityTaskOutput": {
+            "ApproveInput": {
                 "type": "object",
                 "properties": {
-                    "id": {
-                        "type": "integer"
-                    },
-                    "title": {
-                        "type": "string"
+                    "potential": {
+                        "$ref": "#/components/schemas/Potential"
                     }
                 },
                 "required": [
-                    "id",
-                    "title"
+                    "potential"
                 ]
             },
             "CategoryInput": {
@@ -2359,6 +2953,7 @@
             },
             "CommentOutput": {
                 "type": "object",
+                "description": "Espera `can_comment` no contexto.",
                 "properties": {
                     "id": {
                         "type": "integer",
@@ -2398,6 +2993,64 @@
                     "created_at",
                     "edited_at",
                     "id"
+                ]
+            },
+            "ConvertInput": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "maxLength": 150
+                    },
+                    "objective": {
+                        "type": "string",
+                        "maxLength": 2000
+                    },
+                    "problem": {
+                        "type": "string",
+                        "maxLength": 2000
+                    },
+                    "description": {
+                        "type": "string",
+                        "maxLength": 5000
+                    },
+                    "notes": {
+                        "type": "string",
+                        "maxLength": 5000
+                    },
+                    "category": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "priority": {
+                        "$ref": "#/components/schemas/Priority"
+                    },
+                    "planned_start": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "planned_end": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "version": {
+                        "type": "integer",
+                        "description": "A versão da ideia que preencheu o formulário."
+                    }
+                },
+                "required": [
+                    "category",
+                    "description",
+                    "name",
+                    "notes",
+                    "objective",
+                    "planned_end",
+                    "planned_start",
+                    "priority",
+                    "problem",
+                    "version"
                 ]
             },
             "DatabaseEnum": {
@@ -2445,6 +3098,312 @@
                 },
                 "required": [
                     "database"
+                ]
+            },
+            "IdeaAction": {
+                "enum": [
+                    "edit",
+                    "evaluate",
+                    "approve",
+                    "reject",
+                    "convert",
+                    "delete",
+                    "comment"
+                ],
+                "type": "string",
+                "description": "* `edit` - Editar\n* `evaluate` - Colocar em avaliação\n* `approve` - Aprovar\n* `reject` - Rejeitar\n* `convert` - Converter em projeto\n* `delete` - Excluir\n* `comment` - Comentar"
+            },
+            "IdeaInput": {
+                "type": "object",
+                "properties": {
+                    "title": {
+                        "type": "string",
+                        "maxLength": 150
+                    },
+                    "description": {
+                        "type": "string",
+                        "maxLength": 2400
+                    },
+                    "problem": {
+                        "type": "string",
+                        "maxLength": 2000
+                    },
+                    "proposed_solution": {
+                        "type": "string",
+                        "maxLength": 2400
+                    },
+                    "expected_benefits": {
+                        "type": "string",
+                        "maxLength": 2000
+                    },
+                    "category": {
+                        "type": "integer",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "category",
+                    "description",
+                    "expected_benefits",
+                    "problem",
+                    "proposed_solution",
+                    "title"
+                ]
+            },
+            "IdeaOutput": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "title": {
+                        "type": "string",
+                        "readOnly": true,
+                        "title": "Nome"
+                    },
+                    "status": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/IdeaStatus"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "potential": {
+                        "nullable": true,
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/Potential"
+                            },
+                            {
+                                "$ref": "#/components/schemas/NullEnum"
+                            }
+                        ]
+                    },
+                    "author": {
+                        "$ref": "#/components/schemas/PersonOutput"
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    },
+                    "description": {
+                        "type": "string",
+                        "readOnly": true,
+                        "title": "Descrição"
+                    },
+                    "problem": {
+                        "type": "string",
+                        "readOnly": true,
+                        "title": "Problema identificado"
+                    },
+                    "proposed_solution": {
+                        "type": "string",
+                        "readOnly": true,
+                        "title": "Solução proposta"
+                    },
+                    "expected_benefits": {
+                        "type": "string",
+                        "readOnly": true,
+                        "title": "Benefícios esperados"
+                    },
+                    "category": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/CategoryOutput"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "evaluated_by": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/PersonOutput"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "evaluated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "decision_reason": {
+                        "type": "string",
+                        "readOnly": true,
+                        "title": "Justificativa"
+                    },
+                    "project": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/IdeaProjectOutput"
+                            }
+                        ],
+                        "nullable": true,
+                        "readOnly": true,
+                        "description": "O projeto criado pela conversão. Nulo também se ele foi excluído."
+                    },
+                    "comments": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CommentOutput"
+                        },
+                        "readOnly": true
+                    },
+                    "version": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "allowed_actions": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/IdeaAction"
+                        },
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "allowed_actions",
+                    "author",
+                    "category",
+                    "comments",
+                    "created_at",
+                    "decision_reason",
+                    "description",
+                    "evaluated_at",
+                    "evaluated_by",
+                    "expected_benefits",
+                    "id",
+                    "potential",
+                    "problem",
+                    "project",
+                    "proposed_solution",
+                    "status",
+                    "title",
+                    "version"
+                ]
+            },
+            "IdeaProjectOutput": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "name": {
+                        "type": "string",
+                        "readOnly": true,
+                        "title": "Nome"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name"
+                ]
+            },
+            "IdeaStatus": {
+                "enum": [
+                    "new",
+                    "in_review",
+                    "approved",
+                    "rejected",
+                    "converted"
+                ],
+                "type": "string",
+                "description": "* `new` - Nova ideia\n* `in_review` - Em avaliação\n* `approved` - Aprovada\n* `rejected` - Rejeitada\n* `converted` - Convertida em projeto"
+            },
+            "IdeaSummaryOutput": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "title": {
+                        "type": "string",
+                        "readOnly": true,
+                        "title": "Nome"
+                    },
+                    "status": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/IdeaStatus"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "potential": {
+                        "nullable": true,
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/Potential"
+                            },
+                            {
+                                "$ref": "#/components/schemas/NullEnum"
+                            }
+                        ]
+                    },
+                    "author": {
+                        "$ref": "#/components/schemas/PersonOutput"
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "author",
+                    "created_at",
+                    "id",
+                    "potential",
+                    "status",
+                    "title"
+                ]
+            },
+            "IdeaUpdateInput": {
+                "type": "object",
+                "properties": {
+                    "title": {
+                        "type": "string",
+                        "maxLength": 150
+                    },
+                    "description": {
+                        "type": "string",
+                        "maxLength": 2400
+                    },
+                    "problem": {
+                        "type": "string",
+                        "maxLength": 2000
+                    },
+                    "proposed_solution": {
+                        "type": "string",
+                        "maxLength": 2400
+                    },
+                    "expected_benefits": {
+                        "type": "string",
+                        "maxLength": 2000
+                    },
+                    "category": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "version": {
+                        "type": "integer",
+                        "description": "A versão lida antes de editar."
+                    }
+                },
+                "required": [
+                    "category",
+                    "description",
+                    "expected_benefits",
+                    "problem",
+                    "proposed_solution",
+                    "title",
+                    "version"
                 ]
             },
             "InviteOutput": {
@@ -2685,6 +3644,11 @@
                     "title"
                 ]
             },
+            "NullEnum": {
+                "enum": [
+                    null
+                ]
+            },
             "OpenWorkOutput": {
                 "type": "object",
                 "properties": {
@@ -2734,6 +3698,37 @@
                     }
                 }
             },
+            "PaginatedIdeaSummaryOutputList": {
+                "type": "object",
+                "required": [
+                    "count",
+                    "results"
+                ],
+                "properties": {
+                    "count": {
+                        "type": "integer",
+                        "example": 123
+                    },
+                    "next": {
+                        "type": "string",
+                        "nullable": true,
+                        "format": "uri",
+                        "example": "http://api.example.org/accounts/?page=4"
+                    },
+                    "previous": {
+                        "type": "string",
+                        "nullable": true,
+                        "format": "uri",
+                        "example": "http://api.example.org/accounts/?page=2"
+                    },
+                    "results": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/IdeaSummaryOutput"
+                        }
+                    }
+                }
+            },
             "PaginatedProjectSummaryOutputList": {
                 "type": "object",
                 "required": [
@@ -2771,10 +3766,11 @@
                     "users.manage",
                     "projects.create",
                     "categories.manage",
-                    "tasks.work"
+                    "tasks.work",
+                    "ideas.evaluate"
                 ],
                 "type": "string",
-                "description": "* `team.view` - Ver a equipe\n* `users.manage` - Gerenciar contas\n* `projects.create` - Criar projetos\n* `categories.manage` - Gerenciar categorias\n* `tasks.work` - Receber e comentar tarefas"
+                "description": "* `team.view` - Ver a equipe\n* `users.manage` - Gerenciar contas\n* `projects.create` - Criar projetos\n* `categories.manage` - Gerenciar categorias\n* `tasks.work` - Receber tarefas, registrar ideias e comentar\n* `ideas.evaluate` - Avaliar e converter ideias"
             },
             "PersonOutput": {
                 "type": "object",
@@ -2794,6 +3790,15 @@
                     "full_name",
                     "id"
                 ]
+            },
+            "Potential": {
+                "enum": [
+                    "low",
+                    "medium",
+                    "high"
+                ],
+                "type": "string",
+                "description": "* `low` - Baixo\n* `medium` - Médio\n* `high` - Alto"
             },
             "Priority": {
                 "enum": [
@@ -3089,6 +4094,14 @@
                             "$ref": "#/components/schemas/ProjectLinkOutput"
                         }
                     },
+                    "source_idea": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/TitledOutput"
+                            }
+                        ],
+                        "nullable": true
+                    },
                     "version": {
                         "type": "integer",
                         "readOnly": true
@@ -3114,6 +4127,7 @@
                     "priority",
                     "problem",
                     "progress",
+                    "source_idea",
                     "status",
                     "status_changed_at",
                     "status_reason",
@@ -3697,6 +4711,22 @@
                     "start_date",
                     "title",
                     "version"
+                ]
+            },
+            "TitledOutput": {
+                "type": "object",
+                "description": "O bastante para citar e abrir uma ideia ou uma tarefa.",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "title": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "title"
                 ]
             },
             "UserAction": {

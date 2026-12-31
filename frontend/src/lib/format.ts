@@ -26,6 +26,9 @@ export function formatDate(day: string): string {
 // Este idioma escreve a data como a API: 2027-01-31.
 const isoDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' })
 
+/** O dia de um instante, como "31 dez. 2026", no calendário do Brasil. */
+export const formatDay = (iso: string) => formatDate(isoDay.format(new Date(iso)))
+
 /** Hoje, mais ou menos alguns dias, no calendário do Brasil. */
 export function dayFromToday(days: number): string {
   const day = new Date(`${isoDay.format(new Date())}T00:00:00Z`)
@@ -40,3 +43,6 @@ export function normalize(text: string): string {
     .replace(/\p{Diacritic}/gu, '')
     .toLowerCase()
 }
+
+export const plural = (count: number, one: string, many: string) =>
+  `${count} ${count === 1 ? one : many}`

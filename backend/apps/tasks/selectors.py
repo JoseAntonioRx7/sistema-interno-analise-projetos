@@ -3,10 +3,11 @@ from django.db.models import Count, F, Prefetch, Q, QuerySet
 from apps.accounts.models import User
 from apps.accounts.selectors import people_for_work
 from apps.activity.models import ActivityLog
+from apps.comments.models import Comment
 from apps.projects.models import Project, ProjectMember
 
 from . import policies
-from .models import Comment, Task
+from .models import Task
 
 
 def _summaries() -> QuerySet[Task]:

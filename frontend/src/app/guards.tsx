@@ -1,4 +1,4 @@
-import { Navigate, Outlet, useLocation, useOutletContext } from 'react-router'
+import { Navigate, Outlet, ScrollRestoration, useLocation, useOutletContext } from 'react-router'
 
 import { Button } from '@/components/ui/Button'
 import { AccountPage } from '@/features/account/AccountPage'
@@ -9,7 +9,15 @@ import { AppShell } from './AppShell'
 /** Descobre quem está conectado antes de mostrar qualquer página. */
 export function Root() {
   const me = useMe()
-  if (me.data !== undefined) return <Outlet />
+  if (me.data !== undefined) {
+    return (
+      <>
+        <Outlet />
+        {/* Página nova começa do topo; voltar recupera a posição de antes. */}
+        <ScrollRestoration />
+      </>
+    )
+  }
   if (me.isPending) {
     return (
       <p role="status" className="p-12 text-ink-muted">

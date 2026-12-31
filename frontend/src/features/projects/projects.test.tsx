@@ -2,10 +2,11 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
+import type { Activity } from '@/features/activity/api'
+import { describe as phrase, details } from '@/features/activity/history'
 import { admin, apiError, member, renderApp } from '@/test-utils'
 
-import type { Activity, Project, ProjectSummary } from './api'
-import { describe as phrase, details } from './history'
+import type { Project, ProjectSummary } from './api'
 
 const summary: ProjectSummary = {
   id: 7,
@@ -33,6 +34,7 @@ const project: Project = {
   actual_end: null,
   members: [{ id: 4, full_name: 'Rui Demo' }],
   links: [{ id: 9, title: 'Contrato', url: 'https://exemplo.local/contrato' }],
+  source_idea: null,
   version: 5,
   allowed_actions: ['edit', 'manage_members', 'hold', 'block', 'complete', 'cancel'],
 }
@@ -334,6 +336,7 @@ describe('histórico', () => {
     target_user: null,
     previous_person: null,
     task: null,
+    idea: null,
     changes: {},
     created_at: '2026-12-30T12:00:00Z',
     ...values,

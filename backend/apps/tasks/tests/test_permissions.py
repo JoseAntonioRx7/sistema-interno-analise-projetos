@@ -1,7 +1,7 @@
 import pytest
 
+from apps.comments.models import Comment
 from apps.projects.models import Project
-from apps.tasks.models import Comment
 
 Status = Project.Status
 MANAGERS = {"admin", "coordinator"}
@@ -27,8 +27,8 @@ ROUTES = [
     ("DELETE", "/tasks/{task}", None, 204, WITH_LEADER),
     ("POST", "/tasks/{free}/take", None, 200, {"leader", "creator", "assignee", "helper"}),
     ("POST", "/tasks/{task}/comments", COMMENT, 201, WORKERS),
-    ("PUT", "/comments/{comment}", COMMENT, 200, {"helper"}),
-    ("DELETE", "/comments/{comment}", None, 200, {"helper", "admin"}),
+    ("PUT", "/tasks/{task}/comments/{comment}", COMMENT, 200, {"helper"}),
+    ("DELETE", "/tasks/{task}/comments/{comment}", None, 200, {"helper", "admin"}),
 ]
 
 
@@ -138,7 +138,7 @@ def test_tasks_of_closed_projects_are_read_only(
         client.api("POST", f"/tasks/{task.pk}/move", MOVE),
         client.api("DELETE", f"/tasks/{task.pk}"),
         client.api("POST", f"/tasks/{task.pk}/comments", COMMENT),
-        client.api("DELETE", f"/comments/{comment.pk}"),
+        client.api("DELETE", f"/tasks/{task.pk}/comments/{comment.pk}"),
     ]
     assert [(call.status_code, call.json()["code"]) for call in calls] == [
         (409, "project_closed")

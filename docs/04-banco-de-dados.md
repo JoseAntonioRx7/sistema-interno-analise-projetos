@@ -113,6 +113,7 @@ erDiagram
         bigint evaluated_by_id FK
         timestamptz evaluated_at
         text decision_reason
+        int version
         timestamptz created_at
         timestamptz updated_at
         timestamptz deleted_at
@@ -212,11 +213,14 @@ O serviço valida primeiro e devolve mensagens claras. O banco é a última barr
 | Fim real não antecede o início real | `CHECK` em `PROJECT` |
 | Prazo da tarefa não antecede seu início | `CHECK` em `TASK` |
 | Ideia rejeitada tem justificativa | `CHECK` em `IDEA` |
+| Ideia aprovada tem potencial | `CHECK` em `IDEA` |
 | Pessoa não se repete no mesmo projeto | `UNIQUE (project_id, user_id)` |
 | Categoria não se repete, sem diferenciar maiúsculas | `UNIQUE` em `lower(name)` |
 | Link de projeto só aponta para `http` ou `https` | `CHECK` em `PROJECT_LINK` |
 
-Na fase de modelagem, para cada linha, tentei gravar um dado inválido em um PostgreSQL 16 temporário e o banco recusou. O teste usou SQL direto. As migrações do Django são a fonte oficial do esquema, e cada etapa traz as mesmas verificações como testes automatizados. Até agora, isso vale para usuários, projetos, colaboradores, links, categorias e tarefas. `ACTIVITY_LOG` já tem autor, usuário afetado, projeto e tarefa; a referência a ideia entra na Etapa 5. Até lá, `COMMENT` só tem `task_id`, obrigatório; com `idea_id` vem também a restrição de alvo único.
+Na fase de modelagem, para cada linha, tentei gravar um dado inválido em um PostgreSQL 16 temporário e o banco recusou. O teste usou SQL direto. As migrações do Django são a fonte oficial do esquema, e cada etapa traz as mesmas verificações como testes automatizados. Todas as linhas da tabela já têm esse teste.
+
+Descrição e solução da ideia têm limite de 2.400 caracteres cada, porque juntas viram a descrição do projeto, que aceita 5.000. A conversão grava um só registro em `ACTIVITY_LOG`, com `idea_id` e `project_id`, e por isso aparece no histórico dos dois.
 
 Ficam só no serviço, porque envolvem mais de uma tabela: transições de status, responsável da tarefa pertencer ao projeto, líder ativo e não Visualizador, e existir ao menos um Administrador.
 

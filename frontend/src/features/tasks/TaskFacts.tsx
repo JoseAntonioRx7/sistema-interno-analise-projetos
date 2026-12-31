@@ -1,8 +1,7 @@
 import { PRIORITIES } from '@/features/projects/labels'
-import { formatDate } from '@/lib/format'
+import { formatDate, plural } from '@/lib/format'
 
 import type { TaskSummary } from './api'
-import { plural } from './labels'
 
 type Props = { task: TaskSummary; showAssignee?: boolean }
 

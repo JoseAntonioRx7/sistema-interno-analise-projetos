@@ -1,19 +1,22 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 
 import { Button } from '@/components/ui/Button'
-import { CONTROL, Select } from '@/components/ui/Field'
+import { Select } from '@/components/ui/Field'
 import { LoadError } from '@/components/ui/LoadError'
 import { Message } from '@/components/ui/Message'
+import { Pager } from '@/components/ui/Pager'
+import { SearchBox } from '@/components/ui/SearchBox'
 import { Tabs } from '@/components/ui/Tabs'
 import { useMe } from '@/features/auth/api'
 import { useCategories } from '@/features/categories/api'
 import { useArrivalNotice } from '@/lib/arrival-notice'
+import { oneOf } from '@/lib/one-of'
 import { formatDate } from '@/lib/format'
 
 import { AvailableProjects } from './AvailableProjects'
 import { ClaimDialog } from './ClaimDialog'
-import { PAGE_SIZE, useProjects, type ProjectFilters, type ProjectSummary } from './api'
+import { useProjects, type ProjectFilters, type ProjectSummary } from './api'
 import { daysLate, PRIORITIES, STATUSES } from './labels'
 import { ProgressBar, taskCount } from './ProgressBar'
 import { StatusBadge } from './StatusBadge'
@@ -25,9 +28,6 @@ const EMPTY = {
   disponiveis: 'Nenhum projeto disponível no momento.',
   meus: 'Você ainda não lidera nem colabora em projetos.',
 }
-
-const oneOf = <T extends string>(options: Record<T, unknown>, value: string | null) =>
-  value !== null && Object.hasOwn(options, value) ? (value as T) : undefined
 
 /** O endereço guarda os filtros. Valores que não existem são ignorados. */
 function readFilters(params: URLSearchParams): ProjectFilters {
@@ -125,6 +125,7 @@ export function ProjectsPage() {
               <Pager
                 page={filters.page ?? 1}
                 total={projects.data.count}
+                noun="projetos"
                 onChange={(page) => change('pagina', page > 1 ? String(page) : '')}
               />
             </div>
@@ -156,6 +157,7 @@ function Filters({ filters, available, onChange }: FiltersProps) {
     <div className="grid grid-cols-2 gap-3 md:grid-cols-[minmax(0,1.6fr)_repeat(3,minmax(0,1fr))]">
       <SearchBox
         label={available ? 'Buscar projeto' : 'Buscar projeto ou líder'}
+        className="col-span-2 md:col-span-1"
         value={filters.search ?? ''}
         onChange={(value) => onChange('busca', value)}
       />
@@ -207,44 +209,6 @@ function Filters({ filters, available, onChange }: FiltersProps) {
         Só atrasados
       </label>
     </div>
-  )
-}
-
-type SearchBoxProps = { label: string; value: string; onChange: (value: string) => void }
-
-function SearchBox({ label, value, onChange }: SearchBoxProps) {
-  const [text, setText] = useState(value)
-  const [applied, setApplied] = useState(value)
-  // O endereço mudou: por esta busca ou por fora dela (limpar filtros, voltar, menu).
-  if (value !== applied) {
-    setApplied(value)
-    if (value !== text.trim()) setText(value)
-  }
-
-  const timer = useRef<number>(undefined)
-  // Ao fim da espera, aplica sobre os filtros atuais, não sobre os de quando começou a digitar.
-  const latest = useRef(onChange)
-  useEffect(() => {
-    latest.current = onChange
-  })
-  useEffect(() => () => window.clearTimeout(timer.current), [])
-
-  return (
-    <input
-      type="search"
-      aria-label={label}
-      placeholder={label}
-      maxLength={150}
-      value={text}
-      onChange={(event) => {
-        const next = event.target.value
-        setText(next)
-        // Espera a pessoa parar de digitar, em vez de consultar a cada letra.
-        window.clearTimeout(timer.current)
-        timer.current = window.setTimeout(() => latest.current(next.trim()), 300)
-      }}
-      className={`${CONTROL} col-span-2 placeholder:text-ink-muted md:col-span-1`}
-    />
   )
 }
 
@@ -328,29 +292,6 @@ function ProjectTable({ projects }: { projects: ProjectSummary[] }) {
           ))}
         </tbody>
       </table>
-    </div>
-  )
-}
-
-type PagerProps = { page: number; total: number; onChange: (page: number) => void }
-
-function Pager({ page, total, onChange }: PagerProps) {
-  if (total <= PAGE_SIZE) return null
-  const first = (page - 1) * PAGE_SIZE + 1
-  const last = Math.min(page * PAGE_SIZE, total)
-  return (
-    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm">
-      <p role="status" className="text-ink-muted">
-        {first} a {last} de {total} projetos
-      </p>
-      <div className="flex gap-3">
-        <Button variant="secondary" disabled={page <= 1} onClick={() => onChange(page - 1)}>
-          Anterior
-        </Button>
-        <Button variant="secondary" disabled={last >= total} onClick={() => onChange(page + 1)}>
-          Próxima
-        </Button>
-      </div>
     </div>
   )
 }

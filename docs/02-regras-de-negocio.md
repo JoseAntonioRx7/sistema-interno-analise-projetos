@@ -91,12 +91,12 @@ Qualquer transição fora do diagrama é recusada com 409.
 
 | Código | Regra |
 |---|---|
-| RN-26 | O autor edita a ideia enquanto ela for **Nova**. Depois disso, só Coordenador e Administrador. |
-| RN-27 | Rejeitar exige justificativa. Uma ideia rejeitada pode voltar para avaliação. |
+| RN-26 | O autor edita a ideia enquanto ela for **Nova**. Depois disso, só Coordenador e Administrador, para que o texto não mude durante a avaliação. |
+| RN-27 | Rejeitar exige justificativa. Uma ideia rejeitada ou aprovada pode voltar para avaliação: a decisão anterior sai da ideia e fica no histórico. |
 | RN-28 | Só ideia **aprovada** pode ser convertida, e **uma única vez**. |
-| RN-29 | A conversão cria o projeto, muda o status da ideia e grava o histórico em uma só transação: ou tudo acontece, ou nada. |
-| RN-30 | A ideia convertida vira registro histórico, em modo leitura. Editar o projeto não altera a ideia. |
-| RN-31 | O **potencial** (baixo, médio ou alto) é definido por quem avalia, não pelo autor. |
+| RN-29 | A conversão cria o projeto, muda o status da ideia e grava o histórico em uma só transação: ou tudo acontece, ou nada. Se a ideia mudou desde que o formulário foi preenchido, a conversão é recusada (RN-38). |
+| RN-30 | A ideia convertida vira registro histórico, em modo leitura, inclusive os comentários. Editar o projeto não altera a ideia, e excluí-lo não permite converter de novo. |
+| RN-31 | O **potencial** (baixo, médio ou alto) é definido por quem avalia, não pelo autor, e é obrigatório para aprovar. |
 
 ```mermaid
 stateDiagram-v2
@@ -152,7 +152,9 @@ O acesso combina o **perfil** da pessoa e sua **relação com o projeto**. Por i
 | Excluir tarefa | ✅ | ✅ | ✅ | — | — | — |
 | Comentar em tarefa | ✅ | ✅ | ✅ | ✅ | ✅ | — |
 | Cadastrar e comentar ideia | ✅ | ✅ | ✅ | ✅ | ✅ | — |
+| Editar ideia | ✅ | ✅ | Se é autor e ela é nova | Se é autor e ela é nova | Se é autor e ela é nova | — |
 | Avaliar e converter ideia | ✅ | ✅ | — | — | — | — |
+| Excluir ideia | ✅ | — | — | — | — | — |
 | Gerenciar categorias | ✅ | ✅ | — | — | — | — |
 | Ver relatórios e carga da equipe | ✅ | ✅ | — | — | — | — |
 | Ver a equipe | ✅ | ✅ | — | — | — | — |
@@ -160,7 +162,8 @@ O acesso combina o **perfil** da pessoa e sua **relação com o projeto**. Por i
 
 - Projeto disponível não tem líder, por isso a coluna Líder não se aplica a assumir.
 - Quem criou uma tarefa ou é responsável por ela edita seus dados e muda o status. Sem liderar nem coordenar, só decide por si: assume a tarefa ou a deixa sem responsável, mas não a passa a outra pessoa.
-- Comentários seguem o projeto: encerrado, ninguém comenta, edita ou exclui (RN-11).
+- Comentários seguem o projeto: encerrado, ninguém comenta, edita ou exclui (RN-11). Os da ideia seguem a ideia (RN-30).
+- Excluir ideia segue a regra dos projetos: só para registros feitos por engano (RN-12). A ideia convertida não pode ser excluída.
 - A própria pessoa vê quantos projetos lidera; a carga dos outros só aparece para Coordenador e Administrador.
 - Colaborador pode assumir para si uma tarefa sem responsável.
 - Comentário pode ser editado pelo autor e removido pelo autor ou pelo Administrador.

@@ -31,6 +31,7 @@ def test_login_opens_a_session_and_ignores_email_case(api, admin, password):
             "projects.create",
             "categories.manage",
             "tasks.work",
+            "ideas.evaluate",
         ],
     }
     assert api.cookies["sessionid"]["httponly"]

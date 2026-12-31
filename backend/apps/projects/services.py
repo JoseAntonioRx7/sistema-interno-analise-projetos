@@ -1,7 +1,5 @@
 """Toda alteração em projetos e categorias passa por aqui."""
 
-from datetime import date
-
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.db.models import Q, QuerySet
@@ -12,6 +10,7 @@ from apps.accounts.models import User
 from apps.accounts.selectors import people_for_work
 from apps.activity.models import ActivityLog
 from apps.activity.services import record
+from apps.core.changes import apply_changes, refuse_stale
 from apps.core.errors import DomainError
 from apps.tasks.models import Task
 from apps.tasks.services import unassign_open_tasks
@@ -81,20 +80,8 @@ def _participant(field: str, user_id: int) -> User:
     return user
 
 
-def _loggable(value):
-    if isinstance(value, date):
-        return value.isoformat()
-    return str(value) if isinstance(value, Category) else value
-
-
 def _apply(project: Project, values: dict) -> dict:
-    """Aplica os valores e devolve o que mudou, no formato do histórico."""
-    changes = {}
-    for name in EDITABLE:
-        old, new = getattr(project, name), values[name]
-        if old != new:
-            changes[name] = [_loggable(old), _loggable(new)]
-            setattr(project, name, new)
+    changes = apply_changes(project, EDITABLE, values)
     if "category" in changes and project.category and not project.category.is_active:
         raise ValidationError({"category": "Esta categoria está desativada. Escolha outra."})
     if (
@@ -112,13 +99,19 @@ def _set_baseline(project: Project) -> None:
         project.baseline_end = project.planned_end
 
 
-@transaction.atomic
-def create_project(*, actor: User, **values) -> Project:
+def build_project(*, actor: User, values: dict, source_idea=None) -> Project:
+    """Cria o projeto na transação de quem chama, que registra a origem no histórico."""
     _require(actor, Permission.CREATE_PROJECTS)
-    project = Project(created_by=actor)
+    project = Project(created_by=actor, source_idea=source_idea)
     _apply(project, values)
     project.full_clean()
     project.save()
+    return project
+
+
+@transaction.atomic
+def create_project(*, actor: User, **values) -> Project:
+    project = build_project(actor=actor, values=values)
     record(Action.PROJECT_CREATED, actor=actor, project=project)
     return project
 
@@ -126,12 +119,7 @@ def create_project(*, actor: User, **values) -> Project:
 @transaction.atomic
 def update_project(*, actor: User, project_id: int, version: int, **values) -> Project:
     project = _lock_project(actor, project_id, ProjectAction.EDIT)
-    if project.version != version:
-        raise DomainError(
-            "stale_version",
-            "Outra pessoa alterou este projeto enquanto você editava. "
-            "Copie o que escreveu, recarregue a página e tente de novo.",
-        )
+    refuse_stale(project, version, "este projeto")
     changes = _apply(project, values)
     if not changes:
         return project

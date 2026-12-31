@@ -1,17 +1,27 @@
+import { useMutation } from '@tanstack/react-query'
 import { useId, useState } from 'react'
 
 import { Button } from '@/components/ui/Button'
 import { TextAreaField } from '@/components/ui/Field'
 import { Message } from '@/components/ui/Message'
+import type { Schemas } from '@/lib/api/client'
 import { formatDateTime } from '@/lib/format'
 
-import { useAddComment, useDeleteComment, useEditComment, type Comment, type Task } from './api'
+type Comment = Schemas['CommentOutput']
+export type CommentEdit = { id: number; body: string }
+/** Vêm da tarefa ou da ideia, que atualizam os próprios dados. */
+type Actions = {
+  add: (body: string) => Promise<unknown>
+  edit: (edit: CommentEdit) => Promise<unknown>
+  remove: (id: number) => Promise<unknown>
+}
+type Props = { comments: readonly Comment[]; canComment: boolean; actions: Actions }
 
 const LINK = 'min-h-9 text-sm font-medium text-ink-muted hover:underline'
 
-export function Comments({ task }: { task: Task }) {
+export function Comments({ comments, canComment, actions }: Props) {
   const titleId = useId()
-  const add = useAddComment(task.id)
+  const add = useMutation({ mutationFn: actions.add })
   const [draft, setDraft] = useState('')
 
   return (
@@ -19,16 +29,16 @@ export function Comments({ task }: { task: Task }) {
       <h3 id={titleId} className="font-semibold">
         Comentários
       </h3>
-      {task.comments.length === 0 ? (
+      {comments.length === 0 ? (
         <p className="mt-1.5 text-sm text-ink-muted">Nenhum comentário.</p>
       ) : (
         <ul className="mt-1 divide-y divide-line">
-          {task.comments.map((comment) => (
-            <CommentItem key={comment.id} comment={comment} />
+          {comments.map((comment) => (
+            <CommentItem key={comment.id} comment={comment} actions={actions} />
           ))}
         </ul>
       )}
-      {task.allowed_actions.includes('comment') && (
+      {canComment && (
         <form
           className="mt-4 space-y-3"
           onSubmit={(event) => {
@@ -52,12 +62,12 @@ export function Comments({ task }: { task: Task }) {
   )
 }
 
-function CommentItem({ comment }: { comment: Comment }) {
-  const { author, body, created_at, edited_at, allowed_actions } = comment
+function CommentItem({ comment, actions }: { comment: Comment; actions: Actions }) {
+  const { id, author, body, created_at, edited_at, allowed_actions } = comment
   const [mode, setMode] = useState<'read' | 'edit' | 'delete'>('read')
   const [draft, setDraft] = useState(body)
-  const edit = useEditComment(comment.id)
-  const remove = useDeleteComment(comment.id)
+  const edit = useMutation({ mutationFn: actions.edit })
+  const remove = useMutation({ mutationFn: actions.remove })
   const error = edit.error ?? remove.error
   const back = () => setMode('read')
 
@@ -75,7 +85,7 @@ function CommentItem({ comment }: { comment: Comment }) {
           className="mt-2 space-y-3"
           onSubmit={(event) => {
             event.preventDefault()
-            if (draft.trim()) edit.mutate(draft, { onSuccess: back })
+            if (draft.trim()) edit.mutate({ id, body: draft }, { onSuccess: back })
           }}
         >
           <TextAreaField
@@ -122,7 +132,7 @@ function CommentItem({ comment }: { comment: Comment }) {
             autoFocus
             variant="danger"
             pending={remove.isPending}
-            onClick={() => remove.mutate(undefined)}
+            onClick={() => remove.mutate(id)}
           >
             Excluir comentário
           </Button>

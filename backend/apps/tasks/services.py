@@ -4,8 +4,6 @@ Cada uma trava antes o projeto da tarefa. Assim, criar uma tarefa não escapa de
 conclusão em curso, e a ordem das travas continua sendo projeto e depois conta.
 """
 
-from datetime import date
-
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.db.models import F
@@ -14,12 +12,14 @@ from django.utils import timezone
 from apps.accounts.models import User
 from apps.activity.models import ActivityLog
 from apps.activity.services import record
+from apps.comments import services as comments
+from apps.core.changes import apply_changes, refuse_stale
 from apps.core.errors import DomainError
 from apps.projects.models import Project, ProjectMember
 
 from . import policies, selectors
-from .models import Comment, Task
-from .policies import CommentAction, TaskAction
+from .models import Task
+from .policies import TaskAction
 
 Action = ActivityLog.Action
 Status = Task.Status
@@ -82,18 +82,8 @@ def _choose_assignee(actor: User, project: Project, user_id: int | None) -> User
     return user
 
 
-def _loggable(value):
-    return value.isoformat() if isinstance(value, date) else value
-
-
 def _apply(task: Task, values: dict) -> dict:
-    """Aplica os valores e devolve o que mudou, no formato do histórico."""
-    changes = {}
-    for name in EDITABLE:
-        old, new = getattr(task, name), values[name]
-        if old != new:
-            changes[name] = [_loggable(old), _loggable(new)]
-            setattr(task, name, new)
+    changes = apply_changes(task, EDITABLE, values)
     if task.start_date and task.due_date and task.due_date < task.start_date:
         raise ValidationError({"due_date": "O prazo não pode ser anterior ao início previsto."})
     return changes
@@ -126,12 +116,7 @@ def update_task(
     *, actor: User, task_id: int, version: int, assignee_id: int | None, **values
 ) -> Task:
     task = _lock_task(actor, task_id, TaskAction.EDIT)
-    if task.version != version:
-        raise DomainError(
-            "stale_version",
-            "Outra pessoa alterou esta tarefa enquanto você editava. "
-            "Copie o que escreveu, recarregue a página e tente de novo.",
-        )
+    refuse_stale(task, version, "esta tarefa")
     changes = _apply(task, values)
     person = None
     if assignee_id != task.assignee_id:
@@ -217,51 +202,25 @@ def unassign_open_tasks(*, actor: User, project: Project, person: User) -> None:
         )
 
 
-def _clean_body(body: str) -> str:
-    body = body.strip()
-    if not body:
-        raise ValidationError({"body": "Escreva o comentário."})
-    return body
-
-
 @transaction.atomic
 def add_comment(*, actor: User, task_id: int, body: str) -> Task:
-    # O texto fica só no comentário: no histórico, sobreviveria à exclusão.
-    body = _clean_body(body)
     task = _lock_task(actor, task_id, TaskAction.COMMENT)
-    Comment.objects.create(task=task, author=actor, body=body)
+    comments.add(task.comments, author=actor, body=body)
     _log(Action.TASK_COMMENTED, actor, task)
     return task
 
 
-def _lock_comment(actor: User, comment_id: int, action: CommentAction) -> Comment:
-    task_id = Comment.objects.values_list("task_id", flat=True).get(pk=comment_id)
+@transaction.atomic
+def edit_comment(*, actor: User, task_id: int, comment_id: int, body: str) -> Task:
     task = _lock_task(actor, task_id, TaskAction.COMMENT)
-    comment = Comment.objects.select_related("author").filter(pk=comment_id).first()
-    if comment is None:
-        raise DomainError("not_found", "Este comentário foi excluído.", status=404)
-    comment.task = task
-    if action not in policies.comment_actions(actor, comment, task.project):
-        raise PermissionDenied
-    return comment
+    if comments.edit(task.comments, actor=actor, comment_id=comment_id, body=body):
+        _log(Action.TASK_COMMENT_EDITED, actor, task)
+    return task
 
 
 @transaction.atomic
-def edit_comment(*, actor: User, comment_id: int, body: str) -> Task:
-    body = _clean_body(body)
-    comment = _lock_comment(actor, comment_id, CommentAction.EDIT)
-    if body != comment.body:
-        comment.body = body
-        comment.edited_at = timezone.now()
-        comment.save(update_fields=["body", "edited_at"])
-        _log(Action.TASK_COMMENT_EDITED, actor, comment.task)
-    return comment.task
-
-
-@transaction.atomic
-def delete_comment(*, actor: User, comment_id: int) -> Task:
-    comment = _lock_comment(actor, comment_id, CommentAction.DELETE)
-    comment.deleted_at = timezone.now()
-    comment.save(update_fields=["deleted_at"])
-    _log(Action.TASK_COMMENT_DELETED, actor, comment.task, person=comment.author)
-    return comment.task
+def delete_comment(*, actor: User, task_id: int, comment_id: int) -> Task:
+    task = _lock_task(actor, task_id, TaskAction.COMMENT)
+    comment = comments.delete(task.comments, actor=actor, comment_id=comment_id)
+    _log(Action.TASK_COMMENT_DELETED, actor, task, person=comment.author)
+    return task

@@ -1,8 +1,9 @@
-import { plural, TASK_STATUSES, type TaskStatus } from '@/features/tasks/labels'
-import { formatDate } from '@/lib/format'
+import { POTENTIALS, type Potential } from '@/features/ideas/labels'
+import { PRIORITIES, type Priority } from '@/features/projects/labels'
+import { TASK_STATUSES, type TaskStatus } from '@/features/tasks/labels'
+import { formatDate, plural } from '@/lib/format'
 
 import type { Activity } from './api'
-import { PRIORITIES, type Priority } from './labels'
 
 const SHORT_FIELDS: Record<string, string> = {
   name: 'Nome',
@@ -13,12 +14,15 @@ const SHORT_FIELDS: Record<string, string> = {
   planned_end: 'Prazo',
   start_date: 'Início previsto',
   due_date: 'Prazo',
+  potential: 'Potencial',
 }
 const LONG_FIELDS: Record<string, string> = {
   objective: 'Objetivo',
   problem: 'Problema',
   description: 'Descrição',
   notes: 'Observações',
+  proposed_solution: 'Solução proposta',
+  expected_benefits: 'Benefícios esperados',
 }
 
 const DATES = ['planned_start', 'planned_end', 'start_date', 'due_date']
@@ -26,6 +30,7 @@ const DATES = ['planned_start', 'planned_end', 'start_date', 'due_date']
 function show(field: string, value: unknown): string {
   if (value === null || value === '') return 'vazio'
   if (field === 'priority') return PRIORITIES[value as Priority]
+  if (field === 'potential') return POTENTIALS[value as Potential].toLowerCase()
   if (DATES.includes(field)) return formatDate(String(value))
   return String(value)
 }
@@ -37,11 +42,12 @@ export function describe({
   target_user,
   previous_person,
   task,
+  idea,
   changes,
 }: Activity): string {
   const person = target_user?.full_name ?? 'alguém'
   const previous = previous_person?.full_name ?? 'alguém'
-  const title = `“${task?.title ?? ''}”`
+  const title = `“${(task ?? idea)?.title ?? ''}”`
   const own = actor?.id === target_user?.id
   // Projetos também guardam mudanças de status, com outros nomes.
   const [, status] = (action === 'task.moved' ? (changes.status ?? []) : []) as TaskStatus[]
@@ -81,12 +87,24 @@ export function describe({
     'task.comment_deleted': own
       ? `excluiu um comentário em ${title}`
       : `excluiu um comentário de ${person} em ${title}`,
+    'idea.created': `registrou a ideia ${title}`,
+    'idea.updated': `editou a ideia ${title}`,
+    'idea.evaluation_started': `colocou a ideia ${title} em avaliação`,
+    'idea.approved': `aprovou a ideia ${title}`,
+    'idea.rejected': `rejeitou a ideia ${title}`,
+    'idea.converted': `converteu a ideia ${title} em projeto`,
+    'idea.deleted': `excluiu a ideia ${title}`,
+    'idea.commented': `comentou na ideia ${title}`,
+    'idea.comment_edited': `editou um comentário na ideia ${title}`,
+    'idea.comment_deleted': own
+      ? `excluiu um comentário na ideia ${title}`
+      : `excluiu um comentário de ${person} na ideia ${title}`,
   }
-  return sentences[action] ?? 'alterou o projeto'
+  return sentences[action] ?? 'fez uma alteração'
 }
 
 /** Motivo informado e valores de antes e depois. Textos longos só dizem que mudaram. */
-export function details({ changes, target_user, previous_person }: Activity): string[] {
+export function details({ changes, target_user, previous_person, idea }: Activity): string[] {
   const lines = typeof changes.reason === 'string' ? [changes.reason] : []
   if (changes.assignee) {
     const [before, after] = [previous_person, target_user].map((p) => p?.full_name ?? 'ninguém')
@@ -96,7 +114,9 @@ export function details({ changes, target_user, previous_person }: Activity): st
     if (field in LONG_FIELDS) lines.push(`${LONG_FIELDS[field]}: texto alterado`)
     if (field in SHORT_FIELDS && Array.isArray(change)) {
       const [before, after] = change as unknown[]
-      lines.push(`${SHORT_FIELDS[field]}: de ${show(field, before)} para ${show(field, after)}`)
+      // Nos formulários, a tarefa tem título e a ideia tem nome.
+      const label = idea && field === 'title' ? 'Nome' : SHORT_FIELDS[field]
+      lines.push(`${label}: de ${show(field, before)} para ${show(field, after)}`)
     }
   }
   return lines
