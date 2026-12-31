@@ -55,6 +55,8 @@ test('projeto do cadastro à conclusão, com histórico', async ({ page }, info)
   await page.goto('/projetos')
   await page.getByLabel('Buscar projeto ou líder').fill(`migracao ${suffix}`)
   await page.getByLabel('Só atrasados').check()
+  // A busca só é aplicada um instante depois da digitação, e a lista recarrega de novo.
+  await expect(page).toHaveURL(/busca=/)
   await expect(page.getByRole('row')).toHaveCount(2)
   await expect(page.getByRole('row', { name: new RegExp(name) })).toContainText('de atraso')
   await expectAccessible(page)
