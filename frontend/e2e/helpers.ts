@@ -13,6 +13,8 @@ export async function login(page: Page, email: string, password = PASSWORD) {
 }
 
 export async function expectAccessible(page: Page) {
+  // Enquanto recarrega, o conteúdo anterior fica esmaecido de propósito.
+  await expect(page.locator('[aria-busy=true]')).toHaveCount(0)
   // Espera as animações: no meio delas, o contraste medido é falso. As canceladas também
   // terminam, como a de um menu que fechou.
   await page.evaluate(() => Promise.allSettled(document.getAnimations().map((a) => a.finished)))

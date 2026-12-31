@@ -113,7 +113,10 @@ export function ProjectsPage() {
               )}
             </div>
           ) : (
-            <div className={projects.isPlaceholderData ? 'opacity-60 transition-opacity' : ''}>
+            <div
+              aria-busy={projects.isPlaceholderData}
+              className={projects.isPlaceholderData ? 'opacity-60 transition-opacity' : ''}
+            >
               {available ? (
                 <AvailableProjects projects={projects.data.results} onClaim={setClaiming} />
               ) : (
