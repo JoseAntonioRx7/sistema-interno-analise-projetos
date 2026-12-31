@@ -34,7 +34,7 @@ urlpatterns = [
     path(f"{PROJECT}/links", views.LinkListView.as_view()),
     path(f"{PROJECT}/links/<int:link_id>", views.LinkDetailView.as_view()),
     path(f"{PROJECT}/activity", views.ProjectActivityView.as_view()),
-    path("users/<int:user_id>/led-projects", views.LedProjectsView.as_view()),
+    path("users/<int:user_id>/open-work", views.OpenWorkView.as_view()),
     path("categories", views.CategoryListView.as_view()),
     path("categories/<int:category_id>", views.CategoryDetailView.as_view()),
 ]

@@ -61,7 +61,9 @@ Next.js foi descartado: tudo fica atrás de login, não há SEO, e ele acrescent
 | Recharts | 3 | Gráficos (só na V1.1) |
 | pytest, Vitest, Playwright | — | Testes |
 
-**TypeScript fica em 5.9 de propósito.** A versão atual é a 7, mas `openapi-typescript` 7.13 exige 5.x e `typescript-eslint` 8.79 aceita só versões abaixo da 6.1. Cada biblioteca só entra no projeto na etapa que a usa. dnd-kit e Recharts, por exemplo, ainda não estão instalados.
+**TypeScript fica em 5.9 de propósito.** A versão atual é a 7, mas `openapi-typescript` 7.13 exige 5.x e `typescript-eslint` 8.79 aceita só versões abaixo da 6.1. Cada biblioteca só entra no projeto na etapa que a usa. Recharts, por exemplo, ainda não está instalado.
+
+**dnd-kit fica no `@dnd-kit/core` 6.** O sucessor, `@dnd-kit/react`, ainda está na versão 0.5. O pacote só carrega com o quadro, e o arraste é um atalho: tudo o que ele faz também está no menu "Mover para", que funciona por teclado.
 
 Não haverá Redux: quase todo o estado vem do servidor, e o TanStack Query já cuida disso.
 
@@ -112,19 +114,38 @@ A simulação usou SQL direto. Hoje o cenário é um teste automatizado da API, 
 
 Algumas ações travam o projeto e a conta de quem vai liderar. A ordem é sempre **projeto, depois conta**. Se uma desativação travasse a conta primeiro e uma troca de líder travasse o projeto primeiro, cada uma esperaria pela outra, e o banco cancelaria uma delas com erro. Um teste repete essa disputa e falha se a ordem for invertida.
 
+Toda alteração em tarefa ou comentário também trava primeiro o **projeto**. Isso impede que alguém crie ou reabra uma tarefa enquanto o projeto é concluído. O custo é que duas alterações no mesmo projeto passam uma de cada vez, o que não pesa com equipes deste tamanho. Sem essa trava, o teste mostrou um projeto concluído com tarefa aberta e três pessoas assumindo a mesma tarefa.
+
+### Atualização da tela
+
+Ao mover uma tarefa, o cartão muda de coluna antes da resposta do servidor e volta se houver recusa. O quadro se atualiza a cada 30 segundos e ao voltar para a janela. Não há WebSocket: para uma equipe pequena, o ganho não compensa mais um serviço para operar.
+
+### Desempenho com o volume previsto
+
+Medido no backend com 500 projetos, 10 mil tarefas e 20 mil comentários de teste, 30 leituras por rota. A meta é p95 abaixo de 500 ms.
+
+| Leitura | p95 |
+|---|---|
+| Lista de projetos, com progresso | 30 ms |
+| Tarefas de um projeto | 16 ms |
+| Minhas atividades | 32 ms |
+| Uma tarefa, com comentários | 16 ms |
+
+A medição não inclui rede nem navegador e foi feita com uma pessoa por vez.
+
 ## 4. API
 
-REST em `/api/v1/`, JSON, paginada (exceto `/users`, `/people` e `/categories`, que cabem em uma página). Ações de negócio têm rota própria em vez de um `PATCH` no status, o que mantém permissão, validação e histórico de cada ação separados.
+REST em `/api/v1/`, JSON, paginada (exceto `/users`, `/people` e `/categories`, que cabem em uma página, e as listas de tarefas, que a tela precisa inteiras para contar e agrupar). Ações de negócio têm rota própria em vez de um `PATCH` no status, o que mantém permissão, validação e histórico de cada ação separados.
 
 | Recurso | Rotas principais |
 |---|---|
 | Sessão | `POST /auth/login`, `/auth/logout`, `/auth/check-link`, `/auth/set-password`, `/auth/change-password`; `GET /auth/me` |
-| Usuários | `GET, POST /users`, `PUT /users/{id}`, `POST /users/{id}/access-link`, `/deactivate`, `/reactivate`; `GET /users/{id}/led-projects` |
+| Usuários | `GET, POST /users`, `PUT /users/{id}`, `POST /users/{id}/access-link`, `/deactivate`, `/reactivate`; `GET /users/{id}/open-work` (projetos e tarefas que ficam para trás ao desativar) |
 | Projetos | `GET, POST /projects`, `GET, PUT, DELETE /projects/{id}` |
 | Ações do projeto | `POST /projects/{id}/` + `publish`, `withdraw`, `start`, `claim`, `assign-leader`, `release`, `hold`, `block`, `resume`, `complete`, `reopen`, `cancel`, `reactivate` |
 | Partes do projeto | `/projects/{id}/members`, `/links`, `/tasks`, `/activity` |
 | Pessoas | `GET /people`: nome de quem pode liderar ou colaborar, aberta a todos os perfis; a carga de cada um só vai para quem pode vê-la |
-| Tarefas | `GET /tasks` (minhas atividades), `GET, PATCH, DELETE /tasks/{id}`, `POST /tasks/{id}/move`, `/tasks/{id}/comments` |
+| Tarefas | `GET /tasks` (minhas atividades), `GET, PUT, DELETE /tasks/{id}`, `POST /tasks/{id}/move`, `/take`, `/comments`; `GET /tasks/{id}/activity`; `PUT, DELETE /comments/{id}` |
 | Ideias | `GET, POST /ideas`, `GET, PATCH, DELETE /ideas/{id}`, `POST /ideas/{id}/` + `evaluate`, `approve`, `reject`, `convert`; `/ideas/{id}/comments` |
 | Apoio | `/categories`, `GET /dashboard`, `GET /health` |
 | V1.1 | `/notifications`, `/calendar`, `/reports/*`, `/projects/{id}/milestones` |

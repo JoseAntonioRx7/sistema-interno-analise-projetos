@@ -9,7 +9,7 @@ from django.utils import timezone
 from apps.activity.models import ActivityLog
 from apps.projects.models import Category, Project, ProjectLink, ProjectMember
 
-from .conftest import form_of
+from .forms import form_of
 
 Status = Project.Status
 TODAY = timezone.localdate

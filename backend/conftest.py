@@ -1,3 +1,4 @@
+import datetime
 import json
 from itertools import count
 
@@ -5,6 +6,8 @@ import pytest
 from django.test import Client
 
 from apps.accounts.models import User
+from apps.activity.models import ActivityLog
+from apps.projects.models import Category, Project
 
 PASSWORD = "uma-senha-longa-de-teste"
 _sequence = count(1)
@@ -57,3 +60,41 @@ def client_for():
         return client
 
     return make
+
+
+@pytest.fixture
+def coordinator(make_user):
+    return make_user("coordinator", full_name="Clara Demo")
+
+
+@pytest.fixture
+def category(db):
+    return Category.objects.create(name="Produto")
+
+
+@pytest.fixture
+def make_project(coordinator, make_user):
+    """Projeto em qualquer status, já com o que o banco exige para ele."""
+
+    def make(status=Project.Status.PLANNING, **values):
+        defaults = {"name": "Projeto Demo", "objective": "Testar.", "created_by": coordinator}
+        if status not in Project.WITHOUT_LEADER and status != Project.Status.CANCELLED:
+            defaults["actual_start"] = datetime.date(2026, 1, 5)
+            if "leader" not in values:
+                defaults["leader"] = make_user(full_name="Lia Demo")
+        if status == Project.Status.COMPLETED:
+            defaults["actual_end"] = datetime.date(2026, 2, 5)
+        if status in Project.NEEDS_REASON:
+            defaults["status_reason"] = "Motivo anterior."
+        return Project.objects.create(status=status, **(defaults | values))
+
+    return make
+
+
+@pytest.fixture
+def history():
+    def read(project):
+        logs = ActivityLog.objects.filter(project=project).order_by("pk")
+        return [(log.action, log.actor.full_name, log.changes) for log in logs]
+
+    return read

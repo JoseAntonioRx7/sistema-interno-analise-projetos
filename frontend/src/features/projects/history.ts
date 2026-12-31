@@ -1,3 +1,4 @@
+import { plural, TASK_STATUSES, type TaskStatus } from '@/features/tasks/labels'
 import { formatDate } from '@/lib/format'
 
 import type { Activity } from './api'
@@ -5,10 +6,13 @@ import { PRIORITIES, type Priority } from './labels'
 
 const SHORT_FIELDS: Record<string, string> = {
   name: 'Nome',
+  title: 'Título',
   category: 'Categoria',
   priority: 'Prioridade',
   planned_start: 'Início previsto',
   planned_end: 'Prazo',
+  start_date: 'Início previsto',
+  due_date: 'Prazo',
 }
 const LONG_FIELDS: Record<string, string> = {
   objective: 'Objetivo',
@@ -17,10 +21,12 @@ const LONG_FIELDS: Record<string, string> = {
   notes: 'Observações',
 }
 
+const DATES = ['planned_start', 'planned_end', 'start_date', 'due_date']
+
 function show(field: string, value: unknown): string {
   if (value === null || value === '') return 'vazio'
   if (field === 'priority') return PRIORITIES[value as Priority]
-  if (field === 'planned_start' || field === 'planned_end') return formatDate(String(value))
+  if (DATES.includes(field)) return formatDate(String(value))
   return String(value)
 }
 
@@ -29,11 +35,16 @@ export function describe({
   action,
   actor,
   target_user,
-  previous_leader,
+  previous_person,
+  task,
   changes,
 }: Activity): string {
   const person = target_user?.full_name ?? 'alguém'
-  const previous = previous_leader?.full_name ?? 'alguém'
+  const previous = previous_person?.full_name ?? 'alguém'
+  const title = `“${task?.title ?? ''}”`
+  const own = actor?.id === target_user?.id
+  // Projetos também guardam mudanças de status, com outros nomes.
+  const [, status] = (action === 'task.moved' ? (changes.status ?? []) : []) as TaskStatus[]
   const link = (changes.link as { title?: string } | undefined)?.title ?? ''
   const sentences: Partial<Record<Activity['action'], string>> = {
     'project.created': 'criou o projeto',
@@ -44,10 +55,7 @@ export function describe({
     'project.claimed': 'assumiu o projeto',
     'project.assigned': `designou ${person} para liderar o projeto`,
     'project.leader_changed': `passou a liderança de ${previous} para ${person}`,
-    'project.released':
-      actor?.id === target_user?.id
-        ? 'devolveu o projeto'
-        : `devolveu o projeto, que estava com ${person}`,
+    'project.released': own ? 'devolveu o projeto' : `devolveu o projeto, que estava com ${person}`,
     'project.held': 'colocou o projeto em espera',
     'project.blocked': 'marcou o projeto como bloqueado',
     'project.resumed': 'retomou o projeto',
@@ -59,13 +67,31 @@ export function describe({
     'project.member_removed': `removeu ${person} dos colaboradores`,
     'project.link_added': `adicionou o link “${link}”`,
     'project.link_removed': `removeu o link “${link}”`,
+    'task.created':
+      target_user && !own ? `criou a tarefa ${title} para ${person}` : `criou a tarefa ${title}`,
+    'task.updated': `editou a tarefa ${title}`,
+    'task.taken': `assumiu a tarefa ${title}`,
+    'task.moved': `moveu ${title} para ${status ? TASK_STATUSES[status].label : 'outro status'}`,
+    'task.completed': `concluiu a tarefa ${title}`,
+    'task.reopened': `reabriu a tarefa ${title}`,
+    'task.deleted': `excluiu a tarefa ${title}`,
+    'task.unassigned': `deixou sem responsável ${plural(Number(changes.count), 'tarefa', 'tarefas')} de ${person}`,
+    'task.commented': `comentou em ${title}`,
+    'task.comment_edited': `editou um comentário em ${title}`,
+    'task.comment_deleted': own
+      ? `excluiu um comentário em ${title}`
+      : `excluiu um comentário de ${person} em ${title}`,
   }
   return sentences[action] ?? 'alterou o projeto'
 }
 
 /** Motivo informado e valores de antes e depois. Textos longos só dizem que mudaram. */
-export function details({ changes }: Activity): string[] {
+export function details({ changes, target_user, previous_person }: Activity): string[] {
   const lines = typeof changes.reason === 'string' ? [changes.reason] : []
+  if (changes.assignee) {
+    const [before, after] = [previous_person, target_user].map((p) => p?.full_name ?? 'ninguém')
+    lines.push(`Responsável: de ${before} para ${after}`)
+  }
   for (const [field, change] of Object.entries(changes)) {
     if (field in LONG_FIELDS) lines.push(`${LONG_FIELDS[field]}: texto alterado`)
     if (field in SHORT_FIELDS && Array.isArray(change)) {

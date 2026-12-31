@@ -28,14 +28,9 @@ flowchart LR
 | **UX** ✅ | Wireframes e protótipo de dashboard, lista e página de projeto, Kanban e ideias, em desktop e celular | Telas aprovadas antes da Etapa 2 |
 | **2. Projetos** ✅ | Cadastro, página, transições, colaboradores, links, categorias, filtros, histórico | Toda transição válida e inválida testada; cada alteração aparece no histórico com autor |
 | **3. Assumir** ✅ | Aba Disponíveis, assumir, designar, devolver, trocar líder, redistribuir projetos ao desativar alguém (RN-34) | Com 50 pedidos simultâneos, 1 vence e 49 recebem 409 |
-| **4. Tarefas** | Kanban, lista, comentários, progresso, Minhas atividades | Quadro utilizável só por teclado; projeto sem tarefas mostra "Sem tarefas" |
+| **4. Tarefas** ✅ | Kanban, lista, comentários, progresso, Minhas atividades | Quadro utilizável só por teclado; projeto sem tarefas mostra "Sem tarefas" |
 | **5. Ideias** | Cadastro, avaliação, conversão | Conversão dupla é impossível; falha no meio não deixa dados parciais |
 | **6. Dashboard e produção** | Indicadores, atenção necessária, filtros, deploy, backup, guias de uso | Números conferidos com um conjunto de dados conhecido; **backup restaurado com sucesso** |
-
-Limites atuais, para não mostrar o que ainda não funciona:
-
-- **Concluir:** como ainda não há tarefas, todo projeto cai na segunda parte da RN-09 e só Coordenador ou Administrador conclui. O líder passa a concluir na Etapa 4.
-- **Progresso e traço do prazo (UX-01):** entram com as tarefas. Na lista, a coluna Categoria ocupa esse lugar até lá, e a aba Disponíveis ainda não mostra tarefas previstas (UX-05).
 
 A Etapa 0 inclui o modelo de usuário porque trocá-lo depois da primeira migração do Django é trabalhoso.
 

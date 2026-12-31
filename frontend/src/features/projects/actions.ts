@@ -14,7 +14,7 @@ const CHANGE_LEADER: TransitionCopy = {
   done: 'Líder trocado.',
   dialog: {
     title: 'Trocar líder',
-    text: 'A troca vale agora. Quem lidera hoje sai do projeto; se for continuar ajudando, adicione a pessoa como colaboradora.',
+    text: 'A troca vale agora. Quem lidera hoje sai do projeto, e suas tarefas abertas ficam sem responsável. Se for continuar ajudando, adicione a pessoa como colaboradora.',
     leader: true,
   },
 }
@@ -47,7 +47,7 @@ const TRANSITIONS: Record<Transition, TransitionCopy> = {
     done: 'Projeto devolvido. Ele voltou para Disponíveis.',
     dialog: {
       title: 'Devolver projeto',
-      text: 'Ele volta para Disponíveis, sem líder. Colaboradores, links e histórico permanecem.',
+      text: 'Ele volta para Disponíveis, sem líder. Tarefas, colaboradores e histórico permanecem, e as tarefas abertas de quem lidera ficam sem responsável.',
       reason: 'Justificativa',
     },
   },

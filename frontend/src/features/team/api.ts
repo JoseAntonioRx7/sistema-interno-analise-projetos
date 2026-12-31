@@ -23,6 +23,7 @@ function useUserMutation<Input, Output>(mutationFn: (input: Input) => Promise<Ou
         client.invalidateQueries({ queryKey: ['me'] }),
         client.invalidateQueries({ queryKey: ['people'] }),
         client.invalidateQueries({ queryKey: ['projects'] }), // mostram o nome do líder
+        client.invalidateQueries({ queryKey: ['tasks'] }),
       ]),
   })
 }
@@ -40,11 +41,11 @@ export const useUpdateUser = (id: number) =>
 export const useCreateAccessLink = () =>
   useUserMutation((id: number) => unwrap(api.POST('/api/v1/users/{user_id}/access-link', byId(id))))
 
-/** Projetos em curso que precisam de destino antes de desativar a conta. */
-export function useLedProjects(id: number) {
+/** O que fica para trás ao desativar a conta: projetos que precisam de destino e tarefas. */
+export function useOpenWork(id: number) {
   return useQuery({
-    queryKey: ['led-projects', id],
-    queryFn: () => unwrap(api.GET('/api/v1/users/{user_id}/led-projects', byId(id))),
+    queryKey: ['open-work', id],
+    queryFn: () => unwrap(api.GET('/api/v1/users/{user_id}/open-work', byId(id))),
     gcTime: 0, // cada abertura do diálogo parte da lista atual
   })
 }

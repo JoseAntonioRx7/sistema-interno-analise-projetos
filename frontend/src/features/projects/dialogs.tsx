@@ -109,6 +109,25 @@ export function TransitionDialog({
   )
 }
 
+type OpenTasksProps = { count: number; onClose: () => void; onShow: () => void }
+
+export function OpenTasksDialog({ count, onClose, onShow }: OpenTasksProps) {
+  return (
+    <Dialog
+      title={count === 1 ? 'Ainda falta 1 tarefa' : `Ainda faltam ${count} tarefas`}
+      description="O projeto só é concluído quando nenhuma tarefa estiver aberta. Conclua as que faltam ou exclua as que não serão feitas."
+      onClose={onClose}
+    >
+      <DialogFooter
+        submitLabel="Ver tarefas"
+        pending={false}
+        onClose={onClose}
+        onConfirm={onShow}
+      />
+    </Dialog>
+  )
+}
+
 export function DeleteDialog({ project, onClose, onDone }: Props) {
   const remove = useDeleteProject(project.id)
   return (

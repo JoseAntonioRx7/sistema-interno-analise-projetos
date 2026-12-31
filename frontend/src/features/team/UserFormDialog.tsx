@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 
 import { Button } from '@/components/ui/Button'
 import { Dialog } from '@/components/ui/Dialog'
@@ -14,13 +14,25 @@ import { ROLES, type Role } from './labels'
 type FormProps = {
   defaultValues: UserInput
   canChangeRole: boolean
+  /** Editando uma conta, que pode ter tarefas. */
+  releasesTasks?: boolean
   submitLabel: string
   onSubmit: (values: UserInput) => Promise<void>
 }
 
-function UserForm({ defaultValues, canChangeRole, submitLabel, onSubmit }: FormProps) {
-  const { register, handleSubmit, setError, formState } = useForm<UserInput>({ defaultValues })
+function UserForm({
+  defaultValues,
+  canChangeRole,
+  releasesTasks = false,
+  submitLabel,
+  onSubmit,
+}: FormProps) {
+  const { register, control, handleSubmit, setError, formState } = useForm<UserInput>({
+    defaultValues,
+  })
   const { errors } = formState
+  const role = useWatch({ control, name: 'role' })
+  const stopsWorking = releasesTasks && role === 'viewer' && defaultValues.role !== 'viewer'
 
   const submit = handleSubmit(async (values) => {
     try {
@@ -73,6 +85,11 @@ function UserForm({ defaultValues, canChangeRole, submitLabel, onSubmit }: FormP
           </p>
         )}
       </fieldset>
+      {stopsWorking && (
+        <p className="text-sm">
+          Visualizadores não recebem tarefas. As que estiverem abertas ficam sem responsável.
+        </p>
+      )}
       {errors.root && <Message tone="danger">{errors.root.message}</Message>}
       <div className="flex justify-end">
         <Button type="submit" pending={formState.isSubmitting} className="w-full sm:w-auto">
@@ -119,6 +136,7 @@ export function EditDialog({ user, onClose, onSaved }: EditProps) {
       <UserForm
         defaultValues={{ full_name: user.full_name, email: user.email, role: user.role }}
         canChangeRole={user.allowed_actions.includes('change_role')}
+        releasesTasks
         submitLabel="Salvar alterações"
         onSubmit={async (values) => {
           const saved = await update.mutateAsync(values)

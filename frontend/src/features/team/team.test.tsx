@@ -27,7 +27,7 @@ const open = (handlers = {}, me = admin, list = users) =>
   renderApp('/equipe', {
     'GET /auth/me': () => Response.json(me),
     'GET /users': () => Response.json(list),
-    'GET /users/2/led-projects': () => Response.json([]),
+    'GET /users/2/open-work': () => Response.json({ projects: [], open_tasks: 0 }),
     'GET /people': () => Response.json([{ id: 3, full_name: 'Bia', leading: 0 }]),
     ...handlers,
   })
@@ -102,11 +102,14 @@ describe('equipe', () => {
   it('ao desativar um líder, exige o destino de cada projeto', async () => {
     let sent: unknown
     open({
-      'GET /users/2/led-projects': () =>
-        Response.json([
-          { id: 10, name: 'Portal', status: 'in_progress' },
-          { id: 11, name: 'Catálogo', status: 'on_hold' },
-        ]),
+      'GET /users/2/open-work': () =>
+        Response.json({
+          projects: [
+            { id: 10, name: 'Portal', status: 'in_progress' },
+            { id: 11, name: 'Catálogo', status: 'on_hold' },
+          ],
+          open_tasks: 2,
+        }),
       'POST /users/2/deactivate': async (request: Request) => {
         sent = await request.json()
         return Response.json({ ...base, status: 'inactive', allowed_actions: ['reactivate'] })
@@ -117,6 +120,7 @@ describe('equipe', () => {
     const confirm = await screen.findByRole('button', { name: 'Desativar conta' })
     await screen.findAllByRole('option', { name: 'Bia (não lidera projetos)' })
     expect(screen.getByLabelText('Portal')).toHaveFocus()
+    expect(screen.getByText(/As 2 tarefas abertas desta pessoa/)).toBeInTheDocument()
     await userEvent.selectOptions(screen.getByLabelText('Portal'), '3')
     await userEvent.click(confirm)
     expect(await screen.findByText('Escolha o destino deste projeto.')).toBeInTheDocument()

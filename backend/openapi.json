@@ -279,6 +279,86 @@
                 }
             }
         },
+        "/api/v1/comments/{comment_id}": {
+            "put": {
+                "operationId": "edit_comment",
+                "description": "Toda alteração devolve a tarefa completa, com as ações que passaram a valer.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "comment_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "comments"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CommentInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TaskOutput"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "delete_comment",
+                "description": "Toda alteração devolve a tarefa completa, com as ações que passaram a valer.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "comment_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "comments"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TaskOutput"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
         "/api/v1/health": {
             "get": {
                 "operationId": "health",
@@ -592,6 +672,7 @@
         "/api/v1/projects/{project_id}/activity": {
             "get": {
                 "operationId": "list_project_activity",
+                "description": "Base do histórico de um projeto ou de uma tarefa.",
                 "parameters": [
                     {
                         "name": "page",
@@ -624,7 +705,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/PaginatedProjectActivityOutputList"
+                                    "$ref": "#/components/schemas/PaginatedActivityOutputList"
                                 }
                             }
                         },
@@ -1325,6 +1406,86 @@
                 }
             }
         },
+        "/api/v1/projects/{project_id}/tasks": {
+            "get": {
+                "operationId": "list_project_tasks",
+                "description": "Sem paginação: o quadro precisa de todas para contar cada coluna.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "project_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "projects"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProjectTasksOutput"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "post": {
+                "operationId": "create_task",
+                "description": "Toda alteração devolve a tarefa completa, com as ações que passaram a valer.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "project_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "projects"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TaskInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TaskOutput"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
         "/api/v1/projects/{project_id}/withdraw": {
             "post": {
                 "operationId": "withdraw_project",
@@ -1353,6 +1514,315 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/ProjectOutput"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/tasks": {
+            "get": {
+                "operationId": "list_my_tasks",
+                "description": "Tarefas abertas da pessoa conectada. Sem paginação: a tela as agrupa por prazo.",
+                "tags": [
+                    "tasks"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/MyTaskOutput"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/tasks/{task_id}": {
+            "get": {
+                "operationId": "get_task",
+                "description": "Toda alteração devolve a tarefa completa, com as ações que passaram a valer.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "task_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "tasks"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TaskOutput"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "put": {
+                "operationId": "update_task",
+                "description": "Toda alteração devolve a tarefa completa, com as ações que passaram a valer.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "task_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "tasks"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TaskUpdateInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TaskOutput"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "delete_task",
+                "description": "Toda alteração devolve a tarefa completa, com as ações que passaram a valer.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "task_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "tasks"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No response body"
+                    }
+                }
+            }
+        },
+        "/api/v1/tasks/{task_id}/activity": {
+            "get": {
+                "operationId": "list_task_activity",
+                "description": "Base do histórico de um projeto ou de uma tarefa.",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "required": false,
+                        "in": "query",
+                        "description": "Um número de página dentro do conjunto de resultados paginado.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "task_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "tasks"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PaginatedActivityOutputList"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/tasks/{task_id}/comments": {
+            "post": {
+                "operationId": "add_comment",
+                "description": "Toda alteração devolve a tarefa completa, com as ações que passaram a valer.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "task_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "tasks"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CommentInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TaskOutput"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/tasks/{task_id}/move": {
+            "post": {
+                "operationId": "move_task",
+                "description": "Toda alteração devolve a tarefa completa, com as ações que passaram a valer.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "task_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "tasks"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TaskMoveInput"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TaskOutput"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/v1/tasks/{task_id}/take": {
+            "post": {
+                "operationId": "take_task",
+                "description": "Toda alteração devolve a tarefa completa, com as ações que passaram a valer.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "task_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "tasks"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TaskOutput"
                                 }
                             }
                         },
@@ -1548,10 +2018,10 @@
                 }
             }
         },
-        "/api/v1/users/{user_id}/led-projects": {
+        "/api/v1/users/{user_id}/open-work": {
             "get": {
-                "operationId": "list_led_projects",
-                "description": "O que precisa de destino antes de desativar a conta. Sem paginação: todos são exigidos.",
+                "operationId": "get_open_work",
+                "description": "O que fica para trás se a conta for desativada. Sem paginação: todos são exigidos.",
                 "parameters": [
                     {
                         "in": "path",
@@ -1575,10 +2045,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "type": "array",
-                                    "items": {
-                                        "$ref": "#/components/schemas/LedProjectOutput"
-                                    }
+                                    "$ref": "#/components/schemas/OpenWorkOutput"
                                 }
                             }
                         },
@@ -1673,11 +2140,107 @@
                     "project.member_removed",
                     "project.link_added",
                     "project.link_removed",
+                    "task.created",
+                    "task.updated",
+                    "task.taken",
+                    "task.moved",
+                    "task.completed",
+                    "task.reopened",
+                    "task.deleted",
+                    "task.unassigned",
+                    "task.commented",
+                    "task.comment_edited",
+                    "task.comment_deleted",
                     "category.created",
                     "category.updated"
                 ],
                 "type": "string",
-                "description": "* `user.invited` - Pessoa convidada\n* `user.link_created` - Link de acesso gerado\n* `user.password_set` - Senha definida por link\n* `user.password_changed` - Senha alterada\n* `user.updated` - Dados da conta alterados\n* `user.role_changed` - Perfil de acesso alterado\n* `user.deactivated` - Conta desativada\n* `user.reactivated` - Conta reativada\n* `project.created` - Projeto criado\n* `project.updated` - Projeto editado\n* `project.published` - Projeto publicado\n* `project.withdrawn` - Projeto recolhido para planejamento\n* `project.started` - Projeto iniciado\n* `project.claimed` - Projeto assumido\n* `project.assigned` - Líder designado\n* `project.leader_changed` - Líder trocado\n* `project.released` - Projeto devolvido\n* `project.held` - Projeto em espera\n* `project.blocked` - Projeto bloqueado\n* `project.resumed` - Projeto retomado\n* `project.completed` - Projeto concluído\n* `project.reopened` - Projeto reaberto\n* `project.cancelled` - Projeto cancelado\n* `project.reactivated` - Projeto reativado\n* `project.deleted` - Projeto excluído\n* `project.member_added` - Colaborador adicionado\n* `project.member_removed` - Colaborador removido\n* `project.link_added` - Link adicionado\n* `project.link_removed` - Link removido\n* `category.created` - Categoria criada\n* `category.updated` - Categoria alterada"
+                "description": "* `user.invited` - Pessoa convidada\n* `user.link_created` - Link de acesso gerado\n* `user.password_set` - Senha definida por link\n* `user.password_changed` - Senha alterada\n* `user.updated` - Dados da conta alterados\n* `user.role_changed` - Perfil de acesso alterado\n* `user.deactivated` - Conta desativada\n* `user.reactivated` - Conta reativada\n* `project.created` - Projeto criado\n* `project.updated` - Projeto editado\n* `project.published` - Projeto publicado\n* `project.withdrawn` - Projeto recolhido para planejamento\n* `project.started` - Projeto iniciado\n* `project.claimed` - Projeto assumido\n* `project.assigned` - Líder designado\n* `project.leader_changed` - Líder trocado\n* `project.released` - Projeto devolvido\n* `project.held` - Projeto em espera\n* `project.blocked` - Projeto bloqueado\n* `project.resumed` - Projeto retomado\n* `project.completed` - Projeto concluído\n* `project.reopened` - Projeto reaberto\n* `project.cancelled` - Projeto cancelado\n* `project.reactivated` - Projeto reativado\n* `project.deleted` - Projeto excluído\n* `project.member_added` - Colaborador adicionado\n* `project.member_removed` - Colaborador removido\n* `project.link_added` - Link adicionado\n* `project.link_removed` - Link removido\n* `task.created` - Tarefa criada\n* `task.updated` - Tarefa editada\n* `task.taken` - Tarefa assumida\n* `task.moved` - Status da tarefa alterado\n* `task.completed` - Tarefa concluída\n* `task.reopened` - Tarefa reaberta\n* `task.deleted` - Tarefa excluída\n* `task.unassigned` - Tarefas sem responsável\n* `task.commented` - Tarefa comentada\n* `task.comment_edited` - Comentário editado\n* `task.comment_deleted` - Comentário excluído\n* `category.created` - Categoria criada\n* `category.updated` - Categoria alterada"
+            },
+            "ActivityOutput": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "action": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ActivityAction"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "actor": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/PersonOutput"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "target_user": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/PersonOutput"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "previous_person": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/PersonOutput"
+                            }
+                        ],
+                        "nullable": true,
+                        "readOnly": true
+                    },
+                    "task": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ActivityTaskOutput"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "changes": {
+                        "type": "object",
+                        "additionalProperties": {},
+                        "description": "Campo → [valor anterior, valor novo]."
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "action",
+                    "actor",
+                    "changes",
+                    "created_at",
+                    "id",
+                    "previous_person",
+                    "target_user",
+                    "task"
+                ]
+            },
+            "ActivityTaskOutput": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "title": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "title"
+                ]
             },
             "CategoryInput": {
                 "type": "object",
@@ -1772,6 +2335,69 @@
                     "full_name",
                     "id",
                     "leading"
+                ]
+            },
+            "CommentAction": {
+                "enum": [
+                    "edit",
+                    "delete"
+                ],
+                "type": "string",
+                "description": "* `edit` - Editar\n* `delete` - Excluir"
+            },
+            "CommentInput": {
+                "type": "object",
+                "properties": {
+                    "body": {
+                        "type": "string",
+                        "maxLength": 5000
+                    }
+                },
+                "required": [
+                    "body"
+                ]
+            },
+            "CommentOutput": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "author": {
+                        "$ref": "#/components/schemas/PersonOutput"
+                    },
+                    "body": {
+                        "type": "string",
+                        "readOnly": true,
+                        "title": "Comentário"
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    },
+                    "edited_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "allowed_actions": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CommentAction"
+                        },
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "allowed_actions",
+                    "author",
+                    "body",
+                    "created_at",
+                    "edited_at",
+                    "id"
                 ]
             },
             "DatabaseEnum": {
@@ -1977,7 +2603,107 @@
                     "user_id"
                 ]
             },
-            "PaginatedProjectActivityOutputList": {
+            "MyTaskOutput": {
+                "type": "object",
+                "description": "Espera `memberships` no contexto: os projetos em que a pessoa conectada colabora.",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "title": {
+                        "type": "string",
+                        "readOnly": true,
+                        "title": "Título"
+                    },
+                    "status": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/TaskStatus"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "priority": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/Priority"
+                            }
+                        ],
+                        "readOnly": true,
+                        "title": "Prioridade"
+                    },
+                    "assignee": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/PersonOutput"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "due_date": {
+                        "type": "string",
+                        "format": "date",
+                        "readOnly": true,
+                        "nullable": true,
+                        "title": "Prazo"
+                    },
+                    "days_late": {
+                        "type": "integer"
+                    },
+                    "completed_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "comment_count": {
+                        "type": "integer"
+                    },
+                    "allowed_actions": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TaskAction"
+                        },
+                        "readOnly": true
+                    },
+                    "project": {
+                        "$ref": "#/components/schemas/TaskProjectOutput"
+                    }
+                },
+                "required": [
+                    "allowed_actions",
+                    "assignee",
+                    "comment_count",
+                    "completed_at",
+                    "days_late",
+                    "due_date",
+                    "id",
+                    "priority",
+                    "project",
+                    "status",
+                    "title"
+                ]
+            },
+            "OpenWorkOutput": {
+                "type": "object",
+                "properties": {
+                    "projects": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/LedProjectOutput"
+                        }
+                    },
+                    "open_tasks": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "open_tasks",
+                    "projects"
+                ]
+            },
+            "PaginatedActivityOutputList": {
                 "type": "object",
                 "required": [
                     "count",
@@ -2003,7 +2729,7 @@
                     "results": {
                         "type": "array",
                         "items": {
-                            "$ref": "#/components/schemas/ProjectActivityOutput"
+                            "$ref": "#/components/schemas/ActivityOutput"
                         }
                     }
                 }
@@ -2044,10 +2770,11 @@
                     "team.view",
                     "users.manage",
                     "projects.create",
-                    "categories.manage"
+                    "categories.manage",
+                    "tasks.work"
                 ],
                 "type": "string",
-                "description": "* `team.view` - Ver a equipe\n* `users.manage` - Gerenciar contas\n* `projects.create` - Criar projetos\n* `categories.manage` - Gerenciar categorias"
+                "description": "* `team.view` - Ver a equipe\n* `users.manage` - Gerenciar contas\n* `projects.create` - Criar projetos\n* `categories.manage` - Gerenciar categorias\n* `tasks.work` - Receber e comentar tarefas"
             },
             "PersonOutput": {
                 "type": "object",
@@ -2078,6 +2805,33 @@
                 "type": "string",
                 "description": "* `low` - Baixa\n* `medium` - Média\n* `high` - Alta\n* `critical` - Crítica"
             },
+            "ProgressOutput": {
+                "type": "object",
+                "properties": {
+                    "done": {
+                        "type": "integer"
+                    },
+                    "total": {
+                        "type": "integer"
+                    },
+                    "percent": {
+                        "type": "integer",
+                        "nullable": true,
+                        "description": "Arredondado para baixo. Nulo quando não há tarefas."
+                    },
+                    "elapsed_percent": {
+                        "type": "integer",
+                        "nullable": true,
+                        "description": "Quanto do prazo já passou. Só em projetos em curso com prazo."
+                    }
+                },
+                "required": [
+                    "done",
+                    "elapsed_percent",
+                    "percent",
+                    "total"
+                ]
+            },
             "ProjectAction": {
                 "enum": [
                     "edit",
@@ -2099,67 +2853,6 @@
                 ],
                 "type": "string",
                 "description": "* `edit` - Editar dados, prazos e links\n* `manage_members` - Gerenciar colaboradores\n* `publish` - Publicar\n* `withdraw` - Voltar para planejamento\n* `start` - Iniciar com líder\n* `claim` - Assumir\n* `assign_leader` - Designar ou trocar líder\n* `release` - Devolver\n* `hold` - Colocar em espera\n* `block` - Marcar como bloqueado\n* `resume` - Retomar\n* `complete` - Concluir\n* `reopen` - Reabrir\n* `cancel` - Cancelar\n* `reactivate` - Reativar\n* `delete` - Excluir"
-            },
-            "ProjectActivityOutput": {
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "integer",
-                        "readOnly": true
-                    },
-                    "action": {
-                        "allOf": [
-                            {
-                                "$ref": "#/components/schemas/ActivityAction"
-                            }
-                        ],
-                        "readOnly": true
-                    },
-                    "actor": {
-                        "allOf": [
-                            {
-                                "$ref": "#/components/schemas/PersonOutput"
-                            }
-                        ],
-                        "nullable": true
-                    },
-                    "target_user": {
-                        "allOf": [
-                            {
-                                "$ref": "#/components/schemas/PersonOutput"
-                            }
-                        ],
-                        "nullable": true
-                    },
-                    "previous_leader": {
-                        "allOf": [
-                            {
-                                "$ref": "#/components/schemas/PersonOutput"
-                            }
-                        ],
-                        "nullable": true,
-                        "readOnly": true
-                    },
-                    "changes": {
-                        "type": "object",
-                        "additionalProperties": {},
-                        "description": "Campo → [valor anterior, valor novo]."
-                    },
-                    "created_at": {
-                        "type": "string",
-                        "format": "date-time",
-                        "readOnly": true
-                    }
-                },
-                "required": [
-                    "action",
-                    "actor",
-                    "changes",
-                    "created_at",
-                    "id",
-                    "previous_leader",
-                    "target_user"
-                ]
             },
             "ProjectInput": {
                 "type": "object",
@@ -2316,6 +3009,14 @@
                     "days_late": {
                         "type": "integer"
                     },
+                    "progress": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ProgressOutput"
+                            }
+                        ],
+                        "readOnly": true
+                    },
                     "allowed_actions": {
                         "type": "array",
                         "items": {
@@ -2412,6 +3113,7 @@
                     "planned_start",
                     "priority",
                     "problem",
+                    "progress",
                     "status",
                     "status_changed_at",
                     "status_reason",
@@ -2491,6 +3193,14 @@
                     "days_late": {
                         "type": "integer"
                     },
+                    "progress": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ProgressOutput"
+                            }
+                        ],
+                        "readOnly": true
+                    },
                     "allowed_actions": {
                         "type": "array",
                         "items": {
@@ -2509,7 +3219,34 @@
                     "objective",
                     "planned_end",
                     "priority",
+                    "progress",
                     "status"
+                ]
+            },
+            "ProjectTasksOutput": {
+                "type": "object",
+                "properties": {
+                    "can_create": {
+                        "type": "boolean"
+                    },
+                    "assignees": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PersonOutput"
+                        },
+                        "description": "Quem a pessoa conectada pode escolher como responsável."
+                    },
+                    "tasks": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TaskSummaryOutput"
+                        }
+                    }
+                },
+                "required": [
+                    "assignees",
+                    "can_create",
+                    "tasks"
                 ]
             },
             "ProjectUpdateInput": {
@@ -2613,6 +3350,353 @@
                 "required": [
                     "key",
                     "password"
+                ]
+            },
+            "TaskAction": {
+                "enum": [
+                    "edit",
+                    "move",
+                    "assign",
+                    "take",
+                    "delete",
+                    "comment"
+                ],
+                "type": "string",
+                "description": "* `edit` - Editar\n* `move` - Mudar o status\n* `assign` - Definir o responsável\n* `take` - Assumir\n* `delete` - Excluir\n* `comment` - Comentar"
+            },
+            "TaskInput": {
+                "type": "object",
+                "properties": {
+                    "title": {
+                        "type": "string",
+                        "maxLength": 150
+                    },
+                    "description": {
+                        "type": "string",
+                        "maxLength": 5000
+                    },
+                    "priority": {
+                        "$ref": "#/components/schemas/Priority"
+                    },
+                    "assignee_id": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "start_date": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "due_date": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "assignee_id",
+                    "description",
+                    "due_date",
+                    "priority",
+                    "start_date",
+                    "title"
+                ]
+            },
+            "TaskMoveInput": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "$ref": "#/components/schemas/TaskStatus"
+                    }
+                },
+                "required": [
+                    "status"
+                ]
+            },
+            "TaskOutput": {
+                "type": "object",
+                "description": "Espera `memberships` no contexto: os projetos em que a pessoa conectada colabora.",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "title": {
+                        "type": "string",
+                        "readOnly": true,
+                        "title": "Título"
+                    },
+                    "status": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/TaskStatus"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "priority": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/Priority"
+                            }
+                        ],
+                        "readOnly": true,
+                        "title": "Prioridade"
+                    },
+                    "assignee": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/PersonOutput"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "due_date": {
+                        "type": "string",
+                        "format": "date",
+                        "readOnly": true,
+                        "nullable": true,
+                        "title": "Prazo"
+                    },
+                    "days_late": {
+                        "type": "integer"
+                    },
+                    "completed_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "comment_count": {
+                        "type": "integer"
+                    },
+                    "allowed_actions": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TaskAction"
+                        },
+                        "readOnly": true
+                    },
+                    "project": {
+                        "$ref": "#/components/schemas/TaskProjectOutput"
+                    },
+                    "description": {
+                        "type": "string",
+                        "readOnly": true,
+                        "title": "Descrição"
+                    },
+                    "start_date": {
+                        "type": "string",
+                        "format": "date",
+                        "readOnly": true,
+                        "nullable": true,
+                        "title": "Início previsto"
+                    },
+                    "created_by": {
+                        "$ref": "#/components/schemas/PersonOutput"
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    },
+                    "version": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "assignees": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PersonOutput"
+                        },
+                        "readOnly": true,
+                        "description": "Quem a pessoa conectada pode escolher como responsável."
+                    },
+                    "comments": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CommentOutput"
+                        },
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "allowed_actions",
+                    "assignee",
+                    "assignees",
+                    "comment_count",
+                    "comments",
+                    "completed_at",
+                    "created_at",
+                    "created_by",
+                    "days_late",
+                    "description",
+                    "due_date",
+                    "id",
+                    "priority",
+                    "project",
+                    "start_date",
+                    "status",
+                    "title",
+                    "version"
+                ]
+            },
+            "TaskProjectOutput": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "name": {
+                        "type": "string",
+                        "readOnly": true,
+                        "title": "Nome"
+                    },
+                    "planned_end": {
+                        "type": "string",
+                        "format": "date",
+                        "readOnly": true,
+                        "nullable": true,
+                        "title": "Prazo"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "planned_end"
+                ]
+            },
+            "TaskStatus": {
+                "enum": [
+                    "todo",
+                    "in_progress",
+                    "in_review",
+                    "blocked",
+                    "done"
+                ],
+                "type": "string",
+                "description": "* `todo` - A fazer\n* `in_progress` - Em andamento\n* `in_review` - Em revisão\n* `blocked` - Bloqueada\n* `done` - Concluída"
+            },
+            "TaskSummaryOutput": {
+                "type": "object",
+                "description": "Espera `memberships` no contexto: os projetos em que a pessoa conectada colabora.",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "title": {
+                        "type": "string",
+                        "readOnly": true,
+                        "title": "Título"
+                    },
+                    "status": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/TaskStatus"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "priority": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/Priority"
+                            }
+                        ],
+                        "readOnly": true,
+                        "title": "Prioridade"
+                    },
+                    "assignee": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/PersonOutput"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "due_date": {
+                        "type": "string",
+                        "format": "date",
+                        "readOnly": true,
+                        "nullable": true,
+                        "title": "Prazo"
+                    },
+                    "days_late": {
+                        "type": "integer"
+                    },
+                    "completed_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "comment_count": {
+                        "type": "integer"
+                    },
+                    "allowed_actions": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TaskAction"
+                        },
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "allowed_actions",
+                    "assignee",
+                    "comment_count",
+                    "completed_at",
+                    "days_late",
+                    "due_date",
+                    "id",
+                    "priority",
+                    "status",
+                    "title"
+                ]
+            },
+            "TaskUpdateInput": {
+                "type": "object",
+                "properties": {
+                    "title": {
+                        "type": "string",
+                        "maxLength": 150
+                    },
+                    "description": {
+                        "type": "string",
+                        "maxLength": 5000
+                    },
+                    "priority": {
+                        "$ref": "#/components/schemas/Priority"
+                    },
+                    "assignee_id": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "start_date": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "due_date": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "version": {
+                        "type": "integer",
+                        "description": "A versão lida antes de editar."
+                    }
+                },
+                "required": [
+                    "assignee_id",
+                    "description",
+                    "due_date",
+                    "priority",
+                    "start_date",
+                    "title",
+                    "version"
                 ]
             },
             "UserAction": {

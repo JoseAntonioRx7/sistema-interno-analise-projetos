@@ -23,6 +23,16 @@ export function formatDate(day: string): string {
   return date.format(new Date(`${day}T00:00:00Z`)).replaceAll(' de ', ' ')
 }
 
+// Este idioma escreve a data como a API: 2027-01-31.
+const isoDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' })
+
+/** Hoje, mais ou menos alguns dias, no calendário do Brasil. */
+export function dayFromToday(days: number): string {
+  const day = new Date(`${isoDay.format(new Date())}T00:00:00Z`)
+  day.setUTCDate(day.getUTCDate() + days)
+  return day.toISOString().slice(0, 10)
+}
+
 /** Compara textos ignorando acentos e maiúsculas. */
 export function normalize(text: string): string {
   return text

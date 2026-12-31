@@ -138,6 +138,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/comments/{comment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description Toda alteração devolve a tarefa completa, com as ações que passaram a valer. */
+        put: operations["edit_comment"];
+        post?: never;
+        /** @description Toda alteração devolve a tarefa completa, com as ações que passaram a valer. */
+        delete: operations["delete_comment"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -216,6 +234,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** @description Base do histórico de um projeto ou de uma tarefa. */
         get: operations["list_project_activity"];
         put?: never;
         post?: never;
@@ -497,6 +516,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{project_id}/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Sem paginação: o quadro precisa de todas para contar cada coluna. */
+        get: operations["list_project_tasks"];
+        put?: never;
+        /** @description Toda alteração devolve a tarefa completa, com as ações que passaram a valer. */
+        post: operations["create_task"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{project_id}/withdraw": {
         parameters: {
             query?: never;
@@ -508,6 +545,110 @@ export interface paths {
         put?: never;
         /** @description Toda alteração devolve o projeto completo, com as ações que passaram a valer. */
         post: operations["withdraw_project"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Tarefas abertas da pessoa conectada. Sem paginação: a tela as agrupa por prazo. */
+        get: operations["list_my_tasks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/{task_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Toda alteração devolve a tarefa completa, com as ações que passaram a valer. */
+        get: operations["get_task"];
+        /** @description Toda alteração devolve a tarefa completa, com as ações que passaram a valer. */
+        put: operations["update_task"];
+        post?: never;
+        /** @description Toda alteração devolve a tarefa completa, com as ações que passaram a valer. */
+        delete: operations["delete_task"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/{task_id}/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Base do histórico de um projeto ou de uma tarefa. */
+        get: operations["list_task_activity"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/{task_id}/comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Toda alteração devolve a tarefa completa, com as ações que passaram a valer. */
+        post: operations["add_comment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/{task_id}/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Toda alteração devolve a tarefa completa, com as ações que passaram a valer. */
+        post: operations["move_task"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/{task_id}/take": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Toda alteração devolve a tarefa completa, com as ações que passaram a valer. */
+        post: operations["take_task"];
         delete?: never;
         options?: never;
         head?: never;
@@ -580,15 +721,15 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/users/{user_id}/led-projects": {
+    "/api/v1/users/{user_id}/open-work": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** @description O que precisa de destino antes de desativar a conta. Sem paginação: todos são exigidos. */
-        get: operations["list_led_projects"];
+        /** @description O que fica para trás se a conta for desativada. Sem paginação: todos são exigidos. */
+        get: operations["get_open_work"];
         put?: never;
         post?: never;
         delete?: never;
@@ -653,11 +794,40 @@ export interface components {
          *     * `project.member_removed` - Colaborador removido
          *     * `project.link_added` - Link adicionado
          *     * `project.link_removed` - Link removido
+         *     * `task.created` - Tarefa criada
+         *     * `task.updated` - Tarefa editada
+         *     * `task.taken` - Tarefa assumida
+         *     * `task.moved` - Status da tarefa alterado
+         *     * `task.completed` - Tarefa concluída
+         *     * `task.reopened` - Tarefa reaberta
+         *     * `task.deleted` - Tarefa excluída
+         *     * `task.unassigned` - Tarefas sem responsável
+         *     * `task.commented` - Tarefa comentada
+         *     * `task.comment_edited` - Comentário editado
+         *     * `task.comment_deleted` - Comentário excluído
          *     * `category.created` - Categoria criada
          *     * `category.updated` - Categoria alterada
          * @enum {string}
          */
-        ActivityAction: "user.invited" | "user.link_created" | "user.password_set" | "user.password_changed" | "user.updated" | "user.role_changed" | "user.deactivated" | "user.reactivated" | "project.created" | "project.updated" | "project.published" | "project.withdrawn" | "project.started" | "project.claimed" | "project.assigned" | "project.leader_changed" | "project.released" | "project.held" | "project.blocked" | "project.resumed" | "project.completed" | "project.reopened" | "project.cancelled" | "project.reactivated" | "project.deleted" | "project.member_added" | "project.member_removed" | "project.link_added" | "project.link_removed" | "category.created" | "category.updated";
+        ActivityAction: "user.invited" | "user.link_created" | "user.password_set" | "user.password_changed" | "user.updated" | "user.role_changed" | "user.deactivated" | "user.reactivated" | "project.created" | "project.updated" | "project.published" | "project.withdrawn" | "project.started" | "project.claimed" | "project.assigned" | "project.leader_changed" | "project.released" | "project.held" | "project.blocked" | "project.resumed" | "project.completed" | "project.reopened" | "project.cancelled" | "project.reactivated" | "project.deleted" | "project.member_added" | "project.member_removed" | "project.link_added" | "project.link_removed" | "task.created" | "task.updated" | "task.taken" | "task.moved" | "task.completed" | "task.reopened" | "task.deleted" | "task.unassigned" | "task.commented" | "task.comment_edited" | "task.comment_deleted" | "category.created" | "category.updated";
+        ActivityOutput: {
+            readonly id: number;
+            readonly action: components["schemas"]["ActivityAction"];
+            actor: components["schemas"]["PersonOutput"] | null;
+            target_user: components["schemas"]["PersonOutput"] | null;
+            readonly previous_person: components["schemas"]["PersonOutput"] | null;
+            task: components["schemas"]["ActivityTaskOutput"] | null;
+            /** @description Campo → [valor anterior, valor novo]. */
+            changes: {
+                [key: string]: unknown;
+            };
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        ActivityTaskOutput: {
+            id: number;
+            title: string;
+        };
         CategoryInput: {
             name: string;
         };
@@ -683,6 +853,26 @@ export interface components {
             readonly full_name: string;
             /** @description Projetos em curso que a pessoa lidera. Nulo para quem não pode ver a carga. */
             readonly leading: number | null;
+        };
+        /**
+         * @description * `edit` - Editar
+         *     * `delete` - Excluir
+         * @enum {string}
+         */
+        CommentAction: "edit" | "delete";
+        CommentInput: {
+            body: string;
+        };
+        CommentOutput: {
+            readonly id: number;
+            author: components["schemas"]["PersonOutput"];
+            /** Comentário */
+            readonly body: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly edited_at: string | null;
+            readonly allowed_actions: components["schemas"]["CommentAction"][];
         };
         /**
          * @description * `ok` - ok
@@ -746,7 +936,32 @@ export interface components {
         MemberInput: {
             user_id: number;
         };
-        PaginatedProjectActivityOutputList: {
+        /** @description Espera `memberships` no contexto: os projetos em que a pessoa conectada colabora. */
+        MyTaskOutput: {
+            readonly id: number;
+            /** Título */
+            readonly title: string;
+            readonly status: components["schemas"]["TaskStatus"];
+            /** Prioridade */
+            readonly priority: components["schemas"]["Priority"];
+            assignee: components["schemas"]["PersonOutput"] | null;
+            /**
+             * Prazo
+             * Format: date
+             */
+            readonly due_date: string | null;
+            days_late: number;
+            /** Format: date-time */
+            readonly completed_at: string | null;
+            comment_count: number;
+            readonly allowed_actions: components["schemas"]["TaskAction"][];
+            project: components["schemas"]["TaskProjectOutput"];
+        };
+        OpenWorkOutput: {
+            projects: components["schemas"]["LedProjectOutput"][];
+            open_tasks: number;
+        };
+        PaginatedActivityOutputList: {
             /** @example 123 */
             count: number;
             /**
@@ -759,7 +974,7 @@ export interface components {
              * @example http://api.example.org/accounts/?page=2
              */
             previous?: string | null;
-            results: components["schemas"]["ProjectActivityOutput"][];
+            results: components["schemas"]["ActivityOutput"][];
         };
         PaginatedProjectSummaryOutputList: {
             /** @example 123 */
@@ -781,9 +996,10 @@ export interface components {
          *     * `users.manage` - Gerenciar contas
          *     * `projects.create` - Criar projetos
          *     * `categories.manage` - Gerenciar categorias
+         *     * `tasks.work` - Receber e comentar tarefas
          * @enum {string}
          */
-        Permission: "team.view" | "users.manage" | "projects.create" | "categories.manage";
+        Permission: "team.view" | "users.manage" | "projects.create" | "categories.manage" | "tasks.work";
         /** @description O mínimo para identificar alguém em um projeto. */
         PersonOutput: {
             readonly id: number;
@@ -798,6 +1014,14 @@ export interface components {
          * @enum {string}
          */
         Priority: "low" | "medium" | "high" | "critical";
+        ProgressOutput: {
+            done: number;
+            total: number;
+            /** @description Arredondado para baixo. Nulo quando não há tarefas. */
+            percent: number | null;
+            /** @description Quanto do prazo já passou. Só em projetos em curso com prazo. */
+            elapsed_percent: number | null;
+        };
         /**
          * @description * `edit` - Editar dados, prazos e links
          *     * `manage_members` - Gerenciar colaboradores
@@ -818,19 +1042,6 @@ export interface components {
          * @enum {string}
          */
         ProjectAction: "edit" | "manage_members" | "publish" | "withdraw" | "start" | "claim" | "assign_leader" | "release" | "hold" | "block" | "resume" | "complete" | "reopen" | "cancel" | "reactivate" | "delete";
-        ProjectActivityOutput: {
-            readonly id: number;
-            readonly action: components["schemas"]["ActivityAction"];
-            actor: components["schemas"]["PersonOutput"] | null;
-            target_user: components["schemas"]["PersonOutput"] | null;
-            readonly previous_leader: components["schemas"]["PersonOutput"] | null;
-            /** @description Campo → [valor anterior, valor novo]. */
-            changes: {
-                [key: string]: unknown;
-            };
-            /** Format: date-time */
-            readonly created_at: string;
-        };
         ProjectInput: {
             name: string;
             objective: string;
@@ -875,6 +1086,7 @@ export interface components {
              */
             readonly planned_end: string | null;
             days_late: number;
+            readonly progress: components["schemas"]["ProgressOutput"];
             readonly allowed_actions: components["schemas"]["ProjectAction"][];
             /** Problema */
             readonly problem: string;
@@ -937,7 +1149,14 @@ export interface components {
              */
             readonly planned_end: string | null;
             days_late: number;
+            readonly progress: components["schemas"]["ProgressOutput"];
             readonly allowed_actions: components["schemas"]["ProjectAction"][];
+        };
+        ProjectTasksOutput: {
+            can_create: boolean;
+            /** @description Quem a pessoa conectada pode escolher como responsável. */
+            assignees: components["schemas"]["PersonOutput"][];
+            tasks: components["schemas"]["TaskSummaryOutput"][];
         };
         ProjectUpdateInput: {
             name: string;
@@ -964,6 +1183,115 @@ export interface components {
         SetPasswordInput: {
             key: string;
             password: string;
+        };
+        /**
+         * @description * `edit` - Editar
+         *     * `move` - Mudar o status
+         *     * `assign` - Definir o responsável
+         *     * `take` - Assumir
+         *     * `delete` - Excluir
+         *     * `comment` - Comentar
+         * @enum {string}
+         */
+        TaskAction: "edit" | "move" | "assign" | "take" | "delete" | "comment";
+        TaskInput: {
+            title: string;
+            description: string;
+            priority: components["schemas"]["Priority"];
+            assignee_id: number | null;
+            /** Format: date */
+            start_date: string | null;
+            /** Format: date */
+            due_date: string | null;
+        };
+        TaskMoveInput: {
+            status: components["schemas"]["TaskStatus"];
+        };
+        /** @description Espera `memberships` no contexto: os projetos em que a pessoa conectada colabora. */
+        TaskOutput: {
+            readonly id: number;
+            /** Título */
+            readonly title: string;
+            readonly status: components["schemas"]["TaskStatus"];
+            /** Prioridade */
+            readonly priority: components["schemas"]["Priority"];
+            assignee: components["schemas"]["PersonOutput"] | null;
+            /**
+             * Prazo
+             * Format: date
+             */
+            readonly due_date: string | null;
+            days_late: number;
+            /** Format: date-time */
+            readonly completed_at: string | null;
+            comment_count: number;
+            readonly allowed_actions: components["schemas"]["TaskAction"][];
+            project: components["schemas"]["TaskProjectOutput"];
+            /** Descrição */
+            readonly description: string;
+            /**
+             * Início previsto
+             * Format: date
+             */
+            readonly start_date: string | null;
+            created_by: components["schemas"]["PersonOutput"];
+            /** Format: date-time */
+            readonly created_at: string;
+            readonly version: number;
+            /** @description Quem a pessoa conectada pode escolher como responsável. */
+            readonly assignees: components["schemas"]["PersonOutput"][];
+            readonly comments: components["schemas"]["CommentOutput"][];
+        };
+        TaskProjectOutput: {
+            readonly id: number;
+            /** Nome */
+            readonly name: string;
+            /**
+             * Prazo
+             * Format: date
+             */
+            readonly planned_end: string | null;
+        };
+        /**
+         * @description * `todo` - A fazer
+         *     * `in_progress` - Em andamento
+         *     * `in_review` - Em revisão
+         *     * `blocked` - Bloqueada
+         *     * `done` - Concluída
+         * @enum {string}
+         */
+        TaskStatus: "todo" | "in_progress" | "in_review" | "blocked" | "done";
+        /** @description Espera `memberships` no contexto: os projetos em que a pessoa conectada colabora. */
+        TaskSummaryOutput: {
+            readonly id: number;
+            /** Título */
+            readonly title: string;
+            readonly status: components["schemas"]["TaskStatus"];
+            /** Prioridade */
+            readonly priority: components["schemas"]["Priority"];
+            assignee: components["schemas"]["PersonOutput"] | null;
+            /**
+             * Prazo
+             * Format: date
+             */
+            readonly due_date: string | null;
+            days_late: number;
+            /** Format: date-time */
+            readonly completed_at: string | null;
+            comment_count: number;
+            readonly allowed_actions: components["schemas"]["TaskAction"][];
+        };
+        TaskUpdateInput: {
+            title: string;
+            description: string;
+            priority: components["schemas"]["Priority"];
+            assignee_id: number | null;
+            /** Format: date */
+            start_date: string | null;
+            /** Format: date */
+            due_date: string | null;
+            /** @description A versão lida antes de editar. */
+            version: number;
         };
         /**
          * @description * `edit` - Editar nome e e-mail
@@ -1220,6 +1548,52 @@ export interface operations {
             };
         };
     };
+    edit_comment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comment_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommentInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskOutput"];
+                };
+            };
+        };
+    };
+    delete_comment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comment_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskOutput"];
+                };
+            };
+        };
+    };
     health: {
         parameters: {
             query?: never;
@@ -1419,7 +1793,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PaginatedProjectActivityOutputList"];
+                    "application/json": components["schemas"]["PaginatedActivityOutputList"];
                 };
             };
         };
@@ -1802,6 +2176,52 @@ export interface operations {
             };
         };
     };
+    list_project_tasks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectTasksOutput"];
+                };
+            };
+        };
+    };
+    create_task: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TaskInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskOutput"];
+                };
+            };
+        };
+    };
     withdraw_project: {
         parameters: {
             query?: never;
@@ -1819,6 +2239,186 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProjectOutput"];
+                };
+            };
+        };
+    };
+    list_my_tasks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyTaskOutput"][];
+                };
+            };
+        };
+    };
+    get_task: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskOutput"];
+                };
+            };
+        };
+    };
+    update_task: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TaskUpdateInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskOutput"];
+                };
+            };
+        };
+    };
+    delete_task: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_task_activity: {
+        parameters: {
+            query?: {
+                /** @description Um número de página dentro do conjunto de resultados paginado. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                task_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedActivityOutputList"];
+                };
+            };
+        };
+    };
+    add_comment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommentInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskOutput"];
+                };
+            };
+        };
+    };
+    move_task: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TaskMoveInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskOutput"];
+                };
+            };
+        };
+    };
+    take_task: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskOutput"];
                 };
             };
         };
@@ -1936,7 +2536,7 @@ export interface operations {
             };
         };
     };
-    list_led_projects: {
+    get_open_work: {
         parameters: {
             query?: never;
             header?: never;
@@ -1952,7 +2552,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["LedProjectOutput"][];
+                    "application/json": components["schemas"]["OpenWorkOutput"];
                 };
             };
         };

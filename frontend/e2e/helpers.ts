@@ -35,3 +35,11 @@ export async function pick(page: Page, label: string, name: string) {
   const option = field.getByRole('option', { name })
   await field.selectOption((await option.getAttribute('value')) ?? '')
 }
+
+export async function createProject(page: Page, name: string) {
+  await page.goto('/projetos/novo')
+  await page.getByLabel('Nome', { exact: true }).fill(name)
+  await page.getByLabel('Objetivo').fill(`Objetivo de ${name}.`)
+  await page.getByRole('button', { name: 'Criar projeto' }).click()
+  await expect(page.getByRole('heading', { name })).toBeVisible()
+}

@@ -1,7 +1,8 @@
 """Formato único de erro da API: {code, message, fields}."""
 
+from django.core.exceptions import ObjectDoesNotExist
 from django.core.exceptions import ValidationError as DjangoValidationError
-from django.http import JsonResponse
+from django.http import Http404, JsonResponse
 from rest_framework import exceptions
 from rest_framework.response import Response
 from rest_framework.views import exception_handler as drf_exception_handler
@@ -44,6 +45,9 @@ def exception_handler(exc: Exception, context: dict) -> Response | None:
         return Response(body, status=exc.status)
     if isinstance(exc, DjangoValidationError):
         exc = _from_django(exc)
+    if isinstance(exc, ObjectDoesNotExist):
+        # A view encontrou o registro, mas ele foi excluído enquanto o serviço esperava a trava.
+        exc = Http404()
 
     response = drf_exception_handler(exc, context)
     if response is None:

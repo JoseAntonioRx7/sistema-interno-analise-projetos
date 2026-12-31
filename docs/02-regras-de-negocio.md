@@ -121,7 +121,7 @@ stateDiagram-v2
 |---|---|
 | RN-32 | Não há cadastro público. Contas nascem por convite do Administrador. |
 | RN-33 | Usuários são desativados, nunca excluídos, para preservar a autoria. A desativação encerra o acesso imediatamente. |
-| RN-34 | Desativar alguém que lidera projetos em andamento, em espera ou bloqueados exige definir novo líder ou devolver cada projeto. Tudo é gravado junto ou nada é. Tarefas abertas ficam sem responsável. |
+| RN-34 | Desativar alguém que lidera projetos em andamento, em espera ou bloqueados exige definir novo líder ou devolver cada projeto. Tudo é gravado junto ou nada é. Tarefas abertas ficam sem responsável, e o mesmo vale para quem passa a Visualizador. |
 | RN-35 | O sistema sempre mantém pelo menos um Administrador ativo. Para garantir isso, ninguém altera o próprio perfil de acesso nem desativa a própria conta. |
 | RN-36 | O histórico registra quem, quando, o quê, valor anterior e valor novo. Ninguém edita ou apaga registros pela aplicação. Exceção: em mudanças de nome e e-mail, guarda só quais campos mudaram, para que o dado pessoal não sobreviva à anonimização. |
 | RN-37 | A alteração e seu registro no histórico são gravados na mesma transação. |
@@ -159,6 +159,8 @@ O acesso combina o **perfil** da pessoa e sua **relação com o projeto**. Por i
 | Gerenciar usuários e perfis | ✅ | — | — | — | — | — |
 
 - Projeto disponível não tem líder, por isso a coluna Líder não se aplica a assumir.
+- Quem criou uma tarefa ou é responsável por ela edita seus dados e muda o status. Sem liderar nem coordenar, só decide por si: assume a tarefa ou a deixa sem responsável, mas não a passa a outra pessoa.
+- Comentários seguem o projeto: encerrado, ninguém comenta, edita ou exclui (RN-11).
 - A própria pessoa vê quantos projetos lidera; a carga dos outros só aparece para Coordenador e Administrador.
 - Colaborador pode assumir para si uma tarefa sem responsável.
 - Comentário pode ser editado pelo autor e removido pelo autor ou pelo Administrador.

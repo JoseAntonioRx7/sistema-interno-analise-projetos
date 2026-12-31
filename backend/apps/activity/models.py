@@ -35,6 +35,17 @@ class ActivityLog(models.Model):
         PROJECT_MEMBER_REMOVED = "project.member_removed", "Colaborador removido"
         PROJECT_LINK_ADDED = "project.link_added", "Link adicionado"
         PROJECT_LINK_REMOVED = "project.link_removed", "Link removido"
+        TASK_CREATED = "task.created", "Tarefa criada"
+        TASK_UPDATED = "task.updated", "Tarefa editada"
+        TASK_TAKEN = "task.taken", "Tarefa assumida"
+        TASK_MOVED = "task.moved", "Status da tarefa alterado"
+        TASK_COMPLETED = "task.completed", "Tarefa concluída"
+        TASK_REOPENED = "task.reopened", "Tarefa reaberta"
+        TASK_DELETED = "task.deleted", "Tarefa excluída"
+        TASKS_UNASSIGNED = "task.unassigned", "Tarefas sem responsável"
+        TASK_COMMENTED = "task.commented", "Tarefa comentada"
+        TASK_COMMENT_EDITED = "task.comment_edited", "Comentário editado"
+        TASK_COMMENT_DELETED = "task.comment_deleted", "Comentário excluído"
         CATEGORY_CREATED = "category.created", "Categoria criada"
         CATEGORY_UPDATED = "category.updated", "Categoria alterada"
 
@@ -49,6 +60,7 @@ class ActivityLog(models.Model):
     project = models.ForeignKey(
         "projects.Project", on_delete=models.PROTECT, null=True, related_name="+"
     )
+    task = models.ForeignKey("tasks.Task", on_delete=models.PROTECT, null=True, related_name="+")
     changes = models.JSONField(default=dict)
     created_at = models.DateTimeField(auto_now_add=True)
 

@@ -8,6 +8,8 @@ from rest_framework import serializers
 from rest_framework.permissions import AllowAny
 from rest_framework.views import APIView
 
+from apps.accounts.models import User
+from apps.core.errors import exception_handler
 from apps.core.logs import JSONFormatter
 
 
@@ -81,3 +83,8 @@ def test_json_log_is_one_parseable_line():
     line = JSONFormatter().format(record)
     assert "\n" not in line
     assert json.loads(line)["message"] == "ação\nde teste"
+
+
+def test_a_record_deleted_during_the_wait_for_a_lock_is_not_found():
+    response = exception_handler(User.DoesNotExist(), {})
+    assert (response.status_code, response.data["code"]) == (404, "not_found")

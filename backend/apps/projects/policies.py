@@ -55,12 +55,12 @@ ALLOWED_STATUSES: dict[ProjectAction, list[Status]] = {
     **{action: sources for action, (sources, _) in TRANSITIONS.items()},
 }
 
-LEADER_ACTIONS = {A.EDIT, A.MANAGE_MEMBERS, A.HOLD, A.BLOCK, A.RESUME, A.RELEASE}
-# Concluir ainda não está com o líder: sem tarefas, cabe à coordenação (RN-09).
+LEADER_ACTIONS = {A.EDIT, A.MANAGE_MEMBERS, A.HOLD, A.BLOCK, A.RESUME, A.RELEASE, A.COMPLETE}
 COORDINATOR_ACTIONS = set(ProjectAction) - {A.DELETE}
 
 
 def role_allows(actor: User, project: Project, action: ProjectAction) -> bool:
+    """`project` vem de `selectors.with_progress`: concluir depende de haver tarefas."""
     if not actor.is_active:
         return False
     if actor.role == User.Role.ADMIN:
@@ -71,8 +71,10 @@ def role_allows(actor: User, project: Project, action: ProjectAction) -> bool:
         return False
     if action == A.CLAIM:
         return True
-    is_leader = project.leader_id == actor.pk
-    return is_leader and action in LEADER_ACTIONS
+    if project.leader_id != actor.pk or action not in LEADER_ACTIONS:
+        return False
+    # Sem tarefas, nada mostra que o trabalho foi feito: a coordenação decide (RN-09).
+    return action != A.COMPLETE or project.tasks_total > 0
 
 
 def status_allows(project: Project, action: ProjectAction) -> bool:

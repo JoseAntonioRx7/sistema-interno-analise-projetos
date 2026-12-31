@@ -32,6 +32,11 @@ Ficaram de fora: Equipe e Minha conta, que já existem no sistema; calendário e
 | UX-05 | A aba Disponíveis mostra objetivo, prazo e tarefas previstas de cada projeto, em vez da tabela | Quem vai assumir precisa entender o trabalho, não comparar colunas |
 | UX-06 | Totais em uma faixa de texto, sem cartões nem gráficos no dashboard | O destaque da tela é "Atenção necessária" |
 
+### Diferenças entre o protótipo e o sistema
+
+- **Painel da tarefa:** só o status muda na hora. Responsável, prazo e demais dados mudam em "Editar tarefa", com salvar explícito. Várias alterações viram um registro no histórico, e o sistema consegue avisar se outra pessoa salvou antes.
+- **Lista de projetos:** a coluna Tarefas ocupa o lugar de Categoria, que continua no filtro e na página do projeto.
+
 ### Cálculo do traço (UX-01)
 
 `prazo decorrido = dias desde o início real ÷ dias entre o início real e o prazo atual`, limitado a 100%.

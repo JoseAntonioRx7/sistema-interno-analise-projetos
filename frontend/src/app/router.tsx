@@ -8,14 +8,18 @@ import { ProjectHistory } from '@/features/projects/ProjectHistory'
 import { ProjectOverview } from '@/features/projects/ProjectOverview'
 import { ProjectPage } from '@/features/projects/ProjectPage'
 import { ProjectsPage } from '@/features/projects/ProjectsPage'
+import { MyTasksPage } from '@/features/tasks/MyTasksPage'
+import { ProjectTasksTab } from '@/features/tasks/ProjectTasksTab'
 import { TeamPage } from '@/features/team/TeamPage'
 
 import { Account, PrivateArea, RequirePermission, Root } from './guards'
+import { ErrorPage } from './ErrorPage'
 import { NotFoundPage } from './NotFoundPage'
 
 export const routes: RouteObject[] = [
   {
     element: <Root />,
+    errorElement: <ErrorPage />,
     children: [
       { path: '/entrar', element: <LoginPage /> },
       { path: '/definir-senha', element: <SetPasswordPage /> },
@@ -29,6 +33,7 @@ export const routes: RouteObject[] = [
             element: <ProjectPage />,
             children: [
               { index: true, element: <ProjectOverview /> },
+              { path: 'tarefas', element: <ProjectTasksTab /> },
               { path: 'historico', element: <ProjectHistory /> },
             ],
           },
@@ -36,6 +41,10 @@ export const routes: RouteObject[] = [
           {
             element: <RequirePermission permission="projects.create" />,
             children: [{ path: '/projetos/novo', element: <NewProjectPage /> }],
+          },
+          {
+            element: <RequirePermission permission="tasks.work" />,
+            children: [{ path: '/minhas-atividades', element: <MyTasksPage /> }],
           },
           {
             element: <RequirePermission permission="categories.manage" />,

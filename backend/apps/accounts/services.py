@@ -77,14 +77,17 @@ def create_access_link(*, actor: User, user_id: int) -> links.AccessLink:
 
 @transaction.atomic
 def update_user(*, actor: User, user_id: int, full_name: str, email: str, role: str) -> User:
+    # Visualizador não lidera nem recebe tarefas (RN-13). Projetos são travados antes da conta.
+    stops_working = role == User.Role.VIEWER
+    projects = project_services.lock_projects_of(user_id) if stops_working else []
     user = _lock_target(actor, user_id, UserAction.EDIT)
     new_values = {"full_name": full_name.strip(), "email": email.strip().lower()}
     changed = [name for name, value in new_values.items() if getattr(user, name) != value]
     old_role = user.role
     if role != old_role:
         _ensure_allowed(actor, user, UserAction.CHANGE_ROLE)
-        if role == User.Role.VIEWER and project_selectors.led_projects(user.pk).exists():
-            raise DomainError(  # RN-13
+        if stops_working and project_selectors.led_projects(user.pk).exists():
+            raise DomainError(
                 "leads_projects",
                 "Esta pessoa lidera projetos em curso, e Visualizador não pode liderar. "
                 "Troque o líder desses projetos antes.",
@@ -102,6 +105,8 @@ def update_user(*, actor: User, user_id: int, full_name: str, email: str, role: 
     if role != old_role:
         changes = {"role": [old_role, role]}
         record(Action.USER_ROLE_CHANGED, actor=actor, target_user=user, changes=changes)
+        if stops_working:
+            project_services.release_tasks_of(actor=actor, person=user, projects=projects)
     return user
 
 
@@ -114,7 +119,7 @@ def deactivate_user(
     `destinations` diz, para cada projeto que a pessoa lidera, quem assume ou `None`
     para devolvê-lo. Tudo acontece junto ou nada acontece (RN-34).
     """
-    projects = project_services.lock_led_projects(user_id)
+    projects = project_services.lock_projects_of(user_id)
     user = _lock_target(actor, user_id, UserAction.DEACTIVATE)
     user.is_active = False
     user.access_link_version += 1  # um link antigo não volta a valer com a reativação
@@ -122,6 +127,7 @@ def deactivate_user(
     project_services.hand_over_projects(
         actor=actor, leader=user, projects=projects, destinations=destinations or {}
     )
+    project_services.release_tasks_of(actor=actor, person=user, projects=projects)
     record(Action.USER_DEACTIVATED, actor=actor, target_user=user)
     return user
 

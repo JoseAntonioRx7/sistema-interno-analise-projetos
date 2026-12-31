@@ -25,6 +25,7 @@ INSTALLED_APPS = [
     "apps.activity",
     "apps.accounts",
     "apps.projects",
+    "apps.tasks",
 ]
 
 MIDDLEWARE = [
@@ -108,6 +109,9 @@ SPECTACULAR_SETTINGS = {
         "Permission": "apps.accounts.policies.Permission",
         "ProjectStatus": "apps.projects.models.Project.Status",
         "Priority": "apps.projects.models.Project.Priority",
+        "TaskStatus": "apps.tasks.models.Task.Status",
+        "TaskAction": "apps.tasks.policies.TaskAction",
+        "CommentAction": "apps.tasks.policies.CommentAction",
         "ProjectAction": "apps.projects.policies.ProjectAction",
         "ActivityAction": "apps.activity.models.ActivityLog.Action",
     },

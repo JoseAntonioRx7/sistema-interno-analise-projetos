@@ -12,9 +12,9 @@ export const admin: Me = {
   full_name: 'Ana Demo',
   email: 'ana@demo.local',
   role: 'admin',
-  permissions: ['team.view', 'users.manage', 'projects.create', 'categories.manage'],
+  permissions: ['team.view', 'users.manage', 'projects.create', 'categories.manage', 'tasks.work'],
 }
-export const member: Me = { ...admin, role: 'member', permissions: [] }
+export const member: Me = { ...admin, role: 'member', permissions: ['tasks.work'] }
 
 export const apiError = (status: number, code: string, message: string, fields = {}) =>
   Response.json({ code, message, fields }, { status })

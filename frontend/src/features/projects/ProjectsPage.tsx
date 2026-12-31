@@ -15,6 +15,7 @@ import { AvailableProjects } from './AvailableProjects'
 import { ClaimDialog } from './ClaimDialog'
 import { PAGE_SIZE, useProjects, type ProjectFilters, type ProjectSummary } from './api'
 import { daysLate, PRIORITIES, STATUSES } from './labels'
+import { ProgressBar, taskCount } from './ProgressBar'
 import { StatusBadge } from './StatusBadge'
 
 const FILTERS = ['busca', 'status', 'prioridade', 'categoria', 'atrasados']
@@ -130,7 +131,9 @@ export function ProjectsPage() {
         <ClaimDialog
           project={claiming}
           onClose={() => setClaiming(null)}
-          onClaimed={(notice) => void navigate(`/projetos/${claiming.id}`, { state: { notice } })}
+          onClaimed={(notice) =>
+            void navigate(`/projetos/${claiming.id}/tarefas`, { state: { notice } })
+          }
         />
       )}
     </>
@@ -273,8 +276,8 @@ function ProjectTable({ projects }: { projects: ProjectSummary[] }) {
             <th scope="col" className={heading}>
               Prioridade
             </th>
-            <th scope="col" className="hidden px-4 py-3 font-medium xl:table-cell">
-              Categoria
+            <th scope="col" className="hidden px-4 py-3 font-medium lg:table-cell">
+              Tarefas
             </th>
             <th scope="col" className={heading}>
               Prazo
@@ -293,6 +296,7 @@ function ProjectTable({ projects }: { projects: ProjectSummary[] }) {
                 </Link>
                 <span className="block text-ink-muted">
                   {project.leader?.full_name ?? 'Sem líder'}
+                  <span className="lg:hidden">, {taskCount(project.progress).toLowerCase()}</span>
                 </span>
                 <span className="mt-2 flex flex-wrap items-start gap-x-3 gap-y-1 md:hidden">
                   <StatusBadge status={project.status} />
@@ -303,8 +307,16 @@ function ProjectTable({ projects }: { projects: ProjectSummary[] }) {
                 <StatusBadge status={project.status} />
               </td>
               <td className={cell}>{PRIORITIES[project.priority]}</td>
-              <td className="hidden px-4 py-3 text-ink-muted xl:table-cell">
-                {project.category?.name ?? 'Sem categoria'}
+              <td className="hidden px-4 py-3 text-ink-muted lg:table-cell">
+                <span className="flex items-center gap-3">
+                  <ProgressBar progress={project.progress} className="w-28 shrink-0" />
+                  <span className="whitespace-nowrap">{taskCount(project.progress)}</span>
+                </span>
+                {project.progress.elapsed_percent !== null && project.progress.total > 0 && (
+                  <span className="sr-only">
+                    , {project.progress.elapsed_percent}% do prazo decorrido
+                  </span>
+                )}
               </td>
               <td className={cell}>
                 <Deadline project={project} />

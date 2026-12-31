@@ -12,6 +12,7 @@ class Permission(models.TextChoices):
     MANAGE_USERS = "users.manage", "Gerenciar contas"
     CREATE_PROJECTS = "projects.create", "Criar projetos"
     MANAGE_CATEGORIES = "categories.manage", "Gerenciar categorias"
+    WORK = "tasks.work", "Receber e comentar tarefas"
 
 
 class UserAction(models.TextChoices):
@@ -28,8 +29,9 @@ ROLE_PERMISSIONS: dict[str, list[Permission]] = {
         Permission.VIEW_TEAM,
         Permission.CREATE_PROJECTS,
         Permission.MANAGE_CATEGORIES,
+        Permission.WORK,
     ],
-    User.Role.MEMBER: [],
+    User.Role.MEMBER: [Permission.WORK],
     User.Role.VIEWER: [],
 }
 

@@ -1,35 +1,18 @@
 import datetime
-from concurrent.futures import ThreadPoolExecutor
-from threading import Barrier
 
 import pytest
-from django.db import connection
 from django.utils import timezone
 
 from apps.accounts.models import User
 from apps.activity.models import ActivityLog
 from apps.projects.models import Project, ProjectLink, ProjectMember
+from tests.concurrency import at_the_same_time
 
 Status = Project.Status
 
 
 def run(client, project, action, **body):
     return client.api("POST", f"/projects/{project.pk}/{action}", body)
-
-
-def at_the_same_time(calls):
-    """Executa as chamadas juntas, cada uma com a própria conexão, e devolve as respostas."""
-    barrier = Barrier(len(calls))
-
-    def execute(call):
-        try:
-            barrier.wait()
-            return call()
-        finally:
-            connection.close()
-
-    with ThreadPoolExecutor(len(calls)) as pool:
-        return list(pool.map(execute, calls))
 
 
 @pytest.mark.django_db
@@ -114,7 +97,7 @@ def test_changing_the_leader_keeps_status_and_reason(
     assert (body["leader"]["id"], body["members"]) == (new.pk, [])
     entry = client.api("GET", f"/projects/{project.pk}/activity").json()["results"][0]
     assert entry["action"] == "project.leader_changed"
-    assert entry["previous_leader"]["full_name"] == "Lia Demo"
+    assert entry["previous_person"]["full_name"] == "Lia Demo"
     assert entry["target_user"]["full_name"] == "Rui Demo"
 
 
@@ -143,7 +126,7 @@ def test_deactivating_a_leader_requires_a_destination_for_each_project(
     on_hold = make_project(Status.ON_HOLD, name="Dois", leader=leader)
     done = make_project(Status.COMPLETED, leader=leader)
     client = client_for(admin)
-    listed = client.api("GET", f"/users/{leader.pk}/led-projects").json()
+    listed = client.api("GET", f"/users/{leader.pk}/open-work").json()["projects"]
     assert [project["name"] for project in listed] == ["Um", "Dois"]
 
     for incomplete in [[], [(running, heir)], [(running, heir), (on_hold, None), (done, heir)]]:
@@ -193,8 +176,8 @@ def test_a_leader_cannot_become_a_viewer(client_for, admin, make_user, make_proj
 
 
 @pytest.mark.django_db
-def test_led_projects_are_only_for_who_manages_accounts(client_for, coordinator, make_user):
-    path = f"/users/{make_user().pk}/led-projects"
+def test_open_work_is_only_for_who_manages_accounts(client_for, coordinator, make_user):
+    path = f"/users/{make_user().pk}/open-work"
     assert client_for(coordinator).api("GET", path).status_code == 403
 
 

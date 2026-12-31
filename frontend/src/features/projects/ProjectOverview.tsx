@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { formatDate } from '@/lib/format'
 
 import { useRemoveLink, useRemoveMember } from './api'
+import { ProgressBar, taskCount } from './ProgressBar'
 import { useProjectContext } from './ProjectPage'
 
 const ADD_BUTTON = 'min-h-11 text-sm font-semibold text-accent hover:underline'
@@ -33,10 +34,31 @@ export function ProjectOverview() {
         <Links />
       </div>
       <div className="space-y-8 rounded-lg border border-line bg-surface p-6">
+        <Progress />
         <Facts />
         <Members />
       </div>
     </div>
+  )
+}
+
+function Progress() {
+  const { progress } = useProjectContext().project
+  const { percent, elapsed_percent: elapsed } = progress
+  return (
+    <section>
+      <h2 className="font-semibold">Progresso</h2>
+      <p className="mt-1.5 flex justify-between gap-4 text-sm">
+        <span>{taskCount(progress)}</span>
+        {percent !== null && <span className="font-semibold tabular-nums">{percent}%</span>}
+      </p>
+      <ProgressBar progress={progress} className="mt-3" />
+      {percent !== null && elapsed !== null && (
+        <p className="mt-3 text-sm text-ink-muted">
+          O traço mostra quanto do prazo já passou: {elapsed}%.
+        </p>
+      )}
+    </section>
   )
 }
 
@@ -92,7 +114,10 @@ function Members() {
                   onClick={() => {
                     announce(null)
                     remove.mutate(id, {
-                      onSuccess: () => announce(`${full_name} não colabora mais neste projeto.`),
+                      onSuccess: () =>
+                        announce(
+                          `${full_name} não colabora mais neste projeto. Tarefas abertas com essa pessoa ficam sem responsável.`,
+                        ),
                     })
                   }}
                 >

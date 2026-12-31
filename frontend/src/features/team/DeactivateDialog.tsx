@@ -10,13 +10,13 @@ import { PeopleOptions } from '@/features/projects/dialogs'
 import { applyApiError } from '@/lib/form-errors'
 import type { Schemas } from '@/lib/api/client'
 
-import { useDeactivateUser, useLedProjects, type User } from './api'
+import { useDeactivateUser, useOpenWork, type User } from './api'
 
 type Props = { user: User; onClose: () => void; onDone: (message: string) => void }
 
 export function DeactivateDialog({ user, onClose, onDone }: Props) {
-  const projects = useLedProjects(user.id)
-  const leadsProjects = Boolean(projects.data?.length)
+  const work = useOpenWork(user.id)
+  const leadsProjects = Boolean(work.data?.projects.length)
 
   return (
     <Dialog
@@ -28,17 +28,17 @@ export function DeactivateDialog({ user, onClose, onDone }: Props) {
       }
       onClose={onClose}
     >
-      {projects.isPending && <p className="text-ink-muted">Verificando os projetos…</p>}
-      {projects.isError && !projects.data && (
-        <LoadError error={projects.error} onRetry={() => void projects.refetch()} />
+      {work.isPending && <p className="text-ink-muted">Verificando projetos e tarefas…</p>}
+      {work.isError && !work.data && (
+        <LoadError error={work.error} onRetry={() => void work.refetch()} />
       )}
-      {projects.data && (
+      {work.data && (
         <HandoverForm
           user={user}
-          projects={projects.data}
+          work={work.data}
           onClose={onClose}
           onDone={onDone}
-          onRefused={() => void projects.refetch()}
+          onRefused={() => void work.refetch()}
         />
       )}
     </Dialog>
@@ -48,12 +48,13 @@ export function DeactivateDialog({ user, onClose, onDone }: Props) {
 const RELEASE = 'release'
 
 type FormProps = Props & {
-  projects: Schemas['LedProjectOutput'][]
-  /** A lista de projetos pode ter mudado com o diálogo aberto. */
+  work: Schemas['OpenWorkOutput']
+  /** Projetos e tarefas podem ter mudado com o diálogo aberto. */
   onRefused: () => void
 }
 
-function HandoverForm({ user, projects, onClose, onDone, onRefused }: FormProps) {
+function HandoverForm({ user, work, onClose, onDone, onRefused }: FormProps) {
+  const { projects, open_tasks: openTasks } = work
   const deactivate = useDeactivateUser(user.id)
   // Uma escolha por projeto: outro líder ou a devolução. A chave tem prefixo porque o
   // formulário trataria nomes só com números como posições de uma lista.
@@ -97,6 +98,13 @@ function HandoverForm({ user, projects, onClose, onDone, onRefused }: FormProps)
           </PeopleOptions>
         </SelectField>
       ))}
+      {openTasks > 0 && (
+        <p className="text-sm">
+          {openTasks === 1
+            ? 'A tarefa aberta desta pessoa fica sem responsável.'
+            : `As ${openTasks} tarefas abertas desta pessoa ficam sem responsável.`}
+        </p>
+      )}
       {errors.root && <Message tone="danger">{errors.root.message}</Message>}
       <DialogFooter
         submitLabel="Desativar conta"

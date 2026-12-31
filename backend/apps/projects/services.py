@@ -4,6 +4,7 @@ from datetime import date
 
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
+from django.db.models import Q, QuerySet
 from django.utils import timezone
 
 from apps.accounts import policies as account_policies
@@ -12,6 +13,8 @@ from apps.accounts.selectors import people_for_work
 from apps.activity.models import ActivityLog
 from apps.activity.services import record
 from apps.core.errors import DomainError
+from apps.tasks.models import Task
+from apps.tasks.services import unassign_open_tasks
 
 from . import policies, selectors
 from .models import Category, Project, ProjectLink, ProjectMember
@@ -40,7 +43,10 @@ def _require(actor: User, permission: Permission) -> None:
 
 def _lock_project(actor: User, project_id: int, action: ProjectAction) -> Project:
     """Coloca em fila as alterações do mesmo projeto e só então confere se a ação cabe."""
-    project = Project.objects.select_for_update().get(pk=project_id)
+    Project.objects.select_for_update().get(pk=project_id)
+    # Relido depois da trava: a contagem de tarefas precisa ser a de agora, e o banco não
+    # permite travar e contar na mesma consulta.
+    project = selectors.with_progress(Project.objects).get(pk=project_id)
     if not policies.role_allows(actor, project, action):
         raise PermissionDenied
     if not policies.status_allows(project, action):
@@ -174,7 +180,8 @@ def _begin(actor: User, project: Project, leader: User, log: Action) -> Project:
 
 
 def _change_leader(actor: User, project: Project, leader: User) -> Project:
-    changes = {"leader": [project.leader_id, leader.pk]}
+    previous = project.leader
+    changes = {"leader": [previous.pk, leader.pk]}
     _set_leader(project, leader)
     project.save()
     record(
@@ -184,11 +191,12 @@ def _change_leader(actor: User, project: Project, leader: User) -> Project:
         target_user=leader,
         changes=changes,
     )
+    unassign_open_tasks(actor=actor, project=project, person=previous)
     return project
 
 
 def _release(actor: User, project: Project, reason: str) -> Project:
-    """Volta a Disponível sem líder; colaboradores, links e histórico permanecem (RN-07)."""
+    """Volta a Disponível sem líder; tarefas, colaboradores e histórico permanecem (RN-07)."""
     previous = project.leader
     changes = _move(project, Project.Status.AVAILABLE, reason)
     project.leader = None
@@ -200,6 +208,7 @@ def _release(actor: User, project: Project, reason: str) -> Project:
         target_user=previous,
         changes=changes,
     )
+    unassign_open_tasks(actor=actor, project=project, person=previous)
     return project
 
 
@@ -283,13 +292,33 @@ def release_project(*, actor: User, project_id: int, reason: str) -> Project:
     return _release(actor, _lock_project(actor, project_id, ProjectAction.RELEASE), reason)
 
 
-def lock_led_projects(user_id: int) -> list[Project]:
-    """Vem antes de qualquer trava em contas.
+def _with_open_tasks(user_id: int) -> QuerySet:
+    return Task.objects.open().filter(assignee=user_id).values_list("project_id", flat=True)
+
+
+def lock_projects_of(user_id: int) -> list[Project]:
+    """Projetos que uma pessoa lidera ou em que tem tarefas abertas. Vem antes da trava da conta.
 
     Todas as alterações travam primeiro o projeto e depois a pessoa. A ordem inversa
     faria uma troca de líder e uma desativação esperarem uma pela outra.
     """
-    return list(selectors.led_projects(user_id).select_for_update())
+    projects = Project.objects.filter(
+        Q(pk__in=selectors.led_projects(user_id).values("pk")) | Q(pk__in=_with_open_tasks(user_id))
+    )
+    return list(projects.order_by("pk").select_for_update())
+
+
+def release_tasks_of(*, actor: User, person: User, projects: list[Project]) -> None:
+    """As tarefas abertas de quem não trabalha mais ficam sem responsável (RN-34).
+
+    `projects` vem de `lock_projects_of`, e a conta já está travada: ninguém lhe atribui mais nada.
+    """
+    if not set(_with_open_tasks(person.pk)) <= {project.pk for project in projects}:
+        raise DomainError(
+            "work_changed", "Esta pessoa acabou de receber uma tarefa. Tente de novo."
+        )
+    for project in projects:
+        unassign_open_tasks(actor=actor, project=project, person=person)
 
 
 def hand_over_projects(
@@ -299,14 +328,15 @@ def hand_over_projects(
 
     Chamado com a conta já travada, então ninguém assume em nome dela depois desta conferência.
     """
+    led = {project.pk: project for project in projects if project.leader_id == leader.pk}
     current = set(selectors.led_projects(leader.pk).values_list("pk", flat=True))
-    if not current == {project.pk for project in projects} == set(destinations):
+    if current != set(destinations) or not current <= set(led):
         raise DomainError(
             "projects_without_destination",
             "Defina o destino de todos os projetos que esta pessoa lidera hoje.",
         )
-    for project in projects:
-        new_leader_id = destinations[project.pk]
+    for project_id, new_leader_id in destinations.items():
+        project = led[project_id]
         if new_leader_id is None:
             _release(actor, project, "A conta de quem liderava foi desativada.")
         else:
@@ -316,6 +346,12 @@ def hand_over_projects(
 @transaction.atomic
 def complete_project(*, actor: User, project_id: int) -> Project:
     project = _lock_project(actor, project_id, ProjectAction.COMPLETE)
+    missing = project.tasks_total - project.tasks_done
+    if missing:  # RN-09
+        count = "Ainda falta 1 tarefa" if missing == 1 else f"Ainda faltam {missing} tarefas"
+        raise DomainError(
+            "open_tasks", f"{count}. O projeto só é concluído quando nenhuma estiver aberta."
+        )
     changes = _move(project, Project.Status.COMPLETED)
     project.actual_end = timezone.localdate()
     project.save()
@@ -347,9 +383,11 @@ def reactivate_project(*, actor: User, project_id: int, reason: str) -> Project:
     reason = _clean_reason(reason)
     project = _lock_project(actor, project_id, ProjectAction.REACTIVATE)
     changes = _move(project, Project.Status.PLANNING, reason)
-    project.leader = None
+    previous, project.leader = project.leader, None
     project.save()
     record(Action.PROJECT_REACTIVATED, actor=actor, project=project, changes=changes)
+    if previous:
+        unassign_open_tasks(actor=actor, project=project, person=previous)
     return project
 
 
@@ -383,6 +421,7 @@ def remove_member(*, actor: User, project_id: int, user_id: int) -> Project:
     member = ProjectMember.objects.select_related("user").get(project=project, user=user_id)
     member.delete()
     record(Action.PROJECT_MEMBER_REMOVED, actor=actor, project=project, target_user=member.user)
+    unassign_open_tasks(actor=actor, project=project, person=member.user)  # RN-23
     return project
 
 

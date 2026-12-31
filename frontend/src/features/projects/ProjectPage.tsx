@@ -13,11 +13,17 @@ import { formatDate, formatDateTime } from '@/lib/format'
 import { copyOf, isTransition } from './actions'
 import { useProject, useTransition, type Project, type ProjectAction, type Transition } from './api'
 import { ClaimDialog } from './ClaimDialog'
-import { AddLinkDialog, AddMemberDialog, DeleteDialog, TransitionDialog } from './dialogs'
+import {
+  AddLinkDialog,
+  AddMemberDialog,
+  DeleteDialog,
+  OpenTasksDialog,
+  TransitionDialog,
+} from './dialogs'
 import { daysLate, PRIORITIES, STATUSES } from './labels'
 import { StatusBadge } from './StatusBadge'
 
-type OpenDialog = Transition | 'delete' | 'add_member' | 'add_link'
+type OpenDialog = Transition | 'open_tasks' | 'delete' | 'add_member' | 'add_link'
 type ProjectContext = {
   project: Project
   open: (dialog: OpenDialog) => void
@@ -60,6 +66,7 @@ function ProjectView({ project }: { project: Project }) {
   const [notice, setNotice] = useState(arrivalNotice)
   const transition = useTransition(project.id)
   const base = `/projetos/${project.id}`
+  const openTasks = project.progress.total - project.progress.done
 
   const announce = (message: string | null) => {
     transition.reset()
@@ -78,6 +85,8 @@ function ProjectView({ project }: { project: Project }) {
     if (action === 'edit') return void navigate(`${base}/editar`)
     if (action === 'delete') return open('delete')
     if (!isTransition(action)) return
+    // Avisa antes de tentar: o servidor recusaria (RN-09).
+    if (action === 'complete' && openTasks > 0) return open('open_tasks')
     const { dialog, done } = copyOf(action, project)
     if (dialog || action === 'claim') return open(action)
     announce(null)
@@ -129,7 +138,16 @@ function ProjectView({ project }: { project: Project }) {
         <Tabs
           label="Seções do projeto"
           tabs={[
-            { to: base, label: 'Visão geral', current: !pathname.endsWith('/historico') },
+            {
+              to: base,
+              label: 'Visão geral',
+              current: !/\/(tarefas|historico)\/?$/.test(pathname),
+            },
+            {
+              to: `${base}/tarefas`,
+              label: project.progress.total ? `Tarefas (${project.progress.total})` : 'Tarefas',
+              current: pathname.endsWith('/tarefas'),
+            },
             {
               to: `${base}/historico`,
               label: 'Histórico',
@@ -150,7 +168,27 @@ function ProjectView({ project }: { project: Project }) {
       )}
       {dialog === 'add_member' && <AddMemberDialog {...dialogProps} />}
       {dialog === 'add_link' && <AddLinkDialog {...dialogProps} />}
-      {dialog === 'claim' && <ClaimDialog project={project} onClose={close} onClaimed={finish} />}
+      {dialog === 'open_tasks' && (
+        <OpenTasksDialog
+          count={openTasks}
+          onClose={close}
+          onShow={() => {
+            close()
+            // Já na aba, mantém a visão e o filtro escolhidos.
+            if (!pathname.endsWith('/tarefas')) void navigate(`${base}/tarefas`)
+          }}
+        />
+      )}
+      {dialog === 'claim' && (
+        <ClaimDialog
+          project={project}
+          onClose={close}
+          onClaimed={(message) => {
+            finish(message)
+            void navigate(`${base}/tarefas`)
+          }}
+        />
+      )}
       {dialog && dialog !== 'claim' && isTransition(dialog) && (
         <TransitionDialog {...dialogProps} action={dialog} />
       )}
@@ -167,8 +205,12 @@ type ActionsProps = {
 function Actions({ project, pending, onSelect }: ActionsProps) {
   const actions = project.allowed_actions
   // Um só destaque: o passo que faz o projeto andar.
-  const primary = (['publish', 'claim', 'resume'] as const).find((action) =>
-    actions.includes(action),
+  const { done, total } = project.progress
+  const primary = (['publish', 'claim', 'resume', 'complete'] as const).find(
+    (action) =>
+      actions.includes(action) &&
+      // Concluir só ganha destaque quando já é possível (UX-02).
+      (action !== 'complete' || (total > 0 && done === total)),
   )
   const items: MenuItem<ProjectAction>[] = []
   for (const action of actions) {

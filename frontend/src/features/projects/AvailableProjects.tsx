@@ -1,10 +1,19 @@
 import { Link } from 'react-router'
 
 import { Button } from '@/components/ui/Button'
+import { plural } from '@/features/tasks/labels'
 import { formatDate } from '@/lib/format'
 
 import type { ProjectSummary } from './api'
 import { daysLate, PRIORITIES } from './labels'
+import { taskCount } from './ProgressBar'
+
+/** Quem assume quer saber quanto falta, e um projeto devolvido já pode ter algo pronto. */
+function plannedTasks({ progress }: ProjectSummary) {
+  return progress.done === 0 && progress.total > 0
+    ? plural(progress.total, 'tarefa prevista', 'tarefas previstas')
+    : taskCount(progress)
+}
 
 type Props = { projects: ProjectSummary[]; onClaim: (project: ProjectSummary) => void }
 
@@ -29,6 +38,7 @@ export function AvailableProjects({ projects, onClaim }: Props) {
                 {project.planned_end ? `Prazo ${formatDate(project.planned_end)}` : 'Sem prazo'}
                 {project.days_late > 0 && `, ${daysLate(project.days_late)}`}
               </span>
+              <span>{plannedTasks(project)}</span>
               <span>Prioridade {PRIORITIES[project.priority].toLowerCase()}</span>
               {project.category && <span>{project.category.name}</span>}
             </p>

@@ -1,14 +1,6 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 
-import { ADMIN, choose, expectAccessible, login, MEMBER, pick } from './helpers'
-
-async function createProject(page: Page, name: string) {
-  await page.goto('/projetos/novo')
-  await page.getByLabel('Nome', { exact: true }).fill(name)
-  await page.getByLabel('Objetivo').fill(`Objetivo de ${name}.`)
-  await page.getByRole('button', { name: 'Criar projeto' }).click()
-  await expect(page.getByRole('heading', { name })).toBeVisible()
-}
+import { ADMIN, choose, createProject, expectAccessible, login, MEMBER, pick } from './helpers'
 
 test('assumir, perder a disputa e devolver', async ({ page, browser }, info) => {
   const first = `Disputa ${info.project.name} ${info.repeatEachIndex}`

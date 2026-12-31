@@ -1,10 +1,19 @@
-from django.db.models import Case, F, IntegerField, Q, QuerySet, Value, When
+from django.db.models import Case, Count, F, IntegerField, Q, QuerySet, Value, When
 from django.utils import timezone
 
 from apps.accounts.models import User
 from apps.activity.models import ActivityLog
 
 from .models import Project, ProjectMember
+
+
+def with_progress(projects: QuerySet[Project]) -> QuerySet[Project]:
+    """Acrescenta `tasks_total` e `tasks_done`. O progresso nunca é gravado."""
+    active = Q(tasks__deleted_at=None)
+    return projects.annotate(
+        tasks_total=Count("tasks", filter=active),
+        tasks_done=Count("tasks", filter=active & Q(tasks__status="done")),
+    )
 
 
 def list_projects(
@@ -19,7 +28,7 @@ def list_projects(
     mine: bool = False,
 ) -> QuerySet[Project]:
     """Abertos antes dos encerrados; dentro de cada grupo, o prazo mais próximo primeiro."""
-    projects = Project.objects.select_related("leader", "category")
+    projects = with_progress(Project.objects.select_related("leader", "category"))
     if search:
         projects = projects.filter(
             Q(name__unaccent__icontains=search) | Q(leader__full_name__unaccent__icontains=search)
@@ -49,13 +58,14 @@ def list_projects(
 
 
 def project_detail() -> QuerySet[Project]:
-    return Project.objects.select_related("leader", "category", "created_by").prefetch_related(
-        "members__user", "links"
-    )
+    projects = Project.objects.select_related("leader", "category", "created_by")
+    return with_progress(projects).prefetch_related("members__user", "links")
 
 
 def project_history(project: Project) -> QuerySet[ActivityLog]:
-    return ActivityLog.objects.filter(project=project).select_related("actor", "target_user")
+    return ActivityLog.objects.filter(project=project).select_related(
+        "actor", "target_user", "task"
+    )
 
 
 def led_projects(user_id: int) -> QuerySet[Project]:

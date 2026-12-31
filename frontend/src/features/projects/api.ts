@@ -15,7 +15,7 @@ export type ProjectSummary = Schemas['ProjectSummaryOutput']
 export type ProjectInput = Schemas['ProjectInput']
 export type ProjectAction = Schemas['ProjectAction']
 export type Colleague = Schemas['ColleagueOutput']
-export type Activity = Schemas['ProjectActivityOutput']
+export type Activity = Schemas['ActivityOutput']
 
 export type ProjectFilters = {
   search?: string
@@ -49,19 +49,35 @@ export function useProject(id: number) {
   })
 }
 
-export function useProjectActivity(id: number) {
+type ActivityPage = Schemas['PaginatedActivityOutputList']
+
+function useActivity(queryKey: unknown[], getPage: (page: number) => Promise<ActivityPage>) {
   return useInfiniteQuery({
-    queryKey: [...PROJECTS, 'activity', id],
-    queryFn: ({ pageParam }) =>
-      unwrap(
-        api.GET('/api/v1/projects/{project_id}/activity', {
-          params: { path: { project_id: id }, query: { page: pageParam } },
-        }),
-      ),
+    queryKey,
+    queryFn: ({ pageParam }) => getPage(pageParam),
     initialPageParam: 1,
     getNextPageParam: (last, pages) => (last.next ? pages.length + 1 : undefined),
   })
 }
+export type ActivityQuery = ReturnType<typeof useActivity>
+
+export const useProjectActivity = (project_id: number) =>
+  useActivity([...PROJECTS, 'activity', project_id], (page) =>
+    unwrap(
+      api.GET('/api/v1/projects/{project_id}/activity', {
+        params: { path: { project_id }, query: { page } },
+      }),
+    ),
+  )
+
+export const useTaskActivity = (task_id: number) =>
+  useActivity(['tasks', 'activity', task_id], (page) =>
+    unwrap(
+      api.GET('/api/v1/tasks/{task_id}/activity', {
+        params: { path: { task_id }, query: { page } },
+      }),
+    ),
+  )
 
 /** Quem pode liderar ou colaborar, com a carga atual para quem pode vê-la. */
 export function usePeople() {
@@ -75,10 +91,12 @@ function useProjectMutation<Input>(mutationFn: (input: Input) => Promise<Project
     mutationFn,
     onSuccess: (project) => client.setQueryData(detailKey(project.id), project),
     // Também em caso de erro: um conflito indica que o projeto na tela ficou antigo.
-    // Pessoas e equipe mostram quantos projetos cada um lidera.
+    // Pessoas e equipe mostram quantos projetos cada um lidera, e quem sai deixa tarefas livres.
     onSettled: () =>
       Promise.all(
-        [PROJECTS, ['people'], ['users']].map((queryKey) => client.invalidateQueries({ queryKey })),
+        [PROJECTS, ['tasks'], ['people'], ['users']].map((queryKey) =>
+          client.invalidateQueries({ queryKey }),
+        ),
       ),
   })
 }

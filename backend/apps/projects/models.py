@@ -170,6 +170,15 @@ class Project(models.Model):
             return 0
         return max(0, (timezone.localdate() - self.planned_end).days)
 
+    @property
+    def elapsed_percent(self) -> int | None:
+        """Quanto do prazo já passou, para comparar com o progresso (UX-01)."""
+        if self.status not in self.RUNNING or self.planned_end is None:
+            return None
+        total = (self.planned_end - self.actual_start).days
+        elapsed = (timezone.localdate() - self.actual_start).days
+        return 100 if elapsed >= total else elapsed * 100 // total
+
 
 class ProjectMember(models.Model):
     """Colaborador. O líder fica em Project.leader e não se repete aqui (RN-01)."""

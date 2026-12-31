@@ -216,7 +216,7 @@ O serviço valida primeiro e devolve mensagens claras. O banco é a última barr
 | Categoria não se repete, sem diferenciar maiúsculas | `UNIQUE` em `lower(name)` |
 | Link de projeto só aponta para `http` ou `https` | `CHECK` em `PROJECT_LINK` |
 
-Na fase de modelagem, para cada linha, tentei gravar um dado inválido em um PostgreSQL 16 temporário e o banco recusou. O teste usou SQL direto. As migrações do Django são a fonte oficial do esquema, e cada etapa traz as mesmas verificações como testes automatizados. Até agora, isso vale para usuários, projetos, colaboradores, links e categorias. `ACTIVITY_LOG` já tem autor, usuário afetado e projeto; as referências a tarefa e ideia entram com cada módulo.
+Na fase de modelagem, para cada linha, tentei gravar um dado inválido em um PostgreSQL 16 temporário e o banco recusou. O teste usou SQL direto. As migrações do Django são a fonte oficial do esquema, e cada etapa traz as mesmas verificações como testes automatizados. Até agora, isso vale para usuários, projetos, colaboradores, links, categorias e tarefas. `ACTIVITY_LOG` já tem autor, usuário afetado, projeto e tarefa; a referência a ideia entra na Etapa 5. Até lá, `COMMENT` só tem `task_id`, obrigatório; com `idea_id` vem também a restrição de alvo único.
 
 Ficam só no serviço, porque envolvem mais de uma tabela: transições de status, responsável da tarefa pertencer ao projeto, líder ativo e não Visualizador, e existir ao menos um Administrador.
 

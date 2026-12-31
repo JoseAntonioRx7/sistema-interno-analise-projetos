@@ -131,37 +131,47 @@ class LinkDetailView(ProjectResponse, APIView):
         )
 
 
-class ProjectActivityView(ListAPIView):
-    serializer_class = s.ProjectActivityOutput
-    pagination_class = Pagination
+class ActivityListView(ListAPIView):
+    """Base do histórico de um projeto ou de uma tarefa."""
 
-    def get_queryset(self):
-        project = get_object_or_404(Project, pk=self.kwargs["project_id"])
-        return selectors.project_history(project)
+    serializer_class = s.ActivityOutput
+    pagination_class = Pagination
 
     def paginate_queryset(self, queryset):
         page = super().paginate_queryset(queryset)
-        # O histórico guarda só o código do líder anterior, para não reter nomes (LGPD).
-        self.people = User.objects.in_bulk({s.previous_leader_id(log) for log in page} - {None})
+        # O histórico guarda só o código da pessoa anterior, para não reter nomes (LGPD).
+        self.people = User.objects.in_bulk({s.previous_person_id(log) for log in page} - {None})
         return page
 
     def get_serializer_context(self):
         return super().get_serializer_context() | {"people": getattr(self, "people", {})}
+
+
+class ProjectActivityView(ActivityListView):
+    def get_queryset(self):
+        project = get_object_or_404(Project, pk=self.kwargs["project_id"])
+        return selectors.project_history(project)
 
     @extend_schema(operation_id="list_project_activity")
     def get(self, request, project_id: int):
         return self.list(request)
 
 
-class LedProjectsView(APIView):
-    """O que precisa de destino antes de desativar a conta. Sem paginação: todos são exigidos."""
+class OpenWorkView(APIView):
+    """O que fica para trás se a conta for desativada. Sem paginação: todos são exigidos."""
 
     permission_classes = [IsAuthenticated, CanManageUsers]
 
-    @extend_schema(operation_id="list_led_projects", responses={200: s.LedProjectOutput(many=True)})
+    @extend_schema(operation_id="get_open_work", responses={200: s.OpenWorkOutput})
     def get(self, request, user_id: int):
         user = get_object_or_404(User, pk=user_id)
-        return Response(s.LedProjectOutput(selectors.led_projects(user.pk), many=True).data)
+        output = s.OpenWorkOutput(
+            {
+                "projects": selectors.led_projects(user.pk),
+                "open_tasks": user.assigned_tasks.open().count(),
+            }
+        )
+        return Response(output.data)
 
 
 class CategoryListView(APIView):

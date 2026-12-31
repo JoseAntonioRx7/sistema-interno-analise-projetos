@@ -2,7 +2,7 @@ import pytest
 
 from apps.projects.models import Category, Project, ProjectLink, ProjectMember
 
-from .conftest import form_of
+from .forms import form_of
 
 Status = Project.Status
 MANAGERS = {"admin", "coordinator"}
@@ -29,6 +29,7 @@ ROUTES = [
     ("POST", "/block", Status.IN_PROGRESS, REASON, 200, WITH_LEADER),
     ("POST", "/resume", Status.BLOCKED, None, 200, WITH_LEADER),
     ("POST", "/complete", Status.IN_PROGRESS, None, 200, MANAGERS),
+    ("GET", "/tasks", Status.IN_PROGRESS, None, 200, EVERYONE),
     ("POST", "/reopen", Status.COMPLETED, "leader", 200, MANAGERS),
     ("POST", "/cancel", Status.IN_PROGRESS, REASON, 200, MANAGERS),
     ("POST", "/reactivate", Status.CANCELLED, REASON, 200, MANAGERS),

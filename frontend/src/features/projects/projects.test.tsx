@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { admin, apiError, member, renderApp } from '@/test-utils'
 
@@ -17,6 +17,7 @@ const summary: ProjectSummary = {
   leader: { id: 2, full_name: 'Lia Demo' },
   planned_end: '2026-12-23',
   days_late: 7,
+  progress: { done: 8, total: 12, percent: 66, elapsed_percent: 100 },
   allowed_actions: [],
 }
 const project: Project = {
@@ -51,16 +52,27 @@ const open = (path: string, handlers = {}, me = admin) =>
       ]),
     'GET /projects': () => page([summary]),
     'GET /projects/7': () => Response.json(project),
+    'GET /projects/7/tasks': () => Response.json({ can_create: true, assignees: [], tasks: [] }),
     ...handlers,
   })
 
 describe('lista de projetos', () => {
-  it('mostra líder, status, prazo e atraso', async () => {
+  it('mostra líder, status, tarefas, prazo e atraso', async () => {
     open('/projetos')
     const row = await screen.findByRole('row', { name: /Portal do cliente/ })
     expect(row).toHaveTextContent('Lia Demo')
     expect(row).toHaveTextContent('Em andamento')
+    expect(row).toHaveTextContent('8 de 12 tarefas')
+    expect(row).toHaveTextContent('100% do prazo decorrido')
     expect(row).toHaveTextContent('7 dias de atraso')
+  })
+
+  it('projeto sem tarefas mostra "Sem tarefas", e não 0%', async () => {
+    const progress = { done: 0, total: 0, percent: null, elapsed_percent: 40 }
+    open('/projetos', { 'GET /projects': () => page([{ ...summary, progress }]) })
+    const row = await screen.findByRole('row', { name: /Portal do cliente/ })
+    expect(row).toHaveTextContent('Sem tarefas')
+    expect(row).not.toHaveTextContent('%')
   })
 
   it('leva os filtros ao endereço e ao servidor, sem perder os já escolhidos', async () => {
@@ -158,6 +170,29 @@ describe('página do projeto', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('O status mudou.')
   })
 
+  it('com tarefa aberta, explica o que falta em vez de tentar concluir', async () => {
+    const { router } = open('/projetos/7')
+    await userEvent.click(await screen.findByRole('button', { name: 'Mais ações' }))
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Concluir projeto' }))
+    const dialog = within(screen.getByRole('dialog', { name: 'Ainda faltam 4 tarefas' }))
+    await userEvent.click(dialog.getByRole('button', { name: 'Ver tarefas' }))
+    expect(router.state.location.pathname).toBe('/projetos/7/tarefas')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('destaca a conclusão quando não falta nenhuma tarefa', async () => {
+    const progress = { done: 12, total: 12, percent: 100, elapsed_percent: 100 }
+    open('/projetos/7', { 'GET /projects/7': () => Response.json({ ...project, progress }) })
+    expect(await screen.findByRole('button', { name: 'Concluir projeto' })).toBeInTheDocument()
+  })
+
+  it('um erro ao montar a tela tem saída em português', async () => {
+    const silenced = vi.spyOn(console, 'error').mockImplementation(() => {})
+    open('/projetos/7', { 'GET /projects/7': () => Response.json({ ...project, members: null }) })
+    expect(await screen.findByRole('button', { name: 'Recarregar a página' })).toBeInTheDocument()
+    silenced.mockRestore()
+  })
+
   it('explica quando o projeto não existe', async () => {
     open('/projetos/7', { 'GET /projects/7': () => apiError(404, 'not_found', 'Não encontrado.') })
     expect(
@@ -182,7 +217,7 @@ describe('assumir', () => {
     )
   }
 
-  it('mostra o objetivo e leva à página do projeto depois de assumir', async () => {
+  it('mostra o objetivo e leva às tarefas do projeto depois de assumir', async () => {
     const { router } = open('/projetos?disponiveis=1', {
       'GET /projects': () => page([free]),
       'POST /projects/7/claim': () => Response.json(project),
@@ -191,7 +226,7 @@ describe('assumir', () => {
     expect(screen.queryByLabelText('Status')).not.toBeInTheDocument()
     await claim()
     expect(await screen.findByText(/Você assumiu o projeto/)).toBeInTheDocument()
-    expect(router.state.location.pathname).toBe('/projetos/7')
+    expect(router.state.location.pathname).toBe('/projetos/7/tarefas')
     expect(router.state.location.state).toBeNull() // recarregar não repete o aviso
   })
 
@@ -297,7 +332,8 @@ describe('histórico', () => {
     action: 'project.updated',
     actor: { id: 1, full_name: 'Ana Demo' },
     target_user: null,
-    previous_leader: null,
+    previous_person: null,
+    task: null,
     changes: {},
     created_at: '2026-12-30T12:00:00Z',
     ...values,
@@ -322,13 +358,26 @@ describe('histórico', () => {
       'iniciou o projeto com Lia Demo na liderança',
     )
     const change = { action: 'project.leader_changed', target_user } as const
-    expect(phrase(entry({ ...change, previous_leader: { id: 3, full_name: 'Rui Demo' } }))).toBe(
+    expect(phrase(entry({ ...change, previous_person: { id: 3, full_name: 'Rui Demo' } }))).toBe(
       'passou a liderança de Rui Demo para Lia Demo',
     )
     expect(phrase(entry({ action: 'project.released', target_user }))).toBe(
       'devolveu o projeto, que estava com Lia Demo',
     )
+    expect(phrase(entry({ action: 'task.unassigned', target_user, changes: { count: 2 } }))).toBe(
+      'deixou sem responsável 2 tarefas de Lia Demo',
+    )
+    const task = { id: 1, title: 'Revisar' }
+    const moved = { status: ['todo', 'in_review'] }
+    expect(phrase(entry({ action: 'task.moved', task, changes: moved }))).toBe(
+      'moveu “Revisar” para Em revisão',
+    )
+    const assigned = entry({ action: 'task.updated', task, changes: { assignee: [2, null] } })
+    expect(details({ ...assigned, previous_person: target_user })).toEqual([
+      'Responsável: de Lia Demo para ninguém',
+    ])
     const changes = { status: ['in_progress', 'on_hold'], reason: 'Férias.' }
     expect(details(entry({ action: 'project.held', changes }))).toEqual(['Férias.'])
+    expect(phrase(entry({ action: 'project.held', changes }))).toBe('colocou o projeto em espera')
   })
 })

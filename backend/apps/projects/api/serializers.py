@@ -79,10 +79,22 @@ class ProjectLinkOutput(serializers.ModelSerializer):
         read_only_fields = fields
 
 
+class ProgressOutput(serializers.Serializer):
+    done = serializers.IntegerField()
+    total = serializers.IntegerField()
+    percent = serializers.IntegerField(
+        allow_null=True, help_text="Arredondado para baixo. Nulo quando não há tarefas."
+    )
+    elapsed_percent = serializers.IntegerField(
+        allow_null=True, help_text="Quanto do prazo já passou. Só em projetos em curso com prazo."
+    )
+
+
 class ProjectSummaryOutput(serializers.ModelSerializer):
     leader = PersonOutput(allow_null=True)
     category = CategoryOutput(allow_null=True)
     days_late = serializers.IntegerField()
+    progress = serializers.SerializerMethodField()
     allowed_actions = serializers.SerializerMethodField()
 
     class Meta:
@@ -97,6 +109,7 @@ class ProjectSummaryOutput(serializers.ModelSerializer):
             "leader",
             "planned_end",
             "days_late",
+            "progress",
             "allowed_actions",
         ]
         read_only_fields = fields
@@ -106,6 +119,16 @@ class ProjectSummaryOutput(serializers.ModelSerializer):
     )
     def get_allowed_actions(self, project: Project) -> list[str]:
         return policies.project_actions(self.context["request"].user, project)
+
+    @extend_schema_field(ProgressOutput)
+    def get_progress(self, project: Project) -> dict:
+        done, total = project.tasks_done, project.tasks_total
+        return {
+            "done": done,
+            "total": total,
+            "percent": done * 100 // total if total else None,
+            "elapsed_percent": project.elapsed_percent,
+        }
 
 
 class ProjectOutput(ProjectSummaryOutput):
@@ -143,14 +166,26 @@ class LedProjectOutput(serializers.ModelSerializer):
         read_only_fields = fields
 
 
-def previous_leader_id(log: ActivityLog) -> int | None:
-    return log.changes.get("leader", [None])[0]
+class OpenWorkOutput(serializers.Serializer):
+    projects = LedProjectOutput(many=True)
+    open_tasks = serializers.IntegerField()
 
 
-class ProjectActivityOutput(serializers.ModelSerializer):
+def previous_person_id(log: ActivityLog) -> int | None:
+    """Quem era o líder ou o responsável antes da mudança."""
+    return (log.changes.get("leader") or log.changes.get("assignee") or [None])[0]
+
+
+class ActivityTaskOutput(serializers.Serializer):
+    id = serializers.IntegerField()
+    title = serializers.CharField()
+
+
+class ActivityOutput(serializers.ModelSerializer):
     actor = PersonOutput(allow_null=True)
     target_user = PersonOutput(allow_null=True)
-    previous_leader = serializers.SerializerMethodField()
+    previous_person = serializers.SerializerMethodField()
+    task = ActivityTaskOutput(allow_null=True)
     changes = serializers.DictField(help_text="Campo → [valor anterior, valor novo].")
 
     class Meta:
@@ -160,13 +195,14 @@ class ProjectActivityOutput(serializers.ModelSerializer):
             "action",
             "actor",
             "target_user",
-            "previous_leader",
+            "previous_person",
+            "task",
             "changes",
             "created_at",
         ]
         read_only_fields = fields
 
     @extend_schema_field(PersonOutput(allow_null=True))
-    def get_previous_leader(self, log: ActivityLog) -> dict | None:
-        person = self.context["people"].get(previous_leader_id(log))
+    def get_previous_person(self, log: ActivityLog) -> dict | None:
+        person = self.context["people"].get(previous_person_id(log))
         return PersonOutput(person).data if person else None
