@@ -2,7 +2,7 @@ import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
-import { admin, apiError, member, renderApp, signedOut } from '@/test-utils'
+import { admin, apiError, member, renderApp, signedOut, emptyDashboard } from '@/test-utils'
 
 const heading = (name: string) => screen.findByRole('heading', { name })
 
@@ -68,11 +68,11 @@ describe('permissões na navegação', () => {
   it('não mostra a equipe a integrantes, nem pelo endereço', async () => {
     const { router } = renderApp('/equipe', {
       'GET /auth/me': () => Response.json(member),
-      'GET /projects': () => Response.json({ count: 0, next: null, previous: null, results: [] }),
-      'GET /categories': () => Response.json([]),
+      'GET /dashboard': () => Response.json(emptyDashboard),
+      'GET /people': () => Response.json([]),
     })
-    await heading('Projetos')
-    expect(router.state.location.pathname).toBe('/projetos')
+    await heading('Dashboard')
+    expect(router.state.location.pathname).toBe('/')
     expect(screen.queryByRole('link', { name: 'Equipe' })).not.toBeInTheDocument()
   })
 })

@@ -10,7 +10,7 @@ test('do quadro à conclusão do projeto, só com o teclado', async ({ page, bro
   const mobile = info.project.name === 'celular'
   await page.goto('/')
   await login(page, ADMIN)
-  await expect(page.getByRole('heading', { name: 'Projetos' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible()
   await createProject(page, project)
   await choose(page, 'Iniciar com líder')
   await pick(page, 'Líder', 'Rui Demo')
@@ -89,7 +89,7 @@ test('arrastar, assumir e acompanhar em Minhas atividades', async ({ page, brows
   const title = `Publicar ${info.project.name} ${info.repeatEachIndex}`
   await page.goto('/')
   await login(page, ADMIN)
-  await expect(page.getByRole('heading', { name: 'Projetos' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible()
   await createProject(page, project)
   await choose(page, 'Iniciar com líder')
   await pick(page, 'Líder', 'Rui Demo')

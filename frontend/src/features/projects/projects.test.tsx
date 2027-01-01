@@ -1,10 +1,10 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import type { Activity } from '@/features/activity/api'
 import { describe as phrase, details } from '@/features/activity/history'
-import { admin, apiError, member, renderApp } from '@/test-utils'
+import { admin, apiError, member, renderApp, emptyDashboard } from '@/test-utils'
 
 import type { Project, ProjectSummary } from './api'
 
@@ -45,6 +45,7 @@ const page = <T,>(results: T[], count = results.length) =>
 const open = (path: string, handlers = {}, me = admin) =>
   renderApp(path, {
     'GET /auth/me': () => Response.json(me),
+    'GET /dashboard': () => Response.json(emptyDashboard),
     'GET /categories': () => Response.json([{ id: 5, name: 'Dados', is_active: true }]),
     'GET /people': () =>
       Response.json([
@@ -108,10 +109,27 @@ describe('lista de projetos', () => {
   })
 
   it('só oferece o cadastro a quem pode criar', async () => {
-    const { router } = open('/projetos/novo', { 'GET /projects': () => page([]) }, member)
+    const { router } = open('/projetos', { 'GET /projects': () => page([]) }, member)
     expect(await screen.findByText('Nenhum projeto cadastrado.')).toBeInTheDocument()
-    expect(router.state.location.pathname).toBe('/projetos')
     expect(screen.queryByRole('button', { name: 'Novo projeto' })).not.toBeInTheDocument()
+    await act(() => router.navigate('/projetos/novo'))
+    expect(router.state.location.pathname).toBe('/')
+  })
+
+  it('filtra por líder, menos entre os disponíveis, que ainda não têm um', async () => {
+    const queries: string[] = []
+    const { router } = open('/projetos', {
+      'GET /projects': (request: Request) => {
+        queries.push(new URL(request.url).search)
+        return page([summary])
+      },
+    })
+    await screen.findByRole('option', { name: 'Lia Demo' })
+    await userEvent.selectOptions(screen.getByLabelText('Líder'), 'Lia Demo')
+    await waitFor(() => expect(queries.at(-1)).toBe('?leader=2'))
+    expect(router.state.location.search).toBe('?lider=2')
+    await userEvent.click(screen.getByRole('link', { name: 'Disponíveis' }))
+    expect(screen.queryByLabelText('Líder')).not.toBeInTheDocument()
   })
 })
 

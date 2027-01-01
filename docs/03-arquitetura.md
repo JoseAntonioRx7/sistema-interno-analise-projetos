@@ -120,9 +120,15 @@ Toda alteração em tarefa ou comentário também trava primeiro o **projeto**. 
 
 Ao mover uma tarefa, o cartão muda de coluna antes da resposta do servidor e volta se houver recusa. O quadro se atualiza a cada 30 segundos e ao voltar para a janela. Não há WebSocket: para uma equipe pequena, o ganho não compensa mais um serviço para operar.
 
+### Dashboard
+
+O módulo `dashboard` só lê. Uma consulta traz os projetos abertos, e dela saem os totais, a atenção e o ritmo: como a origem é a mesma, um bloco não contradiz o outro. São sempre 8 consultas, qualquer que seja o volume. Cada lista devolve até 20 itens e a contagem completa.
+
+Não há cache. Ele esconderia uma mudança recente, e o tempo medido não o justifica.
+
 ### Desempenho com o volume previsto
 
-Medido no backend com 500 projetos, 10 mil tarefas e 20 mil comentários de teste, 30 leituras por rota. As ideias foram medidas à parte, com 5 mil ideias e 20 mil comentários. A meta é p95 abaixo de 500 ms.
+Medido no backend com 500 projetos, 10 mil tarefas e 20 mil comentários de teste, 30 leituras por rota. As ideias foram medidas à parte, com 5 mil ideias e 20 mil comentários, e o dashboard com 50 mil registros no histórico. A meta é p95 abaixo de 500 ms.
 
 | Leitura | p95 |
 |---|---|
@@ -132,6 +138,7 @@ Medido no backend com 500 projetos, 10 mil tarefas e 20 mil comentários de test
 | Uma tarefa, com comentários | 16 ms |
 | Lista de ideias, e com busca | 16 ms, 34 ms |
 | Uma ideia, com 104 comentários | 15 ms |
+| Dashboard, sem filtro | 106 ms |
 
 A medição não inclui rede nem navegador e foi feita com uma pessoa por vez.
 
@@ -236,7 +243,7 @@ sistema-interno-analise-projetos/
 ├── frontend/
 │   ├── src/
 │   │   ├── app/               # rotas, provedores, layout
-│   │   ├── features/          # projects, tasks, ideas, comments, activity, team, auth…
+│   │   ├── features/          # dashboard, projects, tasks, ideas, activity, team, auth…
 │   │   ├── components/ui/     # componentes reutilizáveis
 │   │   ├── lib/api/           # cliente e tipos gerados
 │   │   └── styles/            # tokens visuais

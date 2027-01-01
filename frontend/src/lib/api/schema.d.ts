@@ -138,6 +138,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_dashboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -995,6 +1011,43 @@ export interface components {
         ApproveInput: {
             potential: components["schemas"]["Potential"];
         };
+        AttentionListOutput: {
+            count: number;
+            results: components["schemas"]["AttentionOutput"][];
+        };
+        AttentionOutput: {
+            readonly id: number;
+            /** Nome */
+            readonly name: string;
+            /** Objetivo */
+            readonly objective: string;
+            readonly status: components["schemas"]["ProjectStatus"];
+            /** Prioridade */
+            readonly priority: components["schemas"]["Priority"];
+            category: components["schemas"]["CategoryOutput"] | null;
+            leader: components["schemas"]["PersonOutput"] | null;
+            /**
+             * Prazo
+             * Format: date
+             */
+            readonly planned_end: string | null;
+            days_late: number;
+            readonly progress: components["schemas"]["ProgressOutput"];
+            readonly allowed_actions: components["schemas"]["ProjectAction"][];
+            /** @description Da mais urgente em diante. */
+            reasons: components["schemas"]["AttentionReason"][];
+            days_left: number | null;
+            days_in_status: number;
+            readonly status_reason: string;
+        };
+        /**
+         * @description * `late` - Prazo vencido
+         *     * `blocked` - Bloqueado
+         *     * `unclaimed` - Prioridade crítica sem líder
+         *     * `due_soon` - Prazo próximo
+         * @enum {string}
+         */
+        AttentionReason: "late" | "blocked" | "unclaimed" | "due_soon";
         CategoryInput: {
             name: string;
         };
@@ -1042,6 +1095,14 @@ export interface components {
             readonly edited_at: string | null;
             readonly allowed_actions: components["schemas"]["CommentAction"][];
         };
+        CompletedOutput: {
+            projects: number;
+            tasks: number;
+            /** @description Projetos concluídos até o prazo original. */
+            on_time: number;
+            /** @description Projetos concluídos que tinham prazo original: a base de `on_time`. */
+            with_deadline: number;
+        };
         ConvertInput: {
             name: string;
             objective: string;
@@ -1056,6 +1117,15 @@ export interface components {
             planned_end: string | null;
             /** @description A versão da ideia que preencheu o formulário. */
             version: number;
+        };
+        DashboardOutput: {
+            totals: components["schemas"]["TotalsOutput"];
+            /** @description Os 20 primeiros, e quantos são ao todo. */
+            attention: components["schemas"]["AttentionListOutput"];
+            pace: components["schemas"]["PaceListOutput"];
+            upcoming: components["schemas"]["UpcomingListOutput"];
+            completed: components["schemas"]["CompletedOutput"];
+            readonly activity: components["schemas"]["RecentActivityOutput"][];
         };
         /**
          * @description * `ok` - ok
@@ -1222,11 +1292,20 @@ export interface components {
             readonly allowed_actions: components["schemas"]["TaskAction"][];
             project: components["schemas"]["TaskProjectOutput"];
         };
+        NamedProjectOutput: {
+            readonly id: number;
+            /** Nome */
+            readonly name: string;
+        };
         /** @enum {unknown} */
         NullEnum: null;
         OpenWorkOutput: {
             projects: components["schemas"]["LedProjectOutput"][];
             open_tasks: number;
+        };
+        PaceListOutput: {
+            count: number;
+            results: components["schemas"]["ProjectSummaryOutput"][];
         };
         PaginatedActivityOutputList: {
             /** @example 123 */
@@ -1467,6 +1546,22 @@ export interface components {
         ReasonInput: {
             reason: string;
         };
+        RecentActivityOutput: {
+            readonly id: number;
+            readonly action: components["schemas"]["ActivityAction"];
+            actor: components["schemas"]["PersonOutput"] | null;
+            target_user: components["schemas"]["PersonOutput"] | null;
+            readonly previous_person: components["schemas"]["PersonOutput"] | null;
+            task: components["schemas"]["TitledOutput"] | null;
+            idea: components["schemas"]["TitledOutput"] | null;
+            /** @description Campo → [valor anterior, valor novo]. */
+            changes: {
+                [key: string]: unknown;
+            };
+            /** Format: date-time */
+            readonly created_at: string;
+            project: components["schemas"]["NamedProjectOutput"] | null;
+        };
         ReopenInput: {
             leader_id: number;
             reason: string;
@@ -1588,6 +1683,33 @@ export interface components {
         TitledOutput: {
             id: number;
             title: string;
+        };
+        TotalsOutput: {
+            in_progress: number;
+            available: number;
+            on_hold: number;
+            blocked: number;
+            late: number;
+            open_tasks: number;
+            late_tasks: number;
+        };
+        UpcomingListOutput: {
+            count: number;
+            results: components["schemas"]["UpcomingOutput"][];
+        };
+        UpcomingOutput: {
+            /** Format: date */
+            due_date: string;
+            days_left: number;
+            project: components["schemas"]["NamedProjectOutput"];
+            /** @description Nulo quando o prazo é do projeto. */
+            task: components["schemas"]["UpcomingTaskOutput"] | null;
+        };
+        UpcomingTaskOutput: {
+            readonly id: number;
+            /** Título */
+            readonly title: string;
+            assignee: components["schemas"]["PersonOutput"] | null;
         };
         /**
          * @description * `edit` - Editar nome e e-mail
@@ -1840,6 +1962,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CategoryOutput"];
+                };
+            };
+        };
+    };
+    get_dashboard: {
+        parameters: {
+            query?: {
+                /** @description Dias, contando hoje, para o que foi concluído. O restante é a situação atual. */
+                days?: number;
+                leader?: number;
+                /**
+                 * @description * `low` - Baixa
+                 *     * `medium` - Média
+                 *     * `high` - Alta
+                 *     * `critical` - Crítica
+                 */
+                priority?: "low" | "medium" | "high" | "critical";
+                /**
+                 * @description * `planning` - Em planejamento
+                 *     * `available` - Disponível
+                 *     * `in_progress` - Em andamento
+                 *     * `on_hold` - Em espera
+                 *     * `blocked` - Bloqueado
+                 *     * `completed` - Concluído
+                 *     * `cancelled` - Cancelado
+                 */
+                status?: "planning" | "available" | "in_progress" | "on_hold" | "blocked" | "completed" | "cancelled";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardOutput"];
                 };
             };
         };

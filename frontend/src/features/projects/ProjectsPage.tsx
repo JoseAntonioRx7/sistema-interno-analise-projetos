@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 
 import { Button } from '@/components/ui/Button'
-import { Select } from '@/components/ui/Field'
+import { FilterSelect } from '@/components/ui/FilterSelect'
 import { LoadError } from '@/components/ui/LoadError'
 import { Message } from '@/components/ui/Message'
 import { Pager } from '@/components/ui/Pager'
@@ -13,15 +13,17 @@ import { useCategories } from '@/features/categories/api'
 import { useArrivalNotice } from '@/lib/arrival-notice'
 import { oneOf } from '@/lib/one-of'
 import { formatDate } from '@/lib/format'
+import { useFilterParams } from '@/lib/use-filter-params'
 
 import { AvailableProjects } from './AvailableProjects'
 import { ClaimDialog } from './ClaimDialog'
 import { useProjects, type ProjectFilters, type ProjectSummary } from './api'
+import { LeaderFilter, PriorityFilter, StatusFilter } from './filters'
 import { daysLate, PRIORITIES, STATUSES } from './labels'
 import { ProgressBar, taskCount } from './ProgressBar'
 import { StatusBadge } from './StatusBadge'
 
-const FILTERS = ['busca', 'status', 'prioridade', 'categoria', 'atrasados']
+const FILTERS = ['busca', 'lider', 'status', 'prioridade', 'categoria', 'atrasados']
 
 const EMPTY = {
   todos: 'Nenhum projeto cadastrado.',
@@ -35,6 +37,7 @@ function readFilters(params: URLSearchParams): ProjectFilters {
     search: params.get('busca') || undefined,
     status: oneOf(STATUSES, params.get('status')),
     priority: oneOf(PRIORITIES, params.get('prioridade')),
+    leader: Number(params.get('lider')) || undefined,
     category: Number(params.get('categoria')) || undefined,
     late: params.get('atrasados') === '1' || undefined,
     mine: params.get('meus') === '1' || undefined,
@@ -46,7 +49,7 @@ export function ProjectsPage() {
   const { data: me } = useMe()
   const navigate = useNavigate()
   const notice = useArrivalNotice()
-  const [params, setParams] = useSearchParams()
+  const { params, change, clear } = useFilterParams()
   const available = params.get('disponiveis') === '1'
   const filters = readFilters(params)
   if (available) filters.status = 'available'
@@ -57,18 +60,6 @@ export function ProjectsPage() {
   const canCreate = me?.permissions.includes('projects.create')
   const tab = available ? 'disponiveis' : filters.mine ? 'meus' : 'todos'
   const filtered = FILTERS.some((name) => params.has(name))
-
-  const change = (name: string, value: string) =>
-    setParams(
-      (current) => {
-        if (value) current.set(name, value)
-        else current.delete(name)
-        if (name !== 'pagina') current.delete('pagina')
-        return current
-      },
-      // Síncrono: os campos refletem o endereço e, sem isso, voltariam atrás por um instante.
-      { replace: name !== 'pagina', flushSync: true },
-    )
 
   return (
     <>
@@ -106,7 +97,7 @@ export function ProjectsPage() {
                 <Button
                   variant="secondary"
                   className="mt-4"
-                  onClick={() => setParams(tab === 'todos' ? {} : { [tab]: '1' })}
+                  onClick={() => clear(tab === 'todos' ? {} : { [tab]: '1' })}
                 >
                   Limpar filtros
                 </Button>
@@ -154,51 +145,32 @@ type FiltersProps = {
 function Filters({ filters, available, onChange }: FiltersProps) {
   const categories = useCategories()
   return (
-    <div className="grid grid-cols-2 gap-3 md:grid-cols-[minmax(0,1.6fr)_repeat(3,minmax(0,1fr))]">
+    <div
+      className={`grid grid-cols-2 gap-3 ${available ? 'md:grid-cols-[minmax(0,1.6fr)_repeat(2,minmax(0,1fr))]' : 'md:grid-cols-4 xl:grid-cols-[minmax(0,1.6fr)_repeat(4,minmax(0,1fr))]'}`}
+    >
       <SearchBox
         label={available ? 'Buscar projeto' : 'Buscar projeto ou líder'}
-        className="col-span-2 md:col-span-1"
+        className={`col-span-2 ${available ? 'md:col-span-1' : 'md:col-span-4 xl:col-span-1'}`}
         value={filters.search ?? ''}
         onChange={(value) => onChange('busca', value)}
       />
+      {/* Projeto disponível ainda não tem líder, e o status já é o da aba. */}
       {!available && (
-        <Select
-          aria-label="Status"
-          value={filters.status ?? ''}
-          onChange={(event) => onChange('status', event.target.value)}
-        >
-          <option value="">Status</option>
-          {Object.entries(STATUSES).map(([value, { label }]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </Select>
+        <>
+          <LeaderFilter value={filters.leader} onChange={(value) => onChange('lider', value)} />
+          <StatusFilter value={filters.status} onChange={(value) => onChange('status', value)} />
+        </>
       )}
-      <Select
-        aria-label="Prioridade"
-        value={filters.priority ?? ''}
-        onChange={(event) => onChange('prioridade', event.target.value)}
-      >
-        <option value="">Prioridade</option>
-        {Object.entries(PRIORITIES).map(([value, label]) => (
-          <option key={value} value={value}>
-            {label}
-          </option>
-        ))}
-      </Select>
-      <Select
-        aria-label="Categoria"
-        value={filters.category ?? ''}
-        onChange={(event) => onChange('categoria', event.target.value)}
-      >
-        <option value="">Categoria</option>
-        {categories.data?.map(({ id, name }) => (
-          <option key={id} value={id}>
-            {name}
-          </option>
-        ))}
-      </Select>
+      <PriorityFilter
+        value={filters.priority}
+        onChange={(value) => onChange('prioridade', value)}
+      />
+      <FilterSelect
+        label="Categoria"
+        value={filters.category}
+        options={(categories.data ?? []).map(({ id, name }) => [id, name])}
+        onChange={(value) => onChange('categoria', value)}
+      />
       <label className="flex min-h-11 w-fit cursor-pointer items-center gap-2.5 text-sm font-medium md:col-span-full md:-mt-1">
         <input
           type="checkbox"
@@ -243,7 +215,7 @@ function ProjectTable({ projects }: { projects: ProjectSummary[] }) {
             <th scope="col" className={heading}>
               Prioridade
             </th>
-            <th scope="col" className="hidden px-4 py-3 font-medium lg:table-cell">
+            <th scope="col" className="hidden px-4 py-3 font-medium xl:table-cell">
               Tarefas
             </th>
             <th scope="col" className={heading}>
@@ -263,7 +235,7 @@ function ProjectTable({ projects }: { projects: ProjectSummary[] }) {
                 </Link>
                 <span className="block text-ink-muted">
                   {project.leader?.full_name ?? 'Sem líder'}
-                  <span className="lg:hidden">, {taskCount(project.progress).toLowerCase()}</span>
+                  <span className="xl:hidden">, {taskCount(project.progress).toLowerCase()}</span>
                 </span>
                 <span className="mt-2 flex flex-wrap items-start gap-x-3 gap-y-1 md:hidden">
                   <StatusBadge status={project.status} />
@@ -274,7 +246,7 @@ function ProjectTable({ projects }: { projects: ProjectSummary[] }) {
                 <StatusBadge status={project.status} />
               </td>
               <td className={cell}>{PRIORITIES[project.priority]}</td>
-              <td className="hidden px-4 py-3 text-ink-muted lg:table-cell">
+              <td className="hidden px-4 py-3 text-ink-muted xl:table-cell">
                 <span className="flex items-center gap-3">
                   <ProgressBar progress={project.progress} className="w-28 shrink-0" />
                   <span className="whitespace-nowrap">{taskCount(project.progress)}</span>

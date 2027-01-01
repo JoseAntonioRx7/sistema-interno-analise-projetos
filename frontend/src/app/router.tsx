@@ -1,8 +1,9 @@
-import { Navigate, type RouteObject } from 'react-router'
+import type { RouteObject } from 'react-router'
 
 import { LoginPage } from '@/features/auth/LoginPage'
 import { SetPasswordPage } from '@/features/auth/SetPasswordPage'
 import { CategoriesPage } from '@/features/categories/CategoriesPage'
+import { DashboardPage } from '@/features/dashboard/DashboardPage'
 import { ConvertIdeaPage } from '@/features/ideas/ConvertIdeaPage'
 import { IdeasPage } from '@/features/ideas/IdeasPage'
 import { EditProjectPage, NewProjectPage } from '@/features/projects/ProjectFormPages'
@@ -28,7 +29,7 @@ export const routes: RouteObject[] = [
       {
         element: <PrivateArea />,
         children: [
-          { path: '/', element: <Navigate to="/projetos" replace /> },
+          { path: '/', element: <DashboardPage /> },
           { path: '/projetos', element: <ProjectsPage /> },
           {
             path: '/projetos/:projectId',

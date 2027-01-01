@@ -2,6 +2,7 @@ from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from apps.accounts.api.serializers import PersonOutput
+from apps.accounts.models import User
 from apps.activity.models import ActivityLog
 
 from .. import policies
@@ -183,6 +184,11 @@ class OpenWorkOutput(serializers.Serializer):
 def previous_person_id(log: ActivityLog) -> int | None:
     """Quem era o líder ou o responsável antes da mudança."""
     return (log.changes.get("leader") or log.changes.get("assignee") or [None])[0]
+
+
+def previous_people(logs: list[ActivityLog]) -> dict[int, User]:
+    """O histórico guarda só o código da pessoa anterior, para não reter nomes (LGPD)."""
+    return User.objects.in_bulk({previous_person_id(log) for log in logs} - {None})
 
 
 class ActivityOutput(serializers.ModelSerializer):

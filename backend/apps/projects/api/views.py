@@ -139,8 +139,7 @@ class ActivityListView(ListAPIView):
 
     def paginate_queryset(self, queryset):
         page = super().paginate_queryset(queryset)
-        # O histórico guarda só o código da pessoa anterior, para não reter nomes (LGPD).
-        self.people = User.objects.in_bulk({s.previous_person_id(log) for log in page} - {None})
+        self.people = s.previous_people(page)
         return page
 
     def get_serializer_context(self):

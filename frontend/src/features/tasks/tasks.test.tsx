@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
 import { dayFromToday } from '@/lib/format'
-import { admin, apiError, member, renderApp } from '@/test-utils'
+import { admin, apiError, member, renderApp, emptyDashboard } from '@/test-utils'
 
 import type { MyTask, ProjectTasks, Task, TaskSummary } from './api'
 
@@ -287,12 +287,13 @@ describe('minhas atividades', () => {
     const { router } = open(
       '/minhas-atividades',
       {
-        'GET /projects': () => Response.json({ count: 0, next: null, previous: null, results: [] }),
+        'GET /dashboard': () => Response.json(emptyDashboard),
+        'GET /people': () => Response.json([]),
       },
       { ...member, role: 'viewer', permissions: [] },
     )
-    expect(await screen.findByText('Nenhum projeto cadastrado.')).toBeInTheDocument()
-    expect(router.state.location.pathname).toBe('/projetos')
+    expect(await screen.findByText('Ainda não há o que acompanhar.')).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/')
     expect(screen.queryByRole('link', { name: 'Minhas atividades' })).not.toBeInTheDocument()
   })
 })

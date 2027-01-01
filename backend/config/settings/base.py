@@ -118,6 +118,7 @@ SPECTACULAR_SETTINGS = {
         "Potential": "apps.ideas.models.Idea.Potential",
         "IdeaAction": "apps.ideas.policies.IdeaAction",
         "ProjectAction": "apps.projects.policies.ProjectAction",
+        "AttentionReason": "apps.dashboard.selectors.AttentionReason",
         "ActivityAction": "apps.activity.models.ActivityLog.Action",
     },
 }

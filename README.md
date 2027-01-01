@@ -2,7 +2,7 @@
 
 Plataforma interna para a equipe organizar ideias, assumir projetos, executar tarefas e acompanhar prazos e resultados.
 
-**Situação atual:** Etapa 5 (ideias) concluída. Já há login, convites, perfis e equipe; cadastro de projetos, mudanças de status, colaboradores, links, categorias, filtros e histórico; assumir, designar, trocar líder e devolver; tarefas em quadro ou lista, comentários, progresso e Minhas atividades; ideias com avaliação, comentários e conversão em projeto. O dashboard e a publicação em produção (Etapa 6) ainda não existem.
+**Situação atual:** Etapa 6a (dashboard) concluída. Já há login, convites, perfis e equipe; cadastro de projetos, mudanças de status, colaboradores, links, categorias, filtros e histórico; assumir, designar, trocar líder e devolver; tarefas em quadro ou lista, comentários, progresso e Minhas atividades; ideias com avaliação, comentários e conversão em projeto; dashboard com totais, atenção necessária, ritmo, prazos e entregas. A publicação em produção (Etapa 6b) ainda não existe.
 
 ## Rodar na sua máquina
 

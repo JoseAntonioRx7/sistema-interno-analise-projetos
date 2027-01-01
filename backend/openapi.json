@@ -279,6 +279,84 @@
                 }
             }
         },
+        "/api/v1/dashboard": {
+            "get": {
+                "operationId": "get_dashboard",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "days",
+                        "schema": {
+                            "type": "integer",
+                            "maximum": 366,
+                            "minimum": 1,
+                            "default": 30
+                        },
+                        "description": "Dias, contando hoje, para o que foi concluído. O restante é a situação atual."
+                    },
+                    {
+                        "in": "query",
+                        "name": "leader",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "priority",
+                        "schema": {
+                            "enum": [
+                                "low",
+                                "medium",
+                                "high",
+                                "critical"
+                            ],
+                            "type": "string",
+                            "minLength": 1
+                        },
+                        "description": "* `low` - Baixa\n* `medium` - Média\n* `high` - Alta\n* `critical` - Crítica"
+                    },
+                    {
+                        "in": "query",
+                        "name": "status",
+                        "schema": {
+                            "enum": [
+                                "planning",
+                                "available",
+                                "in_progress",
+                                "on_hold",
+                                "blocked",
+                                "completed",
+                                "cancelled"
+                            ],
+                            "type": "string",
+                            "minLength": 1
+                        },
+                        "description": "* `planning` - Em planejamento\n* `available` - Disponível\n* `in_progress` - Em andamento\n* `on_hold` - Em espera\n* `blocked` - Bloqueado\n* `completed` - Concluído\n* `cancelled` - Cancelado"
+                    }
+                ],
+                "tags": [
+                    "dashboard"
+                ],
+                "security": [
+                    {
+                        "cookieAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DashboardOutput"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
         "/api/v1/health": {
             "get": {
                 "operationId": "health",
@@ -2836,6 +2914,146 @@
                     "potential"
                 ]
             },
+            "AttentionListOutput": {
+                "type": "object",
+                "properties": {
+                    "count": {
+                        "type": "integer"
+                    },
+                    "results": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AttentionOutput"
+                        }
+                    }
+                },
+                "required": [
+                    "count",
+                    "results"
+                ]
+            },
+            "AttentionOutput": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "name": {
+                        "type": "string",
+                        "readOnly": true,
+                        "title": "Nome"
+                    },
+                    "objective": {
+                        "type": "string",
+                        "readOnly": true,
+                        "title": "Objetivo"
+                    },
+                    "status": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ProjectStatus"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "priority": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/Priority"
+                            }
+                        ],
+                        "readOnly": true,
+                        "title": "Prioridade"
+                    },
+                    "category": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/CategoryOutput"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "leader": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/PersonOutput"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "planned_end": {
+                        "type": "string",
+                        "format": "date",
+                        "readOnly": true,
+                        "nullable": true,
+                        "title": "Prazo"
+                    },
+                    "days_late": {
+                        "type": "integer"
+                    },
+                    "progress": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ProgressOutput"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "allowed_actions": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ProjectAction"
+                        },
+                        "readOnly": true
+                    },
+                    "reasons": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AttentionReason"
+                        },
+                        "description": "Da mais urgente em diante."
+                    },
+                    "days_left": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "days_in_status": {
+                        "type": "integer"
+                    },
+                    "status_reason": {
+                        "type": "string",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "allowed_actions",
+                    "category",
+                    "days_in_status",
+                    "days_late",
+                    "days_left",
+                    "id",
+                    "leader",
+                    "name",
+                    "objective",
+                    "planned_end",
+                    "priority",
+                    "progress",
+                    "reasons",
+                    "status",
+                    "status_reason"
+                ]
+            },
+            "AttentionReason": {
+                "enum": [
+                    "late",
+                    "blocked",
+                    "unclaimed",
+                    "due_soon"
+                ],
+                "type": "string",
+                "description": "* `late` - Prazo vencido\n* `blocked` - Bloqueado\n* `unclaimed` - Prioridade crítica sem líder\n* `due_soon` - Prazo próximo"
+            },
             "CategoryInput": {
                 "type": "object",
                 "properties": {
@@ -2995,6 +3213,31 @@
                     "id"
                 ]
             },
+            "CompletedOutput": {
+                "type": "object",
+                "properties": {
+                    "projects": {
+                        "type": "integer"
+                    },
+                    "tasks": {
+                        "type": "integer"
+                    },
+                    "on_time": {
+                        "type": "integer",
+                        "description": "Projetos concluídos até o prazo original."
+                    },
+                    "with_deadline": {
+                        "type": "integer",
+                        "description": "Projetos concluídos que tinham prazo original: a base de `on_time`."
+                    }
+                },
+                "required": [
+                    "on_time",
+                    "projects",
+                    "tasks",
+                    "with_deadline"
+                ]
+            },
             "ConvertInput": {
                 "type": "object",
                 "properties": {
@@ -3051,6 +3294,46 @@
                     "priority",
                     "problem",
                     "version"
+                ]
+            },
+            "DashboardOutput": {
+                "type": "object",
+                "properties": {
+                    "totals": {
+                        "$ref": "#/components/schemas/TotalsOutput"
+                    },
+                    "attention": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/AttentionListOutput"
+                            }
+                        ],
+                        "description": "Os 20 primeiros, e quantos são ao todo."
+                    },
+                    "pace": {
+                        "$ref": "#/components/schemas/PaceListOutput"
+                    },
+                    "upcoming": {
+                        "$ref": "#/components/schemas/UpcomingListOutput"
+                    },
+                    "completed": {
+                        "$ref": "#/components/schemas/CompletedOutput"
+                    },
+                    "activity": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/RecentActivityOutput"
+                        },
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "activity",
+                    "attention",
+                    "completed",
+                    "pace",
+                    "totals",
+                    "upcoming"
                 ]
             },
             "DatabaseEnum": {
@@ -3644,6 +3927,24 @@
                     "title"
                 ]
             },
+            "NamedProjectOutput": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "name": {
+                        "type": "string",
+                        "readOnly": true,
+                        "title": "Nome"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name"
+                ]
+            },
             "NullEnum": {
                 "enum": [
                     null
@@ -3665,6 +3966,24 @@
                 "required": [
                     "open_tasks",
                     "projects"
+                ]
+            },
+            "PaceListOutput": {
+                "type": "object",
+                "properties": {
+                    "count": {
+                        "type": "integer"
+                    },
+                    "results": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ProjectSummaryOutput"
+                        }
+                    }
+                },
+                "required": [
+                    "count",
+                    "results"
                 ]
             },
             "PaginatedActivityOutputList": {
@@ -4333,6 +4652,94 @@
                     "reason"
                 ]
             },
+            "RecentActivityOutput": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "action": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ActivityAction"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "actor": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/PersonOutput"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "target_user": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/PersonOutput"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "previous_person": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/PersonOutput"
+                            }
+                        ],
+                        "nullable": true,
+                        "readOnly": true
+                    },
+                    "task": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/TitledOutput"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "idea": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/TitledOutput"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "changes": {
+                        "type": "object",
+                        "additionalProperties": {},
+                        "description": "Campo → [valor anterior, valor novo]."
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    },
+                    "project": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/NamedProjectOutput"
+                            }
+                        ],
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "action",
+                    "actor",
+                    "changes",
+                    "created_at",
+                    "id",
+                    "idea",
+                    "previous_person",
+                    "project",
+                    "target_user",
+                    "task"
+                ]
+            },
             "ReopenInput": {
                 "type": "object",
                 "properties": {
@@ -4725,6 +5132,116 @@
                     }
                 },
                 "required": [
+                    "id",
+                    "title"
+                ]
+            },
+            "TotalsOutput": {
+                "type": "object",
+                "properties": {
+                    "in_progress": {
+                        "type": "integer"
+                    },
+                    "available": {
+                        "type": "integer"
+                    },
+                    "on_hold": {
+                        "type": "integer"
+                    },
+                    "blocked": {
+                        "type": "integer"
+                    },
+                    "late": {
+                        "type": "integer"
+                    },
+                    "open_tasks": {
+                        "type": "integer"
+                    },
+                    "late_tasks": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "available",
+                    "blocked",
+                    "in_progress",
+                    "late",
+                    "late_tasks",
+                    "on_hold",
+                    "open_tasks"
+                ]
+            },
+            "UpcomingListOutput": {
+                "type": "object",
+                "properties": {
+                    "count": {
+                        "type": "integer"
+                    },
+                    "results": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/UpcomingOutput"
+                        }
+                    }
+                },
+                "required": [
+                    "count",
+                    "results"
+                ]
+            },
+            "UpcomingOutput": {
+                "type": "object",
+                "properties": {
+                    "due_date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "days_left": {
+                        "type": "integer"
+                    },
+                    "project": {
+                        "$ref": "#/components/schemas/NamedProjectOutput"
+                    },
+                    "task": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/UpcomingTaskOutput"
+                            }
+                        ],
+                        "nullable": true,
+                        "description": "Nulo quando o prazo é do projeto."
+                    }
+                },
+                "required": [
+                    "days_left",
+                    "due_date",
+                    "project",
+                    "task"
+                ]
+            },
+            "UpcomingTaskOutput": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "readOnly": true
+                    },
+                    "title": {
+                        "type": "string",
+                        "readOnly": true,
+                        "title": "Título"
+                    },
+                    "assignee": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/PersonOutput"
+                            }
+                        ],
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "assignee",
                     "id",
                     "title"
                 ]

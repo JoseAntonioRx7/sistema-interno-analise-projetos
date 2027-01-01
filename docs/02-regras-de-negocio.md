@@ -173,8 +173,9 @@ O acesso combina o **perfil** da pessoa e sua **relação com o projeto**. Por i
 
 O briefing pede filtro por período, mas nem todo número aceita período. "Projetos em andamento" é uma fotografia de agora. "Concluídos" é um evento no tempo.
 
-- **Situação atual:** ignora o período e respeita responsável, status e prioridade.
-- **No período:** considera a data em que o evento ocorreu.
+- **Situação atual:** ignora o período.
+- **No período:** considera a data em que o evento ocorreu. "Últimos 30 dias" inclui hoje.
+- **Filtros de líder, status e prioridade:** escolhem os projetos, e tudo na tela diz respeito só a eles. Filtrar por líder mostra as tarefas dos projetos que a pessoa lidera, não as tarefas atribuídas a ela, que ficam em Minhas atividades.
 
 | Indicador | Tipo | Cálculo |
 |---|---|---|
@@ -183,11 +184,14 @@ O briefing pede filtro por período, mas nem todo número aceita período. "Proj
 | Projetos e tarefas atrasados | Atual | RN-15 |
 | Tarefas pendentes | Atual | Não concluídas, em projetos não encerrados |
 | Tarefas concluídas | Período | Conclusão dentro do período |
-| Atenção necessária | Atual | Bloqueados, atrasados, com prazo próximo ou de prioridade crítica sem líder |
+| Atenção necessária | Atual | Em ordem de urgência: prazo vencido, bloqueado, **Disponível** com prioridade crítica, prazo próximo (RN-18). Um projeto com vários motivos aparece uma vez, com todos eles |
+| Atividade recente | Atual | Últimos registros do histórico de projetos, tarefas e ideias. Ficam de fora contas, categorias e o que foi excluído |
 | Taxa de conclusão | Período | Concluídos ÷ (concluídos + cancelados) no período |
 | Entrega no prazo | Período | Concluídos até o **prazo original** ÷ concluídos que tinham prazo original |
 | Tempo de conclusão | Período | Mediana e média de dias corridos entre início e fim reais; inclui pausas |
 | Carga por integrante | Atual | Tarefas abertas e projetos ativos liderados |
 | Evolução | Período | Projetos em cada status ao fim de cada semana, a partir do histórico |
+
+O dashboard mostra totais, atenção, ritmo, prazos, o que foi concluído e a entrega no prazo. Taxa e tempo de conclusão, carga e evolução entram com os relatórios (V1.1).
 
 Todo percentual exibe a contagem ("3 de 4"). Se o denominador for zero, aparece "Sem dados no período".

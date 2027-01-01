@@ -16,6 +16,7 @@ export type ProjectFilters = {
   status?: ProjectStatus
   priority?: Priority
   category?: number
+  leader?: number
   late?: boolean
   mine?: boolean
   page?: number

@@ -1,6 +1,7 @@
 import {
   CircleUser,
   Folder,
+  LayoutDashboard,
   Lightbulb,
   ListChecks,
   Menu,
@@ -21,6 +22,7 @@ type NavItem = { to: string; label: string; icon: LucideIcon; permission?: Permi
 
 // Só entra aqui o que já funciona.
 const NAV: NavItem[] = [
+  { to: '/', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/projetos', label: 'Projetos', icon: Folder },
   {
     to: '/minhas-atividades',

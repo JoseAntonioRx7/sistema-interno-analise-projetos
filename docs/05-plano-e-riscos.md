@@ -30,7 +30,8 @@ flowchart LR
 | **3. Assumir** ✅ | Aba Disponíveis, assumir, designar, devolver, trocar líder, redistribuir projetos ao desativar alguém (RN-34) | Com 50 pedidos simultâneos, 1 vence e 49 recebem 409 |
 | **4. Tarefas** ✅ | Kanban, lista, comentários, progresso, Minhas atividades | Quadro utilizável só por teclado; projeto sem tarefas mostra "Sem tarefas" |
 | **5. Ideias** ✅ | Cadastro, avaliação, conversão | Conversão dupla é impossível; falha no meio não deixa dados parciais |
-| **6. Dashboard e produção** | Indicadores, atenção necessária, filtros, deploy, backup, guias de uso | Números conferidos com um conjunto de dados conhecido; **backup restaurado com sucesso** |
+| **6a. Dashboard** ✅ | Indicadores, atenção necessária, filtros | Números conferidos com um conjunto de dados conhecido |
+| **6b. Produção** | Deploy, backup, guias de uso | **Backup restaurado com sucesso** |
 
 A Etapa 0 inclui o modelo de usuário porque trocá-lo depois da primeira migração do Django é trabalhoso.
 
@@ -77,4 +78,4 @@ O maior risco não é técnico. O sistema só será útil se atualizar uma taref
 
 ## 4. Próximo passo
 
-A Etapa 6: dashboard e produção. A única decisão em aberto é a hospedagem (D7), necessária para a parte de produção.
+A Etapa 6b, produção. Ela depende da única decisão em aberto: a hospedagem (D7).

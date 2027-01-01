@@ -6,6 +6,7 @@ import { vi } from 'vitest'
 import { createQueryClient } from '@/app/query-client'
 import { routes } from '@/app/router'
 import type { Me } from '@/features/auth/api'
+import type { Dashboard } from '@/features/dashboard/api'
 
 export const admin: Me = {
   id: 1,
@@ -22,6 +23,24 @@ export const admin: Me = {
   ],
 }
 export const member: Me = { ...admin, role: 'member', permissions: ['tasks.work'] }
+
+/** A página inicial sem nada cadastrado, para quem só passa por ela. */
+export const emptyDashboard: Dashboard = {
+  totals: {
+    in_progress: 0,
+    available: 0,
+    on_hold: 0,
+    blocked: 0,
+    late: 0,
+    open_tasks: 0,
+    late_tasks: 0,
+  },
+  attention: { count: 0, results: [] },
+  pace: { count: 0, results: [] },
+  upcoming: { count: 0, results: [] },
+  completed: { projects: 0, tasks: 0, on_time: 0, with_deadline: 0 },
+  activity: [],
+}
 
 export const apiError = (status: number, code: string, message: string, fields = {}) =>
   Response.json({ code, message, fields }, { status })

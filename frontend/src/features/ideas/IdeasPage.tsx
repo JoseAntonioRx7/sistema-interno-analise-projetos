@@ -10,7 +10,7 @@ import {
 
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
-import { Select } from '@/components/ui/Field'
+import { FilterSelect } from '@/components/ui/FilterSelect'
 import { LoadError } from '@/components/ui/LoadError'
 import { Message } from '@/components/ui/Message'
 import { Pager } from '@/components/ui/Pager'
@@ -98,18 +98,13 @@ export function IdeasPage() {
               value={filters.search ?? ''}
               onChange={(value) => change('busca', value)}
             />
-            <Select
-              aria-label="Status"
-              value={filters.status ?? ''}
-              onChange={(event) => change('status', event.target.value)}
-            >
-              <option value="">Todos os status</option>
-              {Object.entries(IDEA_STATUSES).map(([value, { label }]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </Select>
+            <FilterSelect
+              label="Status"
+              all="Todos os status"
+              value={filters.status}
+              options={Object.entries(IDEA_STATUSES).map(([id, { label }]) => [id, label])}
+              onChange={(value) => change('status', value)}
+            />
           </div>
           {ideas.isPending && <p className="text-ink-muted">Carregando as ideias…</p>}
           {ideas.isError && !ideas.data && (

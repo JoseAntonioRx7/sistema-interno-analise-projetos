@@ -7,7 +7,7 @@ test('assumir, perder a disputa e devolver', async ({ page, browser }, info) => 
   const second = `Reserva ${info.project.name} ${info.repeatEachIndex}`
   await page.goto('/')
   await login(page, ADMIN)
-  await expect(page.getByRole('heading', { name: 'Projetos' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible()
   for (const name of [first, second]) {
     await createProject(page, name)
     await page.getByRole('button', { name: 'Publicar projeto' }).click()
@@ -69,7 +69,7 @@ test('desativar quem lidera exige destino para os projetos', async ({ page, brow
   await guest.goto(await page.getByLabel('Link de acesso').inputValue())
   await guest.getByLabel('Nova senha').fill('minha-frase-bem-comprida')
   await guest.getByRole('button', { name: 'Salvar e entrar' }).click()
-  await expect(guest.getByRole('heading', { name: 'Projetos' })).toBeVisible()
+  await expect(guest.getByRole('heading', { name: 'Dashboard' })).toBeVisible()
 
   await createProject(page, project)
   await choose(page, 'Iniciar com líder')

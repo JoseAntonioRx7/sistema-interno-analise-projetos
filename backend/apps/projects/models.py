@@ -169,11 +169,20 @@ class Project(models.Model):
         return self.status in self.CLOSED
 
     @property
+    def days_left(self) -> int | None:
+        """Dias até o prazo, negativo depois dele. Nulo sem prazo ou com o projeto encerrado."""
+        if self.is_closed or self.planned_end is None:
+            return None
+        return (self.planned_end - timezone.localdate()).days
+
+    @property
     def days_late(self) -> int:
         """RN-15: calculado, nunca gravado. O dia do prazo ainda está em dia."""
-        if self.is_closed or self.planned_end is None:
-            return 0
-        return max(0, (timezone.localdate() - self.planned_end).days)
+        return max(0, -(self.days_left or 0))
+
+    @property
+    def days_in_status(self) -> int:
+        return (timezone.localdate() - timezone.localdate(self.status_changed_at)).days
 
     @property
     def elapsed_percent(self) -> int | None:

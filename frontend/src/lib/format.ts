@@ -46,3 +46,11 @@ export function normalize(text: string): string {
 
 export const plural = (count: number, one: string, many: string) =>
   `${count} ${count === 1 ? one : many}`
+
+/** "há 25 min", "há 3 h" e, depois de um dia, a data. */
+export function timeAgo(iso: string): string {
+  const minutes = Math.floor((Date.now() - Date.parse(iso)) / 60_000)
+  if (minutes < 1) return 'agora'
+  if (minutes < 60) return `há ${minutes} min`
+  return minutes < 24 * 60 ? `há ${Math.floor(minutes / 60)} h` : formatDay(iso)
+}
